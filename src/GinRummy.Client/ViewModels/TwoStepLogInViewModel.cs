@@ -82,12 +82,12 @@ namespace GinRummy.Client.ViewModels
 
         private LogInOutcome VerifyCode(ILogInService logInService)
         {
-            return logInService.VerifyLogInByTwoFactorAuthentication(_credentials.Email, Code, _credentials.IsKeepSignedIn);
+            return logInService.VerifyLogInByTwoFactorAuthentication(_credentials.Email, Code);
         }
 
         private LogInOutcome SignInAgain(ILogInService logInService)
         {
-            return logInService.LogIn(_credentials.Email, _credentials.Password, _credentials.IsKeepSignedIn);
+            return logInService.LogIn(_credentials.Email, _credentials.Password);
         }
 
         private void CompleteLogIn(LogInOutcome outcome)

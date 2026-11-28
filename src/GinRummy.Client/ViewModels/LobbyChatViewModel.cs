@@ -28,7 +28,6 @@ namespace GinRummy.Client.ViewModels
         private readonly ChatMessageConnection _chatConnection;
         private readonly LogInOutcome _signedInPlayer;
         private string _messageDraft;
-        private bool _isSearchingMatch;
         private bool _isChatBlocked;
         private bool _isChatUnavailable;
         private bool _hasNoFriends;
@@ -50,20 +49,16 @@ namespace GinRummy.Client.ViewModels
             FriendChat = new LobbyFriendChatViewModel(_chatConnection, _signedInPlayer);
             FriendChat.UnreadMessagesChanged += HandleUnreadMessagesChanged;
             MatchChat = new MatchChatViewModel(_chatConnection, _signedInPlayer);
-            PlayersLookingToPlay = new ObservableCollection<LobbyPlayerViewModel>();
             OnlinePlayers = new ObservableCollection<LobbyPlayerViewModel>();
             MatchesInProgress = new ObservableCollection<MatchPair>();
             UnavailablePlayers = new ObservableCollection<LobbyPlayerViewModel>();
             FriendsOnline = new ObservableCollection<LobbyPlayerViewModel>();
             FriendsInMatch = new ObservableCollection<MatchPair>();
             FriendsUnavailable = new ObservableCollection<LobbyPlayerViewModel>();
-            HasNoPlayersLookingToPlay = (PlayersLookingToPlay.Count == 0) ? true : false;
             _hasNoFriends = HasNoFriendsListed();
             SortPlayersByRank();
             BanCountdown = new CountdownViewModel(TimeSpan.Zero);
             SendMessageCommand = new RelayCommand(SendMessage);
-            FindMatchCommand = new RelayCommand(FindMatch);
-            CancelSearchCommand = new RelayCommand(CancelSearch);
         }
 
         public event EventHandler PresenceUnavailable;
@@ -71,12 +66,8 @@ namespace GinRummy.Client.ViewModels
         public ObservableCollection<PlayerMessage> ChatEntries { get; private set; }
         public LobbyFriendChatViewModel FriendChat { get; private set; }
         public MatchChatViewModel MatchChat { get; private set; }
-        public bool HasNoPlayersLookingToPlay { get; private set; }
         public CountdownViewModel BanCountdown { get; private set; }
         public ICommand SendMessageCommand { get; private set; }
-        public ICommand FindMatchCommand { get; private set; }
-        public ICommand CancelSearchCommand { get; private set; }
-        public IList<LobbyPlayerViewModel> PlayersLookingToPlay { get; private set; }
         public IList<LobbyPlayerViewModel> OnlinePlayers { get; private set; }
         public IList<MatchPair> MatchesInProgress { get; private set; }
         public int PlayersInMatchCount { get; private set; }
@@ -99,22 +90,6 @@ namespace GinRummy.Client.ViewModels
                 _messageDraft = value ?? string.Empty;
                 OnPropertyChanged();
             }
-        }
-
-        public bool IsSearchingMatch
-        {
-            get { return _isSearchingMatch; }
-            private set
-            {
-                _isSearchingMatch = value;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(CanFindMatch));
-            }
-        }
-
-        public bool CanFindMatch
-        {
-            get { return !_isSearchingMatch ? true : false; }
         }
 
         public bool IsChatBlocked
@@ -329,16 +304,6 @@ namespace GinRummy.Client.ViewModels
             }
         }
 
-        private void FindMatch()
-        {
-            IsSearchingMatch = true;
-        }
-
-        private void CancelSearch()
-        {
-            IsSearchingMatch = false;
-        }
-
         private void HandleCurrentStatusReported(object sender, PlayerPresenceReport report)
         {
             ReplacePlayers(OnlinePlayers, report.AllOnlinePlayers);
@@ -490,7 +455,6 @@ namespace GinRummy.Client.ViewModels
         {
             IList<IList<LobbyPlayerViewModel>> playerGroups = new List<IList<LobbyPlayerViewModel>>
             {
-                PlayersLookingToPlay,
                 OnlinePlayers,
                 UnavailablePlayers,
                 FriendsOnline,
@@ -567,7 +531,6 @@ namespace GinRummy.Client.ViewModels
         {
             List<IList<LobbyPlayerViewModel>> groupsOfEveryone = new List<IList<LobbyPlayerViewModel>>
             {
-                PlayersLookingToPlay,
                 OnlinePlayers,
                 UnavailablePlayers
             };

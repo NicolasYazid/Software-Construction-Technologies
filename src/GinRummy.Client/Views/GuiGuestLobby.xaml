@@ -60,11 +60,6 @@
                             Content="{Binding [LobbyChat_BtnRankings], Source={StaticResource PrvLocalization},
                                       Converter={StaticResource CnvUpperCase}}"
                             Click="HandleRankingsClick" />
-                    <Button x:Name="btnFindMatch" Style="{StaticResource StyLobbyActionButton}" Margin="0,0,12,0"
-                            Content="{Binding [LobbyChat_BtnFindMatch], Source={StaticResource PrvLocalization},
-                                      Converter={StaticResource CnvUpperCase}}"
-                            IsEnabled="{Binding CanFindMatch}"
-                            Command="{Binding FindMatchCommand}" />
                     <Button x:Name="btnLogIn" Style="{StaticResource StyLobbySecondaryButton}" Margin="0,0,12,0"
                             Content="{Binding [Shared_BtnLogIn], Source={StaticResource PrvLocalization},
                                       Converter={StaticResource CnvUpperCase}}"
@@ -87,7 +82,7 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <!-- The list keeps room at its ends because the rules and the state of the search float over the messages. -->
+                <!-- The list keeps room at its ends because the rules and the notices float over the messages. -->
                 <ListBox x:Name="lstMessages" Grid.RowSpan="4" Style="{StaticResource StyChatList}"
                          ItemsSource="{Binding ChatEntries}" ctl:OverlayInsetCommon.IsInset="True" />
 
@@ -99,24 +94,6 @@
                         <TextBlock x:Name="lblChatRules" Style="{StaticResource StyChatRulesText}"
                                    Text="{Binding [LobbyChat_LblChatRules], Source={StaticResource PrvLocalization}}" />
                     </StackPanel>
-                </ctl:PixelBorder>
-
-                <ctl:PixelBorder Grid.Row="2" Style="{StaticResource StyLobbyStatusCard}"
-                        Visibility="{Binding Visibility, ElementName=lblSearchingMatch}">
-                    <DockPanel LastChildFill="True">
-                        <Button x:Name="btnCancelSearch" DockPanel.Dock="Right" Style="{StaticResource StyNoticeButton}"
-                                VerticalAlignment="Center"
-                                Content="{Binding [LobbyChat_BtnCancelSearch], Source={StaticResource PrvLocalization},
-                                          Converter={StaticResource CnvUpperCase}}"
-                                Command="{Binding CancelSearchCommand}" />
-                        <StackPanel>
-                            <TextBlock x:Name="lblSearchingMatch" Style="{StaticResource StyStatusTitle}"
-                                       Visibility="{Binding IsSearchingMatch, Converter={StaticResource CnvBooleanToVisibility}}"
-                                       Text="{Binding [LobbyChat_LblSearchingMatch], Source={StaticResource PrvLocalization}}" />
-                            <TextBlock x:Name="lblNoOpponentAvailable" Style="{StaticResource StyStatusText}"
-                                       Text="{Binding [LobbyChat_NoOpponentAvailable], Source={StaticResource PrvLocalization}}" />
-                        </StackPanel>
-                    </DockPanel>
                 </ctl:PixelBorder>
 
                 <ctl:PixelBorder x:Name="pnlRankingsNotice" Grid.Row="3" Style="{StaticResource StyLobbyStatusCard}"

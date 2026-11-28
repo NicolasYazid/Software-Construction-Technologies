@@ -9,7 +9,7 @@ using GinRummy.Client.ViewModels;
 namespace GinRummy.Client.Views
 {
     /// <summary>
-    /// Sign-in screen (P05). Implements CU-02: reads the email, the password and the keep signed in choice,
+    /// Sign-in screen (P05). Implements CU-02: reads the email and the password,
     /// asks the sign-in service to authenticate, and goes to the screen the answer calls for.
     /// </summary>
     public partial class GuiLogIn : GuiModalBase

@@ -13,9 +13,9 @@ using GinRummy.Client.ViewModels;
 namespace GinRummy.Client.Views
 {
     /// <summary>
-    /// Lobby of a registered player (P11). Hosts the chat of CU-17, the search for a match of
-    /// CU-22 and the challenges of CU-23, CU-24 and CU-25, and holds the panel of players from
-    /// which CU-10, CU-11, CU-12, CU-16 and CU-27 start.
+    /// Lobby of a registered player (P11). Hosts the chat of CU-17 and the challenges of CU-23,
+    /// CU-24 and CU-25, and holds the panel of players from which CU-10, CU-11, CU-12, CU-16 and
+    /// CU-27 start.
     /// </summary>
     public partial class GuiLobbyChat : GuiWindowBase
     {

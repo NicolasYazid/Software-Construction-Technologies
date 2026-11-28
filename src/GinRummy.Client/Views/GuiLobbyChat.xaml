@@ -183,11 +183,6 @@
                             Content="{Binding [LobbyChat_BtnProfile], Source={StaticResource PrvLocalization},
                                       Converter={StaticResource CnvUpperCase}}"
                             Click="HandleProfileClick" />
-                    <Button x:Name="btnFindMatch" Style="{StaticResource StyLobbyActionButton}" Margin="0,0,12,0"
-                            Content="{Binding [LobbyChat_BtnFindMatch], Source={StaticResource PrvLocalization},
-                                      Converter={StaticResource CnvUpperCase}}"
-                            IsEnabled="{Binding CanFindMatch}"
-                            Command="{Binding FindMatchCommand}" />
                     <Button x:Name="btnHowToPlay" Style="{StaticResource StyLobbySecondaryButton}"
                             Content="{Binding [Shared_BtnHowToPlay], Source={StaticResource PrvLocalization},
                                       Converter={StaticResource CnvUpperCase}}"
@@ -205,7 +200,7 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <!-- The list keeps room at its ends because the rules and the state of the search float over the messages. -->
+                <!-- The list keeps room at its ends because the rules and the notices float over the messages. -->
                 <ListBox x:Name="lstMessages" Grid.RowSpan="3" Style="{StaticResource StyChatList}"
                          ItemsSource="{Binding ChatEntries}"
                          ItemContainerStyle="{StaticResource StyChatMessageHost}"
@@ -310,25 +305,6 @@
                         </DockPanel>
                     </ctl:PixelBorder>
                 </StackPanel>
-
-                <!-- The card follows the visibility of its title, so the view model switches one element for both. -->
-                <ctl:PixelBorder Grid.Row="2" Style="{StaticResource StyLobbyStatusCard}"
-                        Visibility="{Binding Visibility, ElementName=lblSearchingMatch}">
-                    <DockPanel LastChildFill="True">
-                        <Button x:Name="btnCancelSearch" DockPanel.Dock="Right" Style="{StaticResource StyNoticeButton}"
-                                VerticalAlignment="Center"
-                                Content="{Binding [LobbyChat_BtnCancelSearch], Source={StaticResource PrvLocalization},
-                                          Converter={StaticResource CnvUpperCase}}"
-                                Command="{Binding CancelSearchCommand}" />
-                        <StackPanel>
-                            <TextBlock x:Name="lblSearchingMatch" Style="{StaticResource StyStatusTitle}"
-                                       Visibility="{Binding IsSearchingMatch, Converter={StaticResource CnvBooleanToVisibility}}"
-                                       Text="{Binding [LobbyChat_LblSearchingMatch], Source={StaticResource PrvLocalization}}" />
-                            <TextBlock x:Name="lblNoOpponentAvailable" Style="{StaticResource StyStatusText}"
-                                       Text="{Binding [LobbyChat_NoOpponentAvailable], Source={StaticResource PrvLocalization}}" />
-                        </StackPanel>
-                    </DockPanel>
-                </ctl:PixelBorder>
 
                 <ctl:PixelBorder x:Name="pnlFriendChat" Grid.RowSpan="3" Width="340" HorizontalAlignment="Right"
                         Margin="0,12,12,12" Padding="0" Style="{StaticResource StyLobbyDialogCard}"
@@ -485,21 +461,6 @@
                               Visibility="{Binding IsSelected, ElementName=tabEveryone,
                                            Converter={StaticResource CnvBooleanToVisibility}}">
                     <StackPanel Margin="14,0,10,0">
-                        <TextBlock x:Name="lblLookingToPlay" Style="{StaticResource StyGroupHeader}">
-                            <TextBlock.Text>
-                                <MultiBinding Converter="{StaticResource CnvLocalizedFormat}">
-                                    <Binding Path="[LobbyStatus_LookingToPlay]" Source="{StaticResource PrvLocalization}" />
-                                    <Binding Path="PlayersLookingToPlay.Count" />
-                                </MultiBinding>
-                            </TextBlock.Text>
-                        </TextBlock>
-                        <Border Style="{StaticResource StyGroupRule}" />
-                        <ItemsControl ItemsSource="{Binding PlayersLookingToPlay}" ItemTemplate="{StaticResource TplLobbyPlayer}"
-                                      ItemContainerStyle="{StaticResource StyPlayerMenuHost}" />
-                        <TextBlock x:Name="lblEmptyNoPlayers" Style="{StaticResource StyPanelEmpty}"
-                                   Visibility="{Binding HasNoPlayersLookingToPlay, Converter={StaticResource CnvBooleanToVisibility}}"
-                                   Text="{Binding [LobbyChat_EmptyNoPlayers], Source={StaticResource PrvLocalization}}" />
-
                         <TextBlock x:Name="lblGroupOnline" Style="{StaticResource StyGroupHeader}">
                             <TextBlock.Text>
                                 <MultiBinding Converter="{StaticResource CnvLocalizedFormat}">

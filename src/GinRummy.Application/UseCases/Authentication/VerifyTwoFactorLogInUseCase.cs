@@ -25,7 +25,7 @@ namespace GinRummy.Application.UseCases.Authentication
             _codeRedeemer = codeRedeemer ?? throw new ArgumentNullException(nameof(codeRedeemer));
         }
 
-        public LogInResult VerifyTwoFactorLogIn(string email, string verificationCode, bool isKeepSignedIn)
+        public LogInResult VerifyTwoFactorLogIn(string email, string verificationCode)
         {
             LogInResult result;
             if (!TypedFieldValidator.AreTyped(email, verificationCode))
@@ -38,13 +38,13 @@ namespace GinRummy.Application.UseCases.Authentication
             }
             else
             {
-                result = RedeemCode(email, verificationCode, isKeepSignedIn);
+                result = RedeemCode(email, verificationCode);
             }
 
             return result;
         }
 
-        private LogInResult RedeemCode(string email, string verificationCode, bool isKeepSignedIn)
+        private LogInResult RedeemCode(string email, string verificationCode)
         {
             LogInResult result;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
@@ -65,16 +65,16 @@ namespace GinRummy.Application.UseCases.Authentication
                 else
                 {
                     result = _accessPolicy.FindAccessRejection(account, unitOfWork.Moderation.GetBansOf(account.PlayerAccountId))
-                        ?? GrantAccess(unitOfWork, account, isKeepSignedIn);
+                        ?? GrantAccess(unitOfWork, account);
                 }
             }
 
             return result;
         }
 
-        private LogInResult GrantAccess(IUnitOfWork unitOfWork, PlayerAccount account, bool isKeepSignedIn)
+        private LogInResult GrantAccess(IUnitOfWork unitOfWork, PlayerAccount account)
         {
-            AccessToken accessToken = _accessPolicy.GrantAccess(account, isKeepSignedIn);
+            AccessToken accessToken = _accessPolicy.GrantAccess(account);
             unitOfWork.Commit();
 
             return LogInResult.ForSignedIn(account, accessToken);

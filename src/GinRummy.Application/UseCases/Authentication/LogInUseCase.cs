@@ -29,7 +29,7 @@ namespace GinRummy.Application.UseCases.Authentication
             _codeSender = codeSender ?? throw new ArgumentNullException(nameof(codeSender));
         }
 
-        public LogInResult LogIn(string email, string password, bool isKeepSignedIn)
+        public LogInResult LogIn(string email, string password)
         {
             LogInResult result;
             if (!TypedFieldValidator.AreTyped(email, password))
@@ -42,7 +42,7 @@ namespace GinRummy.Application.UseCases.Authentication
             }
             else
             {
-                result = LogInWithCredentials(email, password, isKeepSignedIn);
+                result = LogInWithCredentials(email, password);
             }
 
             return result;
@@ -62,7 +62,7 @@ namespace GinRummy.Application.UseCases.Authentication
             return new GuestAccess(guest, _accessPolicy.GrantGuestAccess(guest));
         }
 
-        private LogInResult LogInWithCredentials(string email, string password, bool isKeepSignedIn)
+        private LogInResult LogInWithCredentials(string email, string password)
         {
             LogInResult result;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
@@ -75,19 +75,19 @@ namespace GinRummy.Application.UseCases.Authentication
                 else
                 {
                     result = _accessPolicy.FindAccessRejection(account, unitOfWork.Moderation.GetBansOf(account.PlayerAccountId))
-                        ?? AdmitAccount(unitOfWork, account, isKeepSignedIn);
+                        ?? AdmitAccount(unitOfWork, account);
                 }
             }
 
             return result;
         }
 
-        private LogInResult AdmitAccount(IUnitOfWork unitOfWork, PlayerAccount account, bool isKeepSignedIn)
+        private LogInResult AdmitAccount(IUnitOfWork unitOfWork, PlayerAccount account)
         {
             LogInResult result;
             if (!account.IsTwoFactorEnabled)
             {
-                AccessToken accessToken = _accessPolicy.GrantAccess(account, isKeepSignedIn);
+                AccessToken accessToken = _accessPolicy.GrantAccess(account);
                 unitOfWork.Commit();
                 result = LogInResult.ForSignedIn(account, accessToken);
             }

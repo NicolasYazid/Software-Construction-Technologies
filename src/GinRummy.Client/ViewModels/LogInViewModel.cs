@@ -36,7 +36,6 @@ namespace GinRummy.Client.ViewModels
         public event EventHandler<ErrorDialogKind> ConnectionFailed;
 
         public string Email { get; set; }
-        public bool IsKeepSignedIn { get; set; }
         public ICommand LogInCommand { get; private set; }
 
         public int EmailMaxLength
@@ -107,7 +106,7 @@ namespace GinRummy.Client.ViewModels
                 return;
             }
 
-            LogInOutcome outcome = RequestLogIn(logInService => logInService.LogIn(Email, Password, IsKeepSignedIn));
+            LogInOutcome outcome = RequestLogIn(logInService => logInService.LogIn(Email, Password));
             if (outcome == null)
             {
                 return;
@@ -119,7 +118,7 @@ namespace GinRummy.Client.ViewModels
             }
             else if (outcome.IsTwoFactorRequired)
             {
-                TwoFactorRequired?.Invoke(this, new LogInCredentials(Email, Password, IsKeepSignedIn));
+                TwoFactorRequired?.Invoke(this, new LogInCredentials(Email, Password));
             }
             else
             {

@@ -12,7 +12,6 @@ namespace GinRummy.Domain.Entities.Authentication
     public class AccountAccessPolicy
     {
         public const int TokenLifetimeHours = 8;
-        public const int KeepSignedInTokenLifetimeDays = 30;
         private readonly IPasswordHasher _passwordHasher;
         private readonly IAccessTokenSigner _tokenSigner;
         private readonly IClock _clock;
@@ -63,15 +62,10 @@ namespace GinRummy.Domain.Entities.Authentication
             return rejection;
         }
 
-        public AccessToken GrantAccess(PlayerAccount account, bool isKeepSignedIn)
+        public AccessToken GrantAccess(PlayerAccount account)
         {
             DateTime signedInAt = _clock.UtcNow;
             DateTime expiresAt = signedInAt.AddHours(TokenLifetimeHours);
-            if (isKeepSignedIn)
-            {
-                expiresAt = signedInAt.AddDays(KeepSignedInTokenLifetimeDays);
-            }
-
             account.RegisterLogin(signedInAt);
 
             return _tokenSigner.Sign(AccessTokenOwner.OfPlayerAccount(account.PlayerAccountId), signedInAt, expiresAt);

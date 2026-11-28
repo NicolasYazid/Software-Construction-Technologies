@@ -28,12 +28,12 @@ namespace GinRummy.Services.Services.Authentication
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
-        public LogInOutcome LogIn(string email, string password, bool isKeepSignedIn)
+        public LogInOutcome LogIn(string email, string password)
         {
             LogInOutcome outcome;
             try
             {
-                LogInResult result = _logInPort.LogIn(email, password, isKeepSignedIn);
+                LogInResult result = _logInPort.LogIn(email, password);
                 LogLogInResult(result, email);
                 outcome = LogInOutcomeMapper.MapToLogInOutcome(result);
             }
@@ -54,9 +54,9 @@ namespace GinRummy.Services.Services.Authentication
             return LogInOutcomeMapper.MapToGuestOutcome(guestAccess);
         }
 
-        public LogInOutcome VerifyLogInByTwoFactorAuthentication(string email, string verificationCode, bool isKeepSignedIn)
+        public LogInOutcome VerifyLogInByTwoFactorAuthentication(string email, string verificationCode)
         {
-            LogInResult result = _twoFactorLogInPort.VerifyTwoFactorLogIn(email, verificationCode, isKeepSignedIn);
+            LogInResult result = _twoFactorLogInPort.VerifyTwoFactorLogIn(email, verificationCode);
             LogLogInResult(result, email);
 
             return LogInOutcomeMapper.MapToLogInOutcome(result);

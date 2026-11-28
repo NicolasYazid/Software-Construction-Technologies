@@ -889,14 +889,6 @@ Tú: {0}   -   Rival: {1}</value>
     <value>Cancelar reto</value>
     <comment>Acciones de GuiLobbyChat</comment>
   </data>
-  <data name="LobbyChat_BtnCancelSearch" xml:space="preserve">
-    <value>Cancelar búsqueda</value>
-    <comment>Acciones de GuiLobbyChat</comment>
-  </data>
-  <data name="LobbyChat_BtnFindMatch" xml:space="preserve">
-    <value>Buscar partida</value>
-    <comment>Acciones de GuiLobbyChat</comment>
-  </data>
   <data name="LobbyChat_BtnProfile" xml:space="preserve">
     <value>Perfil</value>
     <comment>Acciones de GuiLobbyChat</comment>
@@ -913,10 +905,6 @@ Tú: {0}   -   Rival: {1}</value>
     <value>Has retado a este jugador</value>
     <comment>Mensajes del sistema de GuiLobbyChat</comment>
   </data>
-  <data name="LobbyChat_EmptyNoPlayers" xml:space="preserve">
-    <value>No hay jugadores buscando partida.</value>
-    <comment>Panel de jugadores de GuiLobbyChat</comment>
-  </data>
   <data name="LobbyChat_LblChallengeReceived" xml:space="preserve">
     <value>{0} te retó a una partida</value>
     <comment>Contenido de GuiLobbyChat</comment>
@@ -928,10 +916,6 @@ Tú: {0}   -   Rival: {1}</value>
   <data name="LobbyChat_LblChatRulesTitle" xml:space="preserve">
     <value>Reglas del chat</value>
     <comment>Encabezado de GuiLobbyChat</comment>
-  </data>
-  <data name="LobbyChat_LblSearchingMatch" xml:space="preserve">
-    <value>BUSCANDO PARTIDA</value>
-    <comment>Contenido de GuiLobbyChat</comment>
   </data>
   <data name="LobbyChat_LblVersus" xml:space="preserve">
     <value>vs</value>
@@ -1005,10 +989,6 @@ Tú: {0}   -   Rival: {1}</value>
     <value>Reportar</value>
     <comment>Menú contextual de GuiLobbyChat</comment>
   </data>
-  <data name="LobbyChat_NoOpponentAvailable" xml:space="preserve">
-    <value>Aún no hay rivales disponibles. Seguimos buscando.</value>
-    <comment>Mensajes del sistema de GuiLobbyChat</comment>
-  </data>
   <data name="LobbyChat_TabEveryone" xml:space="preserve">
     <value>Todos</value>
     <comment>Pestañas (compartida)</comment>
@@ -1028,10 +1008,6 @@ Tú: {0}   -   Rival: {1}</value>
   <data name="LobbyChat_TxtMessagePlaceholder" xml:space="preserve">
     <value>Escribe un mensaje</value>
     <comment>Formulario de GuiLobbyChat</comment>
-  </data>
-  <data name="LobbyStatus_LookingToPlay" xml:space="preserve">
-    <value>BUSCANDO PARTIDA  {0}</value>
-    <comment>Tabla y grupos de GuiLobbyChat</comment>
   </data>
   <data name="LogIn_LblEmail" xml:space="preserve">
     <value>Correo electrónico</value>
@@ -1456,10 +1432,6 @@ Tú: {0}   -   Rival: {1}</value>
   <data name="Shared_BtnSave" xml:space="preserve">
     <value>Guardar</value>
     <comment>Acciones (compartida)</comment>
-  </data>
-  <data name="Shared_ChkKeepSignedIn" xml:space="preserve">
-    <value>Mantener sesión iniciada</value>
-    <comment>Formulario (compartida)</comment>
   </data>
   <data name="Shared_CodeNotSent" xml:space="preserve">
     <value>No pudimos enviarte el código. Inténtalo de nuevo en unos minutos.</value>

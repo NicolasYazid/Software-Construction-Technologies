@@ -398,16 +398,16 @@ namespace GinRummy.Client.LogInServiceReference {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ILogInService/LogIn", ReplyAction="http://tempuri.org/ILogInService/LogInResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.LogInServiceReference.ServiceFault), Action="http://tempuri.org/ILogInService/LogInServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        GinRummy.Client.LogInServiceReference.LogInOutcome LogIn(string email, string password, bool isKeepSignedIn);
+        GinRummy.Client.LogInServiceReference.LogInOutcome LogIn(string email, string password);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ILogInService/LogIn", ReplyAction="http://tempuri.org/ILogInService/LogInResponse")]
-        System.Threading.Tasks.Task<GinRummy.Client.LogInServiceReference.LogInOutcome> LogInAsync(string email, string password, bool isKeepSignedIn);
+        System.Threading.Tasks.Task<GinRummy.Client.LogInServiceReference.LogInOutcome> LogInAsync(string email, string password);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ILogInService/VerifyLogInByTwoFactorAuthentication", ReplyAction="http://tempuri.org/ILogInService/VerifyLogInByTwoFactorAuthenticationResponse")]
-        GinRummy.Client.LogInServiceReference.LogInOutcome VerifyLogInByTwoFactorAuthentication(string email, string verificationCode, bool isKeepSignedIn);
+        GinRummy.Client.LogInServiceReference.LogInOutcome VerifyLogInByTwoFactorAuthentication(string email, string verificationCode);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ILogInService/VerifyLogInByTwoFactorAuthentication", ReplyAction="http://tempuri.org/ILogInService/VerifyLogInByTwoFactorAuthenticationResponse")]
-        System.Threading.Tasks.Task<GinRummy.Client.LogInServiceReference.LogInOutcome> VerifyLogInByTwoFactorAuthenticationAsync(string email, string verificationCode, bool isKeepSignedIn);
+        System.Threading.Tasks.Task<GinRummy.Client.LogInServiceReference.LogInOutcome> VerifyLogInByTwoFactorAuthenticationAsync(string email, string verificationCode);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ILogInService/LogInAsGuest", ReplyAction="http://tempuri.org/ILogInService/LogInAsGuestResponse")]
         GinRummy.Client.LogInServiceReference.LogInOutcome LogInAsGuest();
@@ -443,20 +443,20 @@ namespace GinRummy.Client.LogInServiceReference {
                 base(binding, remoteAddress) {
         }
         
-        public GinRummy.Client.LogInServiceReference.LogInOutcome LogIn(string email, string password, bool isKeepSignedIn) {
-            return base.Channel.LogIn(email, password, isKeepSignedIn);
+        public GinRummy.Client.LogInServiceReference.LogInOutcome LogIn(string email, string password) {
+            return base.Channel.LogIn(email, password);
         }
         
-        public System.Threading.Tasks.Task<GinRummy.Client.LogInServiceReference.LogInOutcome> LogInAsync(string email, string password, bool isKeepSignedIn) {
-            return base.Channel.LogInAsync(email, password, isKeepSignedIn);
+        public System.Threading.Tasks.Task<GinRummy.Client.LogInServiceReference.LogInOutcome> LogInAsync(string email, string password) {
+            return base.Channel.LogInAsync(email, password);
         }
         
-        public GinRummy.Client.LogInServiceReference.LogInOutcome VerifyLogInByTwoFactorAuthentication(string email, string verificationCode, bool isKeepSignedIn) {
-            return base.Channel.VerifyLogInByTwoFactorAuthentication(email, verificationCode, isKeepSignedIn);
+        public GinRummy.Client.LogInServiceReference.LogInOutcome VerifyLogInByTwoFactorAuthentication(string email, string verificationCode) {
+            return base.Channel.VerifyLogInByTwoFactorAuthentication(email, verificationCode);
         }
         
-        public System.Threading.Tasks.Task<GinRummy.Client.LogInServiceReference.LogInOutcome> VerifyLogInByTwoFactorAuthenticationAsync(string email, string verificationCode, bool isKeepSignedIn) {
-            return base.Channel.VerifyLogInByTwoFactorAuthenticationAsync(email, verificationCode, isKeepSignedIn);
+        public System.Threading.Tasks.Task<GinRummy.Client.LogInServiceReference.LogInOutcome> VerifyLogInByTwoFactorAuthenticationAsync(string email, string verificationCode) {
+            return base.Channel.VerifyLogInByTwoFactorAuthenticationAsync(email, verificationCode);
         }
         
         public GinRummy.Client.LogInServiceReference.LogInOutcome LogInAsGuest() {

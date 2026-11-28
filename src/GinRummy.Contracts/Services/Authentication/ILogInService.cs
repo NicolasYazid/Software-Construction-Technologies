@@ -10,10 +10,10 @@ namespace GinRummy.Contracts.Services.Authentication
     {
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        LogInOutcome LogIn(string email, string password, bool isKeepSignedIn);
+        LogInOutcome LogIn(string email, string password);
 
         [OperationContract]
-        LogInOutcome VerifyLogInByTwoFactorAuthentication(string email, string verificationCode, bool isKeepSignedIn);
+        LogInOutcome VerifyLogInByTwoFactorAuthentication(string email, string verificationCode);
 
         [OperationContract]
         LogInOutcome LogInAsGuest();

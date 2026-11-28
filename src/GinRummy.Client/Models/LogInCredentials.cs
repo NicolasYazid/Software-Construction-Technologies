@@ -7,15 +7,13 @@
         public const int EmailMaxLength = 254;
         public const int PasswordMaxLength = 64;
 
-        public LogInCredentials(string email, string password, bool isKeepSignedIn)
+        public LogInCredentials(string email, string password)
         {
             Email = email;
             Password = password;
-            IsKeepSignedIn = isKeepSignedIn;
         }
 
         public string Email { get; private set; }
         public string Password { get; private set; }
-        public bool IsKeepSignedIn { get; private set; }
     }
 }

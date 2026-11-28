@@ -6,8 +6,7 @@ using GinRummy.Client.ViewModels;
 namespace GinRummy.Client.Views
 {
     /// <summary>
-    /// Suspended account screen (P09). Serves CU-02 EX-04, CU-22 EX-05, CU-23 EX-09 and
-    /// CU-33 FA-04.
+    /// Suspended account screen (P09). Serves CU-02 EX-04, CU-23 EX-09 and CU-33 FA-04.
     /// </summary>
     public partial class GuiAccountSuspended : GuiModalBase
     {
