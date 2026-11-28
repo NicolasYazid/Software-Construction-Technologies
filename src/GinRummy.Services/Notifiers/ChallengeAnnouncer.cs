@@ -26,21 +26,26 @@ namespace GinRummy.Services.Notifiers
 
         public void AnnounceChallengeReceived(PendingChallenge challenge)
         {
-            string challengerName = challenge.Challenger.Name;
-            int challengerPublicTag = challenge.Challenger.PublicTag;
-            EnqueueNotice(challenge.Challenged.Id, callback => callback.OnChallengeReceived(challengerName, challengerPublicTag));
+            DuelPlayer challenger = challenge.Challenger;
+            EnqueueNotice(
+                challenge.Challenged.Id,
+                callback => callback.OnChallengeReceived(challenger.Name, challenger.PublicTag, challenger.GuestSessionId));
         }
 
         public void AnnounceChallengeCancelled(PendingChallenge challenge)
         {
-            int challengerPublicTag = challenge.Challenger.PublicTag;
-            EnqueueNotice(challenge.Challenged.Id, callback => callback.OnChallengeCancelled(challengerPublicTag));
+            DuelPlayer challenger = challenge.Challenger;
+            EnqueueNotice(
+                challenge.Challenged.Id,
+                callback => callback.OnChallengeCancelled(challenger.PublicTag, challenger.GuestSessionId));
         }
 
         public void AnnounceChallengeDeclined(PendingChallenge challenge)
         {
-            int challengedPublicTag = challenge.Challenged.PublicTag;
-            EnqueueNotice(challenge.Challenger.Id, callback => callback.OnChallengeDeclined(challengedPublicTag));
+            DuelPlayer challenged = challenge.Challenged;
+            EnqueueNotice(
+                challenge.Challenger.Id,
+                callback => callback.OnChallengeDeclined(challenged.PublicTag, challenged.GuestSessionId));
         }
 
         public void AnnounceRoundStarted(ActiveMatch match)

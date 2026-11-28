@@ -17,7 +17,8 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element minOccurs="0" name="accessToken" nillable="true" type="xs:string" />
-        <xs:element minOccurs="0" name="challengedPublicTag" type="xs:int" />
+        <xs:element minOccurs="0" name="challengedPublicTag" nillable="true" type="xs:int" />
+        <xs:element minOccurs="0" name="challengedGuestSessionId" nillable="true" type="xs:int" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -44,7 +45,8 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element minOccurs="0" name="accessToken" nillable="true" type="xs:string" />
-        <xs:element minOccurs="0" name="challengerPublicTag" type="xs:int" />
+        <xs:element minOccurs="0" name="challengerPublicTag" nillable="true" type="xs:int" />
+        <xs:element minOccurs="0" name="challengerGuestSessionId" nillable="true" type="xs:int" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -59,7 +61,8 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element minOccurs="0" name="accessToken" nillable="true" type="xs:string" />
-        <xs:element minOccurs="0" name="challengerPublicTag" type="xs:int" />
+        <xs:element minOccurs="0" name="challengerPublicTag" nillable="true" type="xs:int" />
+        <xs:element minOccurs="0" name="challengerGuestSessionId" nillable="true" type="xs:int" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -79,21 +82,24 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element minOccurs="0" name="challengerName" nillable="true" type="xs:string" />
-        <xs:element minOccurs="0" name="challengerPublicTag" type="xs:int" />
+        <xs:element minOccurs="0" name="challengerPublicTag" nillable="true" type="xs:int" />
+        <xs:element minOccurs="0" name="challengerGuestSessionId" nillable="true" type="xs:int" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="OnChallengeCancelled">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" name="challengerPublicTag" type="xs:int" />
+        <xs:element minOccurs="0" name="challengerPublicTag" nillable="true" type="xs:int" />
+        <xs:element minOccurs="0" name="challengerGuestSessionId" nillable="true" type="xs:int" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="OnChallengeDeclined">
     <xs:complexType>
       <xs:sequence>
-        <xs:element minOccurs="0" name="challengedPublicTag" type="xs:int" />
+        <xs:element minOccurs="0" name="challengedPublicTag" nillable="true" type="xs:int" />
+        <xs:element minOccurs="0" name="challengedGuestSessionId" nillable="true" type="xs:int" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>

@@ -5,20 +5,24 @@ using System.Linq;
 using GinRummy.Application.Ports.DirectDuel;
 using GinRummy.Application.UseCases.Gameplay;
 using GinRummy.Domain;
+using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.DirectDuel
 {
+    // The board decides when a challenge expires, because a challenge that involves a guest lives only in memory.
     public class ChallengeBoard
     {
         private readonly object _syncRoot;
         private readonly MatchRegistry _matchRegistry;
         private readonly IChallengeRecorder _challengeRecorder;
+        private readonly IClock _clock;
         private readonly List<PendingChallenge> _pendingChallenges;
 
-        public ChallengeBoard(MatchRegistry matchRegistry, IChallengeRecorder challengeRecorder)
+        public ChallengeBoard(MatchRegistry matchRegistry, IChallengeRecorder challengeRecorder, IClock clock)
         {
             _matchRegistry = matchRegistry ?? throw new ArgumentNullException(nameof(matchRegistry));
             _challengeRecorder = challengeRecorder ?? throw new ArgumentNullException(nameof(challengeRecorder));
+            _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _syncRoot = new object();
             _pendingChallenges = new List<PendingChallenge>();
         }
@@ -33,6 +37,7 @@ namespace GinRummy.Application.UseCases.DirectDuel
                     throw new SelfChallengeException("A player cannot challenge themselves.");
                 }
 
+                RemoveExpired();
                 if (_pendingChallenges.Any(pending => IsReverseOf(pending, challenge)))
                 {
                     throw new ConcurrentChallengeException("The challenged player already challenged the challenger.");
@@ -69,12 +74,12 @@ namespace GinRummy.Application.UseCases.DirectDuel
             return cancelledChallenge;
         }
 
-        public PendingChallenge Decline(int challengedId, int challengerPublicTag)
+        public PendingChallenge Decline(int challengedId, int? challengerPublicTag, int? challengerGuestSessionId)
         {
             PendingChallenge declinedChallenge;
             lock (_syncRoot)
             {
-                declinedChallenge = RemoveAddressedTo(challengedId, challengerPublicTag);
+                declinedChallenge = RemoveAddressedTo(challengedId, challengerPublicTag, challengerGuestSessionId);
                 if (declinedChallenge != null)
                 {
                     _challengeRecorder.RecordDeclined(declinedChallenge);
@@ -84,14 +89,22 @@ namespace GinRummy.Application.UseCases.DirectDuel
             return declinedChallenge;
         }
 
-        public ChallengeOutcome Accept(int challengedId, int challengerPublicTag, out ActiveMatch startedMatch)
+        public ChallengeOutcome Accept(
+            int challengedId,
+            int? challengerPublicTag,
+            int? challengerGuestSessionId,
+            out ActiveMatch startedMatch)
         {
             ChallengeOutcome outcome = ChallengeOutcome.ChallengeExpired;
             startedMatch = null;
             lock (_syncRoot)
             {
-                PendingChallenge foundChallenge = RemoveAddressedTo(challengedId, challengerPublicTag);
-                if (foundChallenge != null)
+                PendingChallenge foundChallenge = RemoveAddressedTo(challengedId, challengerPublicTag, challengerGuestSessionId);
+                if ((foundChallenge != null) && foundChallenge.IsExpiredAt(_clock.UtcNow))
+                {
+                    _challengeRecorder.RecordExpired(foundChallenge);
+                }
+                else if (foundChallenge != null)
                 {
                     outcome = CheckPlayersFree(foundChallenge);
                 }
@@ -100,13 +113,9 @@ namespace GinRummy.Application.UseCases.DirectDuel
                 {
                     _challengeRecorder.RecordExpired(foundChallenge);
                 }
-                else if ((outcome == ChallengeOutcome.Done) && !_challengeRecorder.RecordAccepted(foundChallenge))
+                else if (outcome == ChallengeOutcome.Done)
                 {
-                    outcome = ChallengeOutcome.ChallengeExpired;
-                }
-
-                if (outcome == ChallengeOutcome.Done)
-                {
+                    _challengeRecorder.RecordAccepted(foundChallenge);
                     startedMatch = _matchRegistry.Start(foundChallenge.Challenger, foundChallenge.Challenged);
                 }
             }
@@ -114,10 +123,22 @@ namespace GinRummy.Application.UseCases.DirectDuel
             return outcome;
         }
 
-        private PendingChallenge RemoveAddressedTo(int challengedId, int challengerPublicTag)
+        // A challenge nobody answered in time would keep its challenger from sending another one.
+        private void RemoveExpired()
+        {
+            DateTime now = _clock.UtcNow;
+            foreach (PendingChallenge expiredChallenge in _pendingChallenges.Where(pending => pending.IsExpiredAt(now)).ToList())
+            {
+                _pendingChallenges.Remove(expiredChallenge);
+                _challengeRecorder.RecordExpired(expiredChallenge);
+            }
+        }
+
+        private PendingChallenge RemoveAddressedTo(int challengedId, int? challengerPublicTag, int? challengerGuestSessionId)
         {
             PendingChallenge removedChallenge = _pendingChallenges.FirstOrDefault(
-                pending => (pending.Challenged.Id == challengedId) && (pending.Challenger.PublicTag == challengerPublicTag));
+                pending => (pending.Challenged.Id == challengedId)
+                    && pending.Challenger.IsCalled(challengerPublicTag, challengerGuestSessionId));
             _pendingChallenges.Remove(removedChallenge);
 
             return removedChallenge;

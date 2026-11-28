@@ -1,12 +1,10 @@
-﻿using GinRummy.Application.Ports.DirectDuel;
+using GinRummy.Application.Ports.DirectDuel;
 using GinRummy.Application.UseCases.DirectDuel;
 
 namespace GinRummy.Server.Tests.Application.DirectDuel
 {
     public class FakeChallengeRecorder : IChallengeRecorder
     {
-        public bool IsChallengeExpired { get; set; }
-
         public void RecordSent(PendingChallenge challenge)
         {
         }
@@ -23,9 +21,8 @@ namespace GinRummy.Server.Tests.Application.DirectDuel
         {
         }
 
-        public bool RecordAccepted(PendingChallenge challenge)
+        public void RecordAccepted(PendingChallenge challenge)
         {
-            return !IsChallengeExpired ? true : false;
         }
     }
 }

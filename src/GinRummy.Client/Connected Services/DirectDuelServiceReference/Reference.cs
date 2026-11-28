@@ -138,7 +138,10 @@ namespace GinRummy.Client.DirectDuelServiceReference {
         ConcurrentChallenge = 24,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        GuestNotAllowed = 25
+        GuestNotAllowed = 25,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        MatchFinished = 26,
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
@@ -180,10 +183,10 @@ namespace GinRummy.Client.DirectDuelServiceReference {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IDirectDuelService/ChallengePlayer", ReplyAction="http://tempuri.org/IDirectDuelService/ChallengePlayerResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.DirectDuelServiceReference.ServiceFault), Action="http://tempuri.org/IDirectDuelService/ChallengePlayerServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome ChallengePlayer(string accessToken, int challengedPublicTag);
+        GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome ChallengePlayer(string accessToken, System.Nullable<int> challengedPublicTag, System.Nullable<int> challengedGuestSessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IDirectDuelService/ChallengePlayer", ReplyAction="http://tempuri.org/IDirectDuelService/ChallengePlayerResponse")]
-        System.Threading.Tasks.Task<GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome> ChallengePlayerAsync(string accessToken, int challengedPublicTag);
+        System.Threading.Tasks.Task<GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome> ChallengePlayerAsync(string accessToken, System.Nullable<int> challengedPublicTag, System.Nullable<int> challengedGuestSessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IDirectDuelService/CancelChallenge", ReplyAction="http://tempuri.org/IDirectDuelService/CancelChallengeResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.DirectDuelServiceReference.ServiceFault), Action="http://tempuri.org/IDirectDuelService/CancelChallengeServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
@@ -194,17 +197,17 @@ namespace GinRummy.Client.DirectDuelServiceReference {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IDirectDuelService/AcceptChallenge", ReplyAction="http://tempuri.org/IDirectDuelService/AcceptChallengeResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.DirectDuelServiceReference.ServiceFault), Action="http://tempuri.org/IDirectDuelService/AcceptChallengeServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome AcceptChallenge(string accessToken, int challengerPublicTag);
+        GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome AcceptChallenge(string accessToken, System.Nullable<int> challengerPublicTag, System.Nullable<int> challengerGuestSessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IDirectDuelService/AcceptChallenge", ReplyAction="http://tempuri.org/IDirectDuelService/AcceptChallengeResponse")]
-        System.Threading.Tasks.Task<GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome> AcceptChallengeAsync(string accessToken, int challengerPublicTag);
+        System.Threading.Tasks.Task<GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome> AcceptChallengeAsync(string accessToken, System.Nullable<int> challengerPublicTag, System.Nullable<int> challengerGuestSessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IDirectDuelService/DeclineChallenge", ReplyAction="http://tempuri.org/IDirectDuelService/DeclineChallengeResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.DirectDuelServiceReference.ServiceFault), Action="http://tempuri.org/IDirectDuelService/DeclineChallengeServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome DeclineChallenge(string accessToken, int challengerPublicTag);
+        GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome DeclineChallenge(string accessToken, System.Nullable<int> challengerPublicTag, System.Nullable<int> challengerGuestSessionId);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IDirectDuelService/DeclineChallenge", ReplyAction="http://tempuri.org/IDirectDuelService/DeclineChallengeResponse")]
-        System.Threading.Tasks.Task<GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome> DeclineChallengeAsync(string accessToken, int challengerPublicTag);
+        System.Threading.Tasks.Task<GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome> DeclineChallengeAsync(string accessToken, System.Nullable<int> challengerPublicTag, System.Nullable<int> challengerGuestSessionId);
         
         [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IDirectDuelService/UnsubscribeFromDirectDuel")]
         void UnsubscribeFromDirectDuel();
@@ -217,13 +220,13 @@ namespace GinRummy.Client.DirectDuelServiceReference {
     public interface IDirectDuelServiceCallback {
         
         [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IDirectDuelService/OnChallengeReceived")]
-        void OnChallengeReceived(string challengerName, int challengerPublicTag);
+        void OnChallengeReceived(string challengerName, System.Nullable<int> challengerPublicTag, System.Nullable<int> challengerGuestSessionId);
         
         [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IDirectDuelService/OnChallengeCancelled")]
-        void OnChallengeCancelled(int challengerPublicTag);
+        void OnChallengeCancelled(System.Nullable<int> challengerPublicTag, System.Nullable<int> challengerGuestSessionId);
         
         [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IDirectDuelService/OnChallengeDeclined")]
-        void OnChallengeDeclined(int challengedPublicTag);
+        void OnChallengeDeclined(System.Nullable<int> challengedPublicTag, System.Nullable<int> challengedGuestSessionId);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -262,12 +265,12 @@ namespace GinRummy.Client.DirectDuelServiceReference {
             return base.Channel.SubscribeToDirectDuelAsync(accessToken);
         }
         
-        public GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome ChallengePlayer(string accessToken, int challengedPublicTag) {
-            return base.Channel.ChallengePlayer(accessToken, challengedPublicTag);
+        public GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome ChallengePlayer(string accessToken, System.Nullable<int> challengedPublicTag, System.Nullable<int> challengedGuestSessionId) {
+            return base.Channel.ChallengePlayer(accessToken, challengedPublicTag, challengedGuestSessionId);
         }
         
-        public System.Threading.Tasks.Task<GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome> ChallengePlayerAsync(string accessToken, int challengedPublicTag) {
-            return base.Channel.ChallengePlayerAsync(accessToken, challengedPublicTag);
+        public System.Threading.Tasks.Task<GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome> ChallengePlayerAsync(string accessToken, System.Nullable<int> challengedPublicTag, System.Nullable<int> challengedGuestSessionId) {
+            return base.Channel.ChallengePlayerAsync(accessToken, challengedPublicTag, challengedGuestSessionId);
         }
         
         public void CancelChallenge(string accessToken) {
@@ -278,20 +281,20 @@ namespace GinRummy.Client.DirectDuelServiceReference {
             return base.Channel.CancelChallengeAsync(accessToken);
         }
         
-        public GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome AcceptChallenge(string accessToken, int challengerPublicTag) {
-            return base.Channel.AcceptChallenge(accessToken, challengerPublicTag);
+        public GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome AcceptChallenge(string accessToken, System.Nullable<int> challengerPublicTag, System.Nullable<int> challengerGuestSessionId) {
+            return base.Channel.AcceptChallenge(accessToken, challengerPublicTag, challengerGuestSessionId);
         }
         
-        public System.Threading.Tasks.Task<GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome> AcceptChallengeAsync(string accessToken, int challengerPublicTag) {
-            return base.Channel.AcceptChallengeAsync(accessToken, challengerPublicTag);
+        public System.Threading.Tasks.Task<GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome> AcceptChallengeAsync(string accessToken, System.Nullable<int> challengerPublicTag, System.Nullable<int> challengerGuestSessionId) {
+            return base.Channel.AcceptChallengeAsync(accessToken, challengerPublicTag, challengerGuestSessionId);
         }
         
-        public GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome DeclineChallenge(string accessToken, int challengerPublicTag) {
-            return base.Channel.DeclineChallenge(accessToken, challengerPublicTag);
+        public GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome DeclineChallenge(string accessToken, System.Nullable<int> challengerPublicTag, System.Nullable<int> challengerGuestSessionId) {
+            return base.Channel.DeclineChallenge(accessToken, challengerPublicTag, challengerGuestSessionId);
         }
         
-        public System.Threading.Tasks.Task<GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome> DeclineChallengeAsync(string accessToken, int challengerPublicTag) {
-            return base.Channel.DeclineChallengeAsync(accessToken, challengerPublicTag);
+        public System.Threading.Tasks.Task<GinRummy.Client.DirectDuelServiceReference.ChallengeOutcome> DeclineChallengeAsync(string accessToken, System.Nullable<int> challengerPublicTag, System.Nullable<int> challengerGuestSessionId) {
+            return base.Channel.DeclineChallengeAsync(accessToken, challengerPublicTag, challengerGuestSessionId);
         }
         
         public void UnsubscribeFromDirectDuel() {

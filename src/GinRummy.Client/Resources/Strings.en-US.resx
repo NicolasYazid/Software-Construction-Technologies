@@ -1282,9 +1282,6 @@ You: {0}   -   Opponent: {1}</value>
   <data name="Error_DataConcurrentChallenge" xml:space="preserve">
     <value>That player challenged you at the same time</value>
   </data>
-  <data name="Error_PermGuestNotAllowed" xml:space="preserve">
-    <value>Create an account to use this feature</value>
-  </data>
   <data name="LobbyChat_PlayerNotAvailable" xml:space="preserve">
     <value>That player is not available</value>
   </data>

@@ -21,12 +21,12 @@ namespace GinRummy.Application.UseCases.DirectDuel
             _challengeAnnouncer = challengeAnnouncer ?? throw new ArgumentNullException(nameof(challengeAnnouncer));
         }
 
-        public ChallengeOutcome Challenge(int challengerId, int challengedPublicTag)
+        public ChallengeOutcome Challenge(int challengerId, int? challengedPublicTag, int? challengedGuestSessionId)
         {
             ChallengeOutcome outcome = ChallengeOutcome.AccountSuspended;
             if (_playerDirectory.CanDuel(challengerId))
             {
-                outcome = Post(_playerDirectory.CreateChallenge(challengerId, challengedPublicTag));
+                outcome = Post(_playerDirectory.CreateChallenge(challengerId, challengedPublicTag, challengedGuestSessionId));
             }
 
             return outcome;
@@ -41,13 +41,13 @@ namespace GinRummy.Application.UseCases.DirectDuel
             }
         }
 
-        public ChallengeOutcome Accept(int challengedId, int challengerPublicTag)
+        public ChallengeOutcome Accept(int challengedId, int? challengerPublicTag, int? challengerGuestSessionId)
         {
             ChallengeOutcome outcome = ChallengeOutcome.AccountSuspended;
             ActiveMatch startedMatch = null;
             if (_playerDirectory.CanDuel(challengedId))
             {
-                outcome = _challengeBoard.Accept(challengedId, challengerPublicTag, out startedMatch);
+                outcome = _challengeBoard.Accept(challengedId, challengerPublicTag, challengerGuestSessionId, out startedMatch);
             }
 
             if (outcome == ChallengeOutcome.Done)
@@ -58,10 +58,10 @@ namespace GinRummy.Application.UseCases.DirectDuel
             return outcome;
         }
 
-        public ChallengeOutcome Decline(int challengedId, int challengerPublicTag)
+        public ChallengeOutcome Decline(int challengedId, int? challengerPublicTag, int? challengerGuestSessionId)
         {
             ChallengeOutcome outcome = ChallengeOutcome.ChallengeExpired;
-            PendingChallenge declinedChallenge = _challengeBoard.Decline(challengedId, challengerPublicTag);
+            PendingChallenge declinedChallenge = _challengeBoard.Decline(challengedId, challengerPublicTag, challengerGuestSessionId);
             if (declinedChallenge != null)
             {
                 _challengeAnnouncer.AnnounceChallengeDeclined(declinedChallenge);

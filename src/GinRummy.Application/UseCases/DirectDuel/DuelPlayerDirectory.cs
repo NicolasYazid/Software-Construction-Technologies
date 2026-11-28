@@ -13,51 +13,95 @@ namespace GinRummy.Application.UseCases.DirectDuel
     {
         private readonly Func<IUnitOfWork> _unitOfWorkFactory;
         private readonly AccountAccessPolicy _accessPolicy;
+        private readonly IClock _clock;
 
-        public DuelPlayerDirectory(Func<IUnitOfWork> unitOfWorkFactory, AccountAccessPolicy accessPolicy)
+        public DuelPlayerDirectory(Func<IUnitOfWork> unitOfWorkFactory, AccountAccessPolicy accessPolicy, IClock clock)
         {
             _unitOfWorkFactory = unitOfWorkFactory ?? throw new ArgumentNullException(nameof(unitOfWorkFactory));
             _accessPolicy = accessPolicy ?? throw new ArgumentNullException(nameof(accessPolicy));
+            _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         }
 
-        public PendingChallenge CreateChallenge(int challengerId, int challengedPublicTag)
+        public PendingChallenge CreateChallenge(int challengerId, int? challengedPublicTag, int? challengedGuestSessionId)
         {
-            PlayerProfile challengerProfile;
-            PlayerProfile challengedProfile;
+            DuelPlayer challenger;
+            DuelPlayer challenged;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                challengerProfile = unitOfWork.PlayerAccounts.FindProfileByPlayerAccountId(challengerId);
-                challengedProfile = unitOfWork.PlayerAccounts.FindByPublicTag(challengedPublicTag);
+                challenger = FindPlayer(unitOfWork, challengerId);
+                challenged = FindPlayer(unitOfWork, challengedPublicTag, challengedGuestSessionId);
             }
 
-            if (challengerProfile == null)
+            if (challenger == null)
             {
-                throw new InvalidAccessTokenException("The access token does not belong to a registered player.");
+                throw new InvalidAccessTokenException("The access token does not belong to a known player.");
             }
 
             PendingChallenge challenge = null;
-            if (challengedProfile != null)
+            if (challenged != null)
             {
-                challenge = new PendingChallenge(ToDuelPlayer(challengerProfile), ToDuelPlayer(challengedProfile));
+                challenge = new PendingChallenge(challenger, challenged, _clock.UtcNow);
             }
 
             return challenge;
         }
 
+        // A guest has no account to sanction, so only the bans of an account can keep a player out of the duels.
         public bool CanDuel(int playerId)
         {
-            IList<Ban> bans;
-            using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
+            bool canDuel = true;
+            if (!DuelPlayer.IsGuestId(playerId))
             {
-                bans = unitOfWork.Moderation.GetBansOf(playerId);
+                IList<Ban> bans;
+                using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
+                {
+                    bans = unitOfWork.Moderation.GetBansOf(playerId);
+                }
+
+                canDuel = !_accessPolicy.IsSuspended(bans) ? true : false;
             }
 
-            return !_accessPolicy.IsSuspended(bans) ? true : false;
+            return canDuel;
+        }
+
+        private static DuelPlayer FindPlayer(IUnitOfWork unitOfWork, int playerId)
+        {
+            DuelPlayer player;
+            if (DuelPlayer.IsGuestId(playerId))
+            {
+                player = ToDuelPlayer(unitOfWork.GuestSessions.FindById(-playerId));
+            }
+            else
+            {
+                player = ToDuelPlayer(unitOfWork.PlayerAccounts.FindProfileByPlayerAccountId(playerId));
+            }
+
+            return player;
+        }
+
+        private static DuelPlayer FindPlayer(IUnitOfWork unitOfWork, int? publicTag, int? guestSessionId)
+        {
+            DuelPlayer player = null;
+            if (guestSessionId.HasValue)
+            {
+                player = ToDuelPlayer(unitOfWork.GuestSessions.FindById(guestSessionId.Value));
+            }
+            else if (publicTag.HasValue)
+            {
+                player = ToDuelPlayer(unitOfWork.PlayerAccounts.FindByPublicTag(publicTag.Value));
+            }
+
+            return player;
         }
 
         private static DuelPlayer ToDuelPlayer(PlayerProfile profile)
         {
-            return new DuelPlayer(profile.PlayerAccountId, profile.Username, profile.PublicTag);
+            return (profile != null) ? new DuelPlayer(profile.PlayerAccountId, profile.Username, profile.PublicTag) : null;
+        }
+
+        private static DuelPlayer ToDuelPlayer(GuestSession guestSession)
+        {
+            return (guestSession != null) ? DuelPlayer.ForGuest(guestSession.GuestSessionId, guestSession.TemporalDisplayName) : null;
         }
     }
 }

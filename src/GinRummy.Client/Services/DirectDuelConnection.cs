@@ -22,9 +22,10 @@ namespace GinRummy.Client.Services
             _screenContext = SynchronizationContext.Current ?? new SynchronizationContext();
         }
 
-        public event EventHandler<Tuple<string, int>> ChallengeReceived;
-        public event EventHandler<int> ChallengeCancelled;
-        public event EventHandler<int> ChallengeDeclined;
+        // A rival travels as its public tag and its guest session, because only one of the two is set.
+        public event EventHandler<Tuple<string, int?, int?>> ChallengeReceived;
+        public event EventHandler<Tuple<int?, int?>> ChallengeCancelled;
+        public event EventHandler<Tuple<int?, int?>> ChallengeDeclined;
         public event EventHandler ConnectionLost;
 
         public ServiceFaultCode? LastFaultCode { get; private set; }
@@ -57,9 +58,11 @@ namespace GinRummy.Client.Services
             return isSubscribed;
         }
 
-        public ChallengeOutcome? Challenge(string accessToken, int challengedPublicTag)
+        public ChallengeOutcome? Challenge(string accessToken, int? challengedPublicTag, int? challengedGuestSessionId)
         {
-            return CallForOutcome("challenge the player", service => service.ChallengePlayer(accessToken, challengedPublicTag));
+            return CallForOutcome(
+                "challenge the player",
+                service => service.ChallengePlayer(accessToken, challengedPublicTag, challengedGuestSessionId));
         }
 
         public bool Cancel(string accessToken)
@@ -67,14 +70,18 @@ namespace GinRummy.Client.Services
             return Call("cancel the challenge", service => service.CancelChallenge(accessToken));
         }
 
-        public ChallengeOutcome? Accept(string accessToken, int challengerPublicTag)
+        public ChallengeOutcome? Accept(string accessToken, int? challengerPublicTag, int? challengerGuestSessionId)
         {
-            return CallForOutcome("accept the challenge", service => service.AcceptChallenge(accessToken, challengerPublicTag));
+            return CallForOutcome(
+                "accept the challenge",
+                service => service.AcceptChallenge(accessToken, challengerPublicTag, challengerGuestSessionId));
         }
 
-        public ChallengeOutcome? Decline(string accessToken, int challengerPublicTag)
+        public ChallengeOutcome? Decline(string accessToken, int? challengerPublicTag, int? challengerGuestSessionId)
         {
-            return CallForOutcome("decline the challenge", service => service.DeclineChallenge(accessToken, challengerPublicTag));
+            return CallForOutcome(
+                "decline the challenge",
+                service => service.DeclineChallenge(accessToken, challengerPublicTag, challengerGuestSessionId));
         }
 
         public void Stop()
@@ -98,20 +105,22 @@ namespace GinRummy.Client.Services
             }
         }
 
-        public void OnChallengeReceived(string challengerName, int challengerPublicTag)
+        public void OnChallengeReceived(string challengerName, int? challengerPublicTag, int? challengerGuestSessionId)
         {
-            Tuple<string, int> challenger = Tuple.Create(challengerName, challengerPublicTag);
+            Tuple<string, int?, int?> challenger = Tuple.Create(challengerName, challengerPublicTag, challengerGuestSessionId);
             _screenContext.Post(state => ChallengeReceived?.Invoke(this, challenger), null);
         }
 
-        public void OnChallengeCancelled(int challengerPublicTag)
+        public void OnChallengeCancelled(int? challengerPublicTag, int? challengerGuestSessionId)
         {
-            _screenContext.Post(state => ChallengeCancelled?.Invoke(this, challengerPublicTag), null);
+            Tuple<int?, int?> challenger = Tuple.Create(challengerPublicTag, challengerGuestSessionId);
+            _screenContext.Post(state => ChallengeCancelled?.Invoke(this, challenger), null);
         }
 
-        public void OnChallengeDeclined(int challengedPublicTag)
+        public void OnChallengeDeclined(int? challengedPublicTag, int? challengedGuestSessionId)
         {
-            _screenContext.Post(state => ChallengeDeclined?.Invoke(this, challengedPublicTag), null);
+            Tuple<int?, int?> challenged = Tuple.Create(challengedPublicTag, challengedGuestSessionId);
+            _screenContext.Post(state => ChallengeDeclined?.Invoke(this, challenged), null);
         }
 
         private bool Call(string operation, Action<IDirectDuelService> call)

@@ -8,13 +8,15 @@ using GinRummy.Client.ViewModels;
 namespace GinRummy.Client.Views
 {
     /// <summary>
-    /// Lobby of a guest (P16). Serves CU-02 FA-01 and the guest flows of CU-11 FA-02, CU-17
-    /// FA-02 and CU-22 FA-01: the guest follows the players and searches them by tag, but can neither
-    /// write, have friends nor enter the rankings until it creates an account (CU-01 FA-05).
+    /// Lobby of a guest (P16). Serves CU-02 FA-01 and the guest flows of CU-11 FA-02 and CU-17
+    /// FA-02: the guest follows the players, searches them by tag and challenges them
+    /// (CU-23, CU-24, CU-25), but can neither write, have friends nor enter the rankings until it
+    /// creates an account (CU-01 FA-05).
     /// </summary>
     public partial class GuiGuestLobby : GuiWindowBase
     {
         private readonly LobbyChatViewModel _viewModel;
+        private readonly LobbyChallengeViewModel _challengeViewModel;
 
         public GuiGuestLobby()
         {
@@ -22,6 +24,10 @@ namespace GinRummy.Client.Views
             _viewModel = ((App)Application.Current).CreateGuestLobbyViewModel();
             _viewModel.PresenceUnavailable += HandlePresenceUnavailable;
             DataContext = _viewModel;
+            _challengeViewModel = ((App)Application.Current).CreateLobbyChallengeViewModel();
+            _challengeViewModel.RoundStarted += HandleRoundStarted;
+            _challengeViewModel.SessionExpired += HandleSessionExpired;
+            pnlChallenges.DataContext = _challengeViewModel;
             Loaded += HandleScreenLoaded;
             Closed += HandleScreenClosed;
         }
@@ -35,11 +41,47 @@ namespace GinRummy.Client.Views
             }
 
             _viewModel.StartPresence();
+            _challengeViewModel.Start();
         }
 
         private void HandlePresenceUnavailable(object sender, EventArgs e)
         {
             ShowModal(new GuiErrorDialog(ErrorDialogKind.ServiceUnavailable));
+        }
+
+        // A context menu lives outside the visual tree of the window, so its item hands the row it was opened on to the challenge.
+        private void HandleChallengeClick(object sender, RoutedEventArgs e)
+        {
+            LobbyPlayerViewModel player = ((FrameworkElement)sender).DataContext as LobbyPlayerViewModel;
+            if (player != null)
+            {
+                _challengeViewModel.Challenge(player);
+            }
+        }
+
+        private void HandleRoundStarted(object sender, GameTableViewModel table)
+        {
+            GuiGameTable gameTable = new GuiGameTable(table, _viewModel.MatchChat);
+            gameTable.Closed += HandleGameTableClosed;
+            OpenOver(gameTable);
+        }
+
+        private void HandleGameTableClosed(object sender, EventArgs e)
+        {
+            ((Window)sender).Closed -= HandleGameTableClosed;
+            _challengeViewModel.LeaveMatch();
+        }
+
+        private void HandleSessionExpired(object sender, EventArgs e)
+        {
+            GuiErrorDialog errorDialog = new GuiErrorDialog(ErrorDialogKind.SessionExpired);
+            errorDialog.Closed += HandleSessionExpiredDialogClosed;
+            ShowModal(errorDialog);
+        }
+
+        private void HandleSessionExpiredDialogClosed(object sender, EventArgs e)
+        {
+            Close();
         }
 
         private void HandleLogInClick(object sender, RoutedEventArgs e)
@@ -73,6 +115,9 @@ namespace GinRummy.Client.Views
         {
             _viewModel.StopCountdown();
             _viewModel.StopPresence();
+            _challengeViewModel.Stop();
+            _challengeViewModel.RoundStarted -= HandleRoundStarted;
+            _challengeViewModel.SessionExpired -= HandleSessionExpired;
             _viewModel.PresenceUnavailable -= HandlePresenceUnavailable;
             Loaded -= HandleScreenLoaded;
             Closed -= HandleScreenClosed;

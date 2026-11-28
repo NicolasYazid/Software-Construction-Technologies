@@ -5,6 +5,7 @@ using GinRummy.Contracts.Faults.Shared;
 
 namespace GinRummy.Contracts.Services.DirectDuel
 {
+    // A rival is named by its public tag when it has an account and by its guest session when it is a guest.
     [ServiceContract(CallbackContract = typeof(IDirectDuelCallback), SessionMode = SessionMode.Required)]
     public interface IDirectDuelService
     {
@@ -14,7 +15,7 @@ namespace GinRummy.Contracts.Services.DirectDuel
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        ChallengeOutcome ChallengePlayer(string accessToken, int challengedPublicTag);
+        ChallengeOutcome ChallengePlayer(string accessToken, int? challengedPublicTag, int? challengedGuestSessionId);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
@@ -22,11 +23,11 @@ namespace GinRummy.Contracts.Services.DirectDuel
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        ChallengeOutcome AcceptChallenge(string accessToken, int challengerPublicTag);
+        ChallengeOutcome AcceptChallenge(string accessToken, int? challengerPublicTag, int? challengerGuestSessionId);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        ChallengeOutcome DeclineChallenge(string accessToken, int challengerPublicTag);
+        ChallengeOutcome DeclineChallenge(string accessToken, int? challengerPublicTag, int? challengerGuestSessionId);
 
         [OperationContract(IsOneWay = true)]
         void UnsubscribeFromDirectDuel();

@@ -2,6 +2,7 @@
 using System.ServiceModel;
 
 using GinRummy.Application.Ports.Gameplay;
+using GinRummy.Application.UseCases.DirectDuel;
 using GinRummy.Contracts.DataContracts.Gameplay;
 using GinRummy.Contracts.Faults.Shared;
 using GinRummy.Contracts.Services.Gameplay;
@@ -88,7 +89,7 @@ namespace GinRummy.Services.Services.Gameplay
         {
             try
             {
-                action(_accessPolicy.IdentifyPlayerByAccessToken(accessToken));
+                action(DuelPlayer.ToPlayerId(_accessPolicy.IdentifyByAccessToken(accessToken)));
             }
             catch (InvalidAccessTokenException)
             {

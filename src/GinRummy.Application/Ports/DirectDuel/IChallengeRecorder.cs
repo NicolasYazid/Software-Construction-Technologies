@@ -12,6 +12,6 @@ namespace GinRummy.Application.Ports.DirectDuel
 
         void RecordExpired(PendingChallenge challenge);
 
-        bool RecordAccepted(PendingChallenge challenge);
+        void RecordAccepted(PendingChallenge challenge);
     }
 }

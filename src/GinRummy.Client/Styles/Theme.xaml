@@ -1390,15 +1390,9 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Challenging is the action the menu exists for, so it takes the face of the titles.
-         A guest plays only through the search for a match, so it cannot be challenged (CU-23). -->
+    <!-- Challenging is the action the menu exists for, so it takes the face of the titles. -->
     <Style x:Key="StyPlayerMenuChallengeItem" TargetType="MenuItem" BasedOn="{StaticResource StyPlayerMenuItem}">
         <Setter Property="FontFamily" Value="{StaticResource FntDisplay}" />
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding IsGuest}" Value="True">
-                <Setter Property="Visibility" Value="Collapsed" />
-            </DataTrigger>
-        </Style.Triggers>
     </Style>
 
     <!-- Reporting is the only action of the menu of a message, so its item takes the face of the titles. -->

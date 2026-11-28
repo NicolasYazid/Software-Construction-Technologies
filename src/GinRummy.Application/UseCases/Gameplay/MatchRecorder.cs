@@ -41,19 +41,18 @@ namespace GinRummy.Application.UseCases.Gameplay
 
         public void RecordEnd(ActiveMatch activeMatch, int winnerId)
         {
-            int loserId = activeMatch.FindOpponent(winnerId).Id;
+            DuelPlayer loser = activeMatch.FindOpponent(winnerId);
             DateTime endedAt = _clock.UtcNow;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 GameSession gameSession = FindGameSession(unitOfWork, activeMatch);
                 RecordScores(gameSession, activeMatch);
                 gameSession.Finish(endedAt);
-                MatchOutcome victory = new MatchOutcome(true, PlayerStats.PointsPerMatch, endedAt);
-                MatchOutcome defeat = new MatchOutcome(false, PlayerStats.PointsPerMatch, endedAt);
-                unitOfWork.Games.AddHistory(new GameHistory(winnerId, loserId, victory));
-                unitOfWork.Games.AddHistory(new GameHistory(loserId, winnerId, defeat));
-                unitOfWork.PlayerAccounts.FindStats(winnerId).RecordWin();
-                unitOfWork.PlayerAccounts.FindStats(loserId).RecordLoss();
+                if (!activeMatch.FindPlayer(winnerId).IsGuest && !loser.IsGuest)
+                {
+                    RecordCareers(unitOfWork, winnerId, loser.Id, endedAt);
+                }
+
                 unitOfWork.Commit();
                 _chatHistory.RemoveMatchMessages(gameSession.GameSessionId);
             }
@@ -94,14 +93,34 @@ namespace GinRummy.Application.UseCases.Gameplay
             return snapshots;
         }
 
-        private static GameSession FindGameSession(IUnitOfWork unitOfWork, ActiveMatch activeMatch)
+        // The history and the stats point to accounts on both sides, so a match against a guest counts for neither of them.
+        private static void RecordCareers(IUnitOfWork unitOfWork, int winnerId, int loserId, DateTime endedAt)
         {
-            return unitOfWork.Games.FindActiveGameSessionByPlayerAccountId(activeMatch.Players[0].Id);
+            MatchOutcome victory = new MatchOutcome(true, PlayerStats.PointsPerMatch, endedAt);
+            MatchOutcome defeat = new MatchOutcome(false, PlayerStats.PointsPerMatch, endedAt);
+            unitOfWork.Games.AddHistory(new GameHistory(winnerId, loserId, victory));
+            unitOfWork.Games.AddHistory(new GameHistory(loserId, winnerId, defeat));
+            unitOfWork.PlayerAccounts.FindStats(winnerId).RecordWin();
+            unitOfWork.PlayerAccounts.FindStats(loserId).RecordLoss();
         }
 
-        private static GameParticipant FindParticipant(GameSession gameSession, int playerAccountId)
+        private static GameSession FindGameSession(IUnitOfWork unitOfWork, ActiveMatch activeMatch)
         {
-            return gameSession.Participants.First(participant => participant.PlayerAccountId == playerAccountId);
+            DuelPlayer player = activeMatch.Players[0];
+
+            return player.IsGuest
+                ? unitOfWork.Games.FindOpenByGuestSessionId(player.GuestSessionId.Value)
+                : unitOfWork.Games.FindActiveGameSessionByPlayerAccountId(player.Id);
+        }
+
+        private static GameParticipant FindParticipant(GameSession gameSession, int playerId)
+        {
+            return gameSession.Participants.First(participant => ToPlayerId(participant) == playerId);
+        }
+
+        private static int ToPlayerId(GameParticipant participant)
+        {
+            return DuelPlayer.ToPlayerId(participant.PlayerAccountId, participant.GuestSessionId);
         }
 
         private static bool IsResumable(GameSession gameSession)
@@ -141,7 +160,7 @@ namespace GinRummy.Application.UseCases.Gameplay
         {
             foreach (GameParticipant participant in gameSession.Participants)
             {
-                participant.RecordScore(activeMatch.Match.GetScore(participant.PlayerAccountId.Value));
+                participant.RecordScore(activeMatch.Match.GetScore(ToPlayerId(participant)));
             }
         }
     }

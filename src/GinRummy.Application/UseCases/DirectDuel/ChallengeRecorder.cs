@@ -8,9 +8,10 @@ using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.DirectDuel
 {
+    // The table of challenges points to two accounts, so a challenge that involves a guest is never written to it.
+    // The match it starts is still saved, because a seat of a match can belong to a guest.
     public class ChallengeRecorder : IChallengeRecorder
     {
-        private const int ChallengeLifetimeMinutes = 1;
         private readonly Func<IUnitOfWork> _unitOfWorkFactory;
         private readonly IClock _clock;
 
@@ -22,11 +23,15 @@ namespace GinRummy.Application.UseCases.DirectDuel
 
         public void RecordSent(PendingChallenge challenge)
         {
-            DateTime sentAt = _clock.UtcNow;
+            if (challenge.HasGuest)
+            {
+                return;
+            }
+
             Challenge sentChallenge = new Challenge(
                 challenge.Challenger.Id,
                 challenge.Challenged.Id,
-                new ValidityPeriod(sentAt, sentAt.AddMinutes(ChallengeLifetimeMinutes)));
+                new ValidityPeriod(challenge.SentAt, challenge.ExpiresAt));
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 unitOfWork.Challenges.Add(sentChallenge);
@@ -49,31 +54,29 @@ namespace GinRummy.Application.UseCases.DirectDuel
             Resolve(challenge, (storedChallenge, resolvedAt) => storedChallenge.Expire(resolvedAt));
         }
 
-        public bool RecordAccepted(PendingChallenge challenge)
+        public void RecordAccepted(PendingChallenge challenge)
         {
-            bool isAccepted;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 DateTime acceptedAt = _clock.UtcNow;
-                Challenge storedChallenge = FindPendingChallenge(unitOfWork, challenge);
-                isAccepted = (storedChallenge != null) && !storedChallenge.IsExpiredAt(acceptedAt) ? true : false;
-                if (isAccepted)
+                int gameSessionId = StartGameSession(unitOfWork, challenge, acceptedAt);
+                Challenge storedChallenge = !challenge.HasGuest ? FindPendingChallenge(unitOfWork, challenge) : null;
+                if (storedChallenge != null)
                 {
-                    storedChallenge.Accept(StartGameSession(unitOfWork, challenge, acceptedAt), acceptedAt);
-                }
-                else if (storedChallenge != null)
-                {
-                    storedChallenge.Expire(acceptedAt);
+                    storedChallenge.Accept(gameSessionId, acceptedAt);
                 }
 
                 unitOfWork.Commit();
             }
-
-            return isAccepted;
         }
 
         private void Resolve(PendingChallenge challenge, Action<Challenge, DateTime> resolve)
         {
+            if (challenge.HasGuest)
+            {
+                return;
+            }
+
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 Challenge storedChallenge = FindPendingChallenge(unitOfWork, challenge);
@@ -90,12 +93,19 @@ namespace GinRummy.Application.UseCases.DirectDuel
             GameSession gameSession = new GameSession();
             gameSession.Start(startedAt);
             unitOfWork.Games.Add(gameSession);
-            unitOfWork.Games.AddParticipant(GameParticipant.ForPlayer(gameSession.GameSessionId, challenge.Challenger.Id));
-            GameParticipant firstToPlay = GameParticipant.ForPlayer(gameSession.GameSessionId, challenge.Challenged.Id);
+            unitOfWork.Games.AddParticipant(CreateParticipant(gameSession.GameSessionId, challenge.Challenger));
+            GameParticipant firstToPlay = CreateParticipant(gameSession.GameSessionId, challenge.Challenged);
             unitOfWork.Games.AddParticipant(firstToPlay);
             gameSession.GiveTurnTo(firstToPlay.GameParticipantId);
 
             return gameSession.GameSessionId;
+        }
+
+        private static GameParticipant CreateParticipant(int gameSessionId, DuelPlayer player)
+        {
+            return player.IsGuest
+                ? GameParticipant.ForGuest(gameSessionId, player.GuestSessionId.Value)
+                : GameParticipant.ForPlayer(gameSessionId, player.Id);
         }
 
         private static Challenge FindPendingChallenge(IUnitOfWork unitOfWork, PendingChallenge challenge)

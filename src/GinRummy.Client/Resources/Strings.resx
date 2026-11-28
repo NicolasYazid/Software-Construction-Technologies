@@ -1669,10 +1669,6 @@ Tú: {0}   -   Rival: {1}</value>
     <value>Ese jugador te retó al mismo tiempo</value>
     <comment>Mensajes del sistema de GuiLobbyChat</comment>
   </data>
-  <data name="Error_PermGuestNotAllowed" xml:space="preserve">
-    <value>Crea una cuenta para usar esta función</value>
-    <comment>Mensajes del sistema de GuiLobbyChat</comment>
-  </data>
   <data name="LobbyChat_PlayerNotAvailable" xml:space="preserve">
     <value>Ese jugador no está disponible</value>
     <comment>Mensajes del sistema de GuiLobbyChat</comment>

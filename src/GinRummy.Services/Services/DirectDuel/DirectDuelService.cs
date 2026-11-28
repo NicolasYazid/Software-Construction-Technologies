@@ -10,6 +10,7 @@ using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Services.Notifiers;
 using GinRummy.Services.Services.Shared;
 
+using DuelPlayer = GinRummy.Application.UseCases.DirectDuel.DuelPlayer;
 using RequestOutcome = GinRummy.Application.UseCases.DirectDuel.ChallengeOutcome;
 
 namespace GinRummy.Services.Services.DirectDuel
@@ -38,11 +39,11 @@ namespace GinRummy.Services.Services.DirectDuel
             SubscribePlayer(IdentifyPlayer(accessToken));
         }
 
-        public ChallengeOutcome ChallengePlayer(string accessToken, int challengedPublicTag)
+        public ChallengeOutcome ChallengePlayer(string accessToken, int? challengedPublicTag, int? challengedGuestSessionId)
         {
             int playerId = IdentifyPlayer(accessToken);
 
-            return Answer(() => _challengeUseCase.Challenge(playerId, challengedPublicTag));
+            return Answer(() => _challengeUseCase.Challenge(playerId, challengedPublicTag, challengedGuestSessionId));
         }
 
         public void CancelChallenge(string accessToken)
@@ -50,18 +51,18 @@ namespace GinRummy.Services.Services.DirectDuel
             _challengeUseCase.Cancel(IdentifyPlayer(accessToken));
         }
 
-        public ChallengeOutcome AcceptChallenge(string accessToken, int challengerPublicTag)
+        public ChallengeOutcome AcceptChallenge(string accessToken, int? challengerPublicTag, int? challengerGuestSessionId)
         {
             int playerId = IdentifyPlayer(accessToken);
 
-            return Answer(() => _challengeUseCase.Accept(playerId, challengerPublicTag));
+            return Answer(() => _challengeUseCase.Accept(playerId, challengerPublicTag, challengerGuestSessionId));
         }
 
-        public ChallengeOutcome DeclineChallenge(string accessToken, int challengerPublicTag)
+        public ChallengeOutcome DeclineChallenge(string accessToken, int? challengerPublicTag, int? challengerGuestSessionId)
         {
             int playerId = IdentifyPlayer(accessToken);
 
-            return Answer(() => _challengeUseCase.Decline(playerId, challengerPublicTag));
+            return Answer(() => _challengeUseCase.Decline(playerId, challengerPublicTag, challengerGuestSessionId));
         }
 
         public void UnsubscribeFromDirectDuel()
@@ -104,12 +105,7 @@ namespace GinRummy.Services.Services.DirectDuel
                 throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.SessionExpired);
             }
 
-            if (owner.IsGuest)
-            {
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.GuestNotAllowed);
-            }
-
-            return owner.PlayerAccountId.Value;
+            return DuelPlayer.ToPlayerId(owner);
         }
 
         private void SubscribePlayer(int playerId)

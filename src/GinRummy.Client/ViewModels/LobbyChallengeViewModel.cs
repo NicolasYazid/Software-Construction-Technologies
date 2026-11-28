@@ -28,7 +28,6 @@ namespace GinRummy.Client.ViewModels
         private const string ChallengeExpiredKey = "Error_GameChallengeExpired";
         private const string CannotChallengeSelfKey = "Error_GameCannotChallengeSelf";
         private const string ConcurrentChallengeKey = "Error_DataConcurrentChallenge";
-        private const string GuestNotAllowedKey = "Error_PermGuestNotAllowed";
         private const int SecondsBetweenReconnectionAttempts = 10;
 
         private static readonly Dictionary<ChallengeOutcome, string> s_outcomeNoticeKeys = new Dictionary<ChallengeOutcome, string>
@@ -43,8 +42,7 @@ namespace GinRummy.Client.ViewModels
         private static readonly Dictionary<DuelFaultCode, string> s_refusalNoticeKeys = new Dictionary<DuelFaultCode, string>
         {
             { DuelFaultCode.CannotChallengeSelf, CannotChallengeSelfKey },
-            { DuelFaultCode.ConcurrentChallenge, ConcurrentChallengeKey },
-            { DuelFaultCode.GuestNotAllowed, GuestNotAllowedKey }
+            { DuelFaultCode.ConcurrentChallenge, ConcurrentChallengeKey }
         };
 
         private readonly DirectDuelConnection _duelConnection;
@@ -147,20 +145,13 @@ namespace GinRummy.Client.ViewModels
 
         public void Challenge(LobbyPlayerViewModel player)
         {
-            if (!player.PublicTag.HasValue)
+            ChallengeOutcome? outcome = _duelConnection.Challenge(_signedInPlayer.AccessToken, player.PublicTag, player.GuestSessionId);
+            if (outcome == ChallengeOutcome.Done)
             {
-                NoticeKey = ChallengeUnavailableKey;
+                ChallengedPlayer = player;
             }
-            else
-            {
-                ChallengeOutcome? outcome = _duelConnection.Challenge(_signedInPlayer.AccessToken, player.PublicTag.Value);
-                if (outcome == ChallengeOutcome.Done)
-                {
-                    ChallengedPlayer = player;
-                }
 
-                ShowOutcome(outcome);
-            }
+            ShowOutcome(outcome);
         }
 
         private void Cancel()
@@ -174,14 +165,14 @@ namespace GinRummy.Client.ViewModels
         {
             LobbyPlayerViewModel challenger = (LobbyPlayerViewModel)parameter;
             ReceivedChallenges.Remove(challenger);
-            ShowOutcome(_duelConnection.Accept(_signedInPlayer.AccessToken, challenger.PublicTag.Value));
+            ShowOutcome(_duelConnection.Accept(_signedInPlayer.AccessToken, challenger.PublicTag, challenger.GuestSessionId));
         }
 
         private void Decline(object parameter)
         {
             LobbyPlayerViewModel challenger = (LobbyPlayerViewModel)parameter;
             ReceivedChallenges.Remove(challenger);
-            ShowOutcome(_duelConnection.Decline(_signedInPlayer.AccessToken, challenger.PublicTag.Value));
+            ShowOutcome(_duelConnection.Decline(_signedInPlayer.AccessToken, challenger.PublicTag, challenger.GuestSessionId));
         }
 
         private void ShowOutcome(ChallengeOutcome? outcome)
@@ -215,23 +206,25 @@ namespace GinRummy.Client.ViewModels
             NoticeKey = noticeKey;
         }
 
-        private void HandleChallengeReceived(object sender, Tuple<string, int> challenger)
+        private void HandleChallengeReceived(object sender, Tuple<string, int?, int?> challenger)
         {
-            RemoveReceived(challenger.Item2);
+            RemoveReceived(challenger.Item2, challenger.Item3);
             LobbyPlayerViewModel player = new LobbyPlayerViewModel();
             player.Username = challenger.Item1;
             player.PublicTag = challenger.Item2;
+            player.GuestSessionId = challenger.Item3;
+            player.IsGuest = challenger.Item3.HasValue;
             ReceivedChallenges.Add(player);
         }
 
-        private void HandleChallengeCancelled(object sender, int challengerPublicTag)
+        private void HandleChallengeCancelled(object sender, Tuple<int?, int?> challenger)
         {
-            RemoveReceived(challengerPublicTag);
+            RemoveReceived(challenger.Item1, challenger.Item2);
         }
 
-        private void HandleChallengeDeclined(object sender, int challengedPublicTag)
+        private void HandleChallengeDeclined(object sender, Tuple<int?, int?> challenged)
         {
-            if (IsChallengeSent && (_challengedPlayer.PublicTag == challengedPublicTag))
+            if (IsChallengeSent && IsSamePlayer(_challengedPlayer, challenged.Item1, challenged.Item2))
             {
                 ChallengedPlayer = null;
                 NoticeKey = ChallengeDeclinedKey;
@@ -296,14 +289,20 @@ namespace GinRummy.Client.ViewModels
                 : false;
         }
 
-        private void RemoveReceived(int challengerPublicTag)
+        private void RemoveReceived(int? challengerPublicTag, int? challengerGuestSessionId)
         {
             LobbyPlayerViewModel challenger = ReceivedChallenges.FirstOrDefault(
-                candidate => candidate.PublicTag == challengerPublicTag);
+                candidate => IsSamePlayer(candidate, challengerPublicTag, challengerGuestSessionId));
             if (challenger != null)
             {
                 ReceivedChallenges.Remove(challenger);
             }
+        }
+
+        // A player with an account has a tag and no guest session, and a guest has the opposite, so the two never match each other.
+        private static bool IsSamePlayer(LobbyPlayerViewModel player, int? publicTag, int? guestSessionId)
+        {
+            return (player.PublicTag == publicTag) && (player.GuestSessionId == guestSessionId) ? true : false;
         }
     }
 }

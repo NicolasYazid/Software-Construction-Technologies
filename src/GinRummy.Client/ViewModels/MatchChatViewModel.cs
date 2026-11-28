@@ -30,6 +30,12 @@ namespace GinRummy.Client.ViewModels
         public ObservableCollection<PlayerMessage> Messages { get; private set; }
         public ICommand SendMessageCommand { get; private set; }
 
+        // Only an account can write in the chats, so the table of a guest leaves out the field to write.
+        public bool CanWriteMessage
+        {
+            get { return _signedInPlayer.PlayerAccountId > 0 ? true : false; }
+        }
+
         public string MessageDraft
         {
             get { return _messageDraft; }

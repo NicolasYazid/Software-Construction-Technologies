@@ -45,7 +45,8 @@
                 <ListBox x:Name="lstMessages" Grid.Row="1" Style="{StaticResource StyChatList}"
                          ItemsSource="{Binding Messages}" ItemTemplate="{StaticResource TplMatchChatMessage}" />
 
-                <Border Grid.Row="2" Style="{StaticResource StyChatComposer}" Padding="14,14,14,16">
+                <Border Grid.Row="2" Style="{StaticResource StyChatComposer}" Padding="14,14,14,16"
+                        Visibility="{Binding CanWriteMessage, Converter={StaticResource CnvBooleanToVisibility}}">
                     <ctl:PixelBorder Style="{StaticResource StyPanelSearchShell}">
                         <DockPanel LastChildFill="True">
                             <Button x:Name="btnSend" Effect="{StaticResource EfxCardShadow}"
