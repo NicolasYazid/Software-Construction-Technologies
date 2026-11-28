@@ -121,6 +121,9 @@ namespace GinRummy.Client.SignUpServiceReference {
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private bool IsVerificationCodeSentField;
         
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private GinRummy.Client.SignUpServiceReference.SignUpStatus StatusField;
+        
         [global::System.ComponentModel.BrowsableAttribute(false)]
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
             get {
@@ -157,6 +160,19 @@ namespace GinRummy.Client.SignUpServiceReference {
             }
         }
         
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public GinRummy.Client.SignUpServiceReference.SignUpStatus Status {
+            get {
+                return this.StatusField;
+            }
+            set {
+                if ((this.StatusField.Equals(value) != true)) {
+                    this.StatusField = value;
+                    this.RaisePropertyChanged("Status");
+                }
+            }
+        }
+        
         public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
         
         protected void RaisePropertyChanged(string propertyName) {
@@ -165,6 +181,145 @@ namespace GinRummy.Client.SignUpServiceReference {
                 propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SignUpStatus", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.Authentication")]
+    public enum SignUpStatus : int {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Created = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        RequiredField = 1,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        DisallowedCharacters = 2,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidEmailFormat = 3,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        FieldTooLong = 4,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        WeakPassword = 5,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        EmailAlreadyRegistered = 6,
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="CodeVerificationStatus", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.Authentication")]
+    public enum CodeVerificationStatus : int {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Verified = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        RequiredField = 1,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        DisallowedCharacters = 2,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        EmailAlreadyVerified = 3,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        CodeInvalidFormat = 4,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        CodeIncorrect = 5,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        CodeExpired = 6,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        CodeAlreadyUsed = 7,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        CodeTooManyAttempts = 8,
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="CodeRequestOutcome", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.Authentication")]
+    [System.SerializableAttribute()]
+    public partial class CodeRequestOutcome : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+        
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private int RetryAfterSecondsField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private GinRummy.Client.SignUpServiceReference.CodeRequestStatus StatusField;
+        
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int RetryAfterSeconds {
+            get {
+                return this.RetryAfterSecondsField;
+            }
+            set {
+                if ((this.RetryAfterSecondsField.Equals(value) != true)) {
+                    this.RetryAfterSecondsField = value;
+                    this.RaisePropertyChanged("RetryAfterSeconds");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public GinRummy.Client.SignUpServiceReference.CodeRequestStatus Status {
+            get {
+                return this.StatusField;
+            }
+            set {
+                if ((this.StatusField.Equals(value) != true)) {
+                    this.StatusField = value;
+                    this.RaisePropertyChanged("Status");
+                }
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="CodeRequestStatus", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.Authentication")]
+    public enum CodeRequestStatus : int {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Sent = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        RequiredField = 1,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        DisallowedCharacters = 2,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        EmailAlreadyVerified = 3,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        ResendLimitReached = 4,
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -293,51 +448,9 @@ namespace GinRummy.Client.SignUpServiceReference {
 
         [System.Runtime.Serialization.EnumMemberAttribute()]
         GuestNotAllowed = 25,
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="ResendLimitFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.AccountProtection")]
-    [System.SerializableAttribute()]
-    public partial class ResendLimitFault : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
-        [System.NonSerializedAttribute()]
-        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int RetryAfterSecondsField;
-        
-        [global::System.ComponentModel.BrowsableAttribute(false)]
-        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
-            get {
-                return this.extensionDataField;
-            }
-            set {
-                this.extensionDataField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public int RetryAfterSeconds {
-            get {
-                return this.RetryAfterSecondsField;
-            }
-            set {
-                if ((this.RetryAfterSecondsField.Equals(value) != true)) {
-                    this.RetryAfterSecondsField = value;
-                    this.RaisePropertyChanged("RetryAfterSeconds");
-                }
-            }
-        }
-        
-        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
-        
-        protected void RaisePropertyChanged(string propertyName) {
-            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
-            if ((propertyChanged != null)) {
-                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
-            }
-        }
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        MatchFinished = 26,
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -345,26 +458,23 @@ namespace GinRummy.Client.SignUpServiceReference {
     public interface ISignUpService {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ISignUpService/SignUp", ReplyAction="http://tempuri.org/ISignUpService/SignUpResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.SignUpServiceReference.ServiceFault), Action="http://tempuri.org/ISignUpService/SignUpServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
         GinRummy.Client.SignUpServiceReference.SignUpOutcome SignUp(GinRummy.Client.SignUpServiceReference.NewAccount newAccount);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ISignUpService/SignUp", ReplyAction="http://tempuri.org/ISignUpService/SignUpResponse")]
         System.Threading.Tasks.Task<GinRummy.Client.SignUpServiceReference.SignUpOutcome> SignUpAsync(GinRummy.Client.SignUpServiceReference.NewAccount newAccount);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ISignUpService/VerifyEmailByVerificationCode", ReplyAction="http://tempuri.org/ISignUpService/VerifyEmailByVerificationCodeResponse")]
-        [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.SignUpServiceReference.ServiceFault), Action="http://tempuri.org/ISignUpService/VerifyEmailByVerificationCodeServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        void VerifyEmailByVerificationCode(string email, string verificationCode);
+        GinRummy.Client.SignUpServiceReference.CodeVerificationStatus VerifyEmailByVerificationCode(string email, string verificationCode);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ISignUpService/VerifyEmailByVerificationCode", ReplyAction="http://tempuri.org/ISignUpService/VerifyEmailByVerificationCodeResponse")]
-        System.Threading.Tasks.Task VerifyEmailByVerificationCodeAsync(string email, string verificationCode);
+        System.Threading.Tasks.Task<GinRummy.Client.SignUpServiceReference.CodeVerificationStatus> VerifyEmailByVerificationCodeAsync(string email, string verificationCode);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ISignUpService/ResendVerificationCode", ReplyAction="http://tempuri.org/ISignUpService/ResendVerificationCodeResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.SignUpServiceReference.ServiceFault), Action="http://tempuri.org/ISignUpService/ResendVerificationCodeServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.SignUpServiceReference.ResendLimitFault), Action="http://tempuri.org/ISignUpService/ResendVerificationCodeResendLimitFaultFault", Name="ResendLimitFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.AccountProtection")]
-        void ResendVerificationCode(string email);
+        GinRummy.Client.SignUpServiceReference.CodeRequestOutcome ResendVerificationCode(string email);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/ISignUpService/ResendVerificationCode", ReplyAction="http://tempuri.org/ISignUpService/ResendVerificationCodeResponse")]
-        System.Threading.Tasks.Task ResendVerificationCodeAsync(string email);
+        System.Threading.Tasks.Task<GinRummy.Client.SignUpServiceReference.CodeRequestOutcome> ResendVerificationCodeAsync(string email);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -402,19 +512,19 @@ namespace GinRummy.Client.SignUpServiceReference {
             return base.Channel.SignUpAsync(newAccount);
         }
         
-        public void VerifyEmailByVerificationCode(string email, string verificationCode) {
-            base.Channel.VerifyEmailByVerificationCode(email, verificationCode);
+        public GinRummy.Client.SignUpServiceReference.CodeVerificationStatus VerifyEmailByVerificationCode(string email, string verificationCode) {
+            return base.Channel.VerifyEmailByVerificationCode(email, verificationCode);
         }
         
-        public System.Threading.Tasks.Task VerifyEmailByVerificationCodeAsync(string email, string verificationCode) {
+        public System.Threading.Tasks.Task<GinRummy.Client.SignUpServiceReference.CodeVerificationStatus> VerifyEmailByVerificationCodeAsync(string email, string verificationCode) {
             return base.Channel.VerifyEmailByVerificationCodeAsync(email, verificationCode);
         }
         
-        public void ResendVerificationCode(string email) {
-            base.Channel.ResendVerificationCode(email);
+        public GinRummy.Client.SignUpServiceReference.CodeRequestOutcome ResendVerificationCode(string email) {
+            return base.Channel.ResendVerificationCode(email);
         }
         
-        public System.Threading.Tasks.Task ResendVerificationCodeAsync(string email) {
+        public System.Threading.Tasks.Task<GinRummy.Client.SignUpServiceReference.CodeRequestOutcome> ResendVerificationCodeAsync(string email) {
             return base.Channel.ResendVerificationCodeAsync(email);
         }
     }

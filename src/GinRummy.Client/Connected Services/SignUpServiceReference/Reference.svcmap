@@ -22,11 +22,11 @@
     <MetadataSource Address="net.tcp://localhost:8001/SignUpService/mex" Protocol="mex" SourceId="1" />
   </MetadataSources>
   <Metadata>
-    <MetadataFile FileName="service.wsdl" MetadataType="Wsdl" ID="e8819a4b-706e-4a8c-abb2-19c2a70e7702" SourceId="1" SourceUrl="net.tcp://localhost:8005/SignUpService/mex" />
-    <MetadataFile FileName="service.xsd" MetadataType="Schema" ID="ca1964c5-9e47-416e-9ddb-1bbd1d6001a3" SourceId="1" SourceUrl="net.tcp://localhost:8005/SignUpService/mex" />
-    <MetadataFile FileName="service1.xsd" MetadataType="Schema" ID="6a36475a-f769-4f1f-baf9-133db5bc2fbf" SourceId="1" SourceUrl="net.tcp://localhost:8005/SignUpService/mex" />
-    <MetadataFile FileName="GinRummy.Contracts.DataContracts.xsd" MetadataType="Schema" ID="37ec91c7-a2d1-4917-b13a-78badb1f1220" SourceId="1" SourceUrl="net.tcp://localhost:8005/SignUpService/mex" />
-    <MetadataFile FileName="GinRummy.Contracts.Faults.xsd" MetadataType="Schema" ID="3a2cee2d-d1d3-4705-a81c-0b5ca87625f7" SourceId="1" SourceUrl="net.tcp://localhost:8005/SignUpService/mex" />
+    <MetadataFile FileName="service.wsdl" MetadataType="Wsdl" ID="e8819a4b-706e-4a8c-abb2-19c2a70e7702" SourceId="1" SourceUrl="net.tcp://localhost:8001/SignUpService/mex" />
+    <MetadataFile FileName="service.xsd" MetadataType="Schema" ID="ca1964c5-9e47-416e-9ddb-1bbd1d6001a3" SourceId="1" SourceUrl="net.tcp://localhost:8001/SignUpService/mex" />
+    <MetadataFile FileName="service1.xsd" MetadataType="Schema" ID="6a36475a-f769-4f1f-baf9-133db5bc2fbf" SourceId="1" SourceUrl="net.tcp://localhost:8001/SignUpService/mex" />
+    <MetadataFile FileName="GinRummy.Contracts.DataContracts.Authentication.xsd" MetadataType="Schema" ID="37ec91c7-a2d1-4917-b13a-78badb1f1220" SourceId="1" SourceUrl="net.tcp://localhost:8001/SignUpService/mex" />
+    <MetadataFile FileName="GinRummy.Contracts.Faults.Shared.xsd" MetadataType="Schema" ID="3a2cee2d-d1d3-4705-a81c-0b5ca87625f7" SourceId="1" SourceUrl="net.tcp://localhost:8001/SignUpService/mex" />
   </Metadata>
   <Extensions>
     <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />

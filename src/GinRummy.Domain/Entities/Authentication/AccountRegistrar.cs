@@ -22,6 +22,41 @@ namespace GinRummy.Domain.Entities.Authentication
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         }
 
+        /// <summary>
+        /// Finds why a sign-up form cannot create an account.
+        /// </summary>
+        /// <param name="unitOfWork">The unit of work that looks for an account with the same email.</param>
+        /// <param name="form">The form that was sent.</param>
+        /// <returns>The rejection of the form, or <see cref="SignUpStatus.Created"/> when it can create the account.</returns>
+        public SignUpStatus FindRejection(IUnitOfWork unitOfWork, SignUpForm form)
+        {
+            if (form == null)
+            {
+                throw new ArgumentNullException(nameof(form));
+            }
+
+            SignUpStatus status;
+            if (!TypedFieldValidator.AreTyped(form.Email, form.Username, form.Password))
+            {
+                status = SignUpStatus.RequiredField;
+            }
+            else if (TypedFieldValidator.HaveForbiddenCharacters(form.Email, form.Username, form.Password))
+            {
+                status = SignUpStatus.DisallowedCharacters;
+            }
+            else
+            {
+                status = FindFieldRejection(form);
+            }
+
+            bool isEmailTaken = (status == SignUpStatus.Created)
+                && (unitOfWork.PlayerAccounts.FindByEmail(PlayerAccount.NormalizeEmail(form.Email)) != null)
+                ? true
+                : false;
+
+            return isEmailTaken ? SignUpStatus.EmailAlreadyRegistered : status;
+        }
+
         public PlayerAccount Register(IUnitOfWork unitOfWork, SignUpForm form, string localeCode)
         {
             if (form == null)
@@ -29,13 +64,7 @@ namespace GinRummy.Domain.Entities.Authentication
                 throw new ArgumentNullException(nameof(form));
             }
 
-            EnsureFormIsValid(form);
             string email = PlayerAccount.NormalizeEmail(form.Email);
-            if (unitOfWork.PlayerAccounts.FindByEmail(email) != null)
-            {
-                throw new EmailAlreadyRegisteredException("The email already belongs to another account.");
-            }
-
             Locale locale = ResolveLocale(unitOfWork.Locales, localeCode);
 
             string passwordHash = _passwordHasher.HashPassword(new Password(form.Password));
@@ -49,49 +78,31 @@ namespace GinRummy.Domain.Entities.Authentication
             return unitOfWork.PlayerAccounts.FindByPlayerAccountId(newAccount.PlayerAccountId);
         }
 
-        private static void EnsureFormIsValid(SignUpForm form)
+        // A field made only of blanks passes the check of typed fields, so its own requirements report it as missing.
+        private static SignUpStatus FindFieldRejection(SignUpForm form)
         {
-            TypedFieldValidator.EnsureAreTyped(form.Email, form.Username, form.Password);
-            TypedFieldValidator.EnsureHaveNoForbiddenCharacters(form.Email, form.Username, form.Password);
-            EnsureEmailIsValid(form.Email);
-            EnsureUsernameIsValid(form.Username);
-            EnsurePasswordIsStrong(form.Password);
-        }
-
-        private static void EnsureEmailIsValid(string email)
-        {
-            IList<EmailRequirement> unmetRequirements = PlayerAccount.GetUnmetEmailRequirements(email);
-            if (unmetRequirements.Contains(EmailRequirement.Required))
+            IList<EmailRequirement> unmetEmailRequirements = PlayerAccount.GetUnmetEmailRequirements(form.Email);
+            IList<UsernameRequirement> unmetUsernameRequirements = PlayerProfile.GetUnmetUsernameRequirements(form.Username);
+            SignUpStatus status = SignUpStatus.Created;
+            if (unmetEmailRequirements.Contains(EmailRequirement.Required)
+                || unmetUsernameRequirements.Contains(UsernameRequirement.Required))
             {
-                throw new RequiredFieldMissingException("The email has only blank characters.");
+                status = SignUpStatus.RequiredField;
+            }
+            else if (unmetEmailRequirements.Count > 0)
+            {
+                status = SignUpStatus.InvalidEmailFormat;
+            }
+            else if (unmetUsernameRequirements.Contains(UsernameRequirement.MaximumLength))
+            {
+                status = SignUpStatus.FieldTooLong;
+            }
+            else if (Password.GetUnmetRequirements(form.Password).Count > 0)
+            {
+                status = SignUpStatus.WeakPassword;
             }
 
-            if (unmetRequirements.Count > 0)
-            {
-                throw new InvalidEmailFormatException("The email is not a valid address.");
-            }
-        }
-
-        private static void EnsureUsernameIsValid(string username)
-        {
-            IList<UsernameRequirement> unmetRequirements = PlayerProfile.GetUnmetUsernameRequirements(username);
-            if (unmetRequirements.Contains(UsernameRequirement.Required))
-            {
-                throw new RequiredFieldMissingException("The username has only blank characters.");
-            }
-
-            if (unmetRequirements.Contains(UsernameRequirement.MaximumLength))
-            {
-                throw new FieldTooLongException("The username is longer than its column.");
-            }
-        }
-
-        private static void EnsurePasswordIsStrong(string password)
-        {
-            if (Password.GetUnmetRequirements(password).Count > 0)
-            {
-                throw new WeakPasswordException("The password does not meet the policy.");
-            }
+            return status;
         }
 
         private static Locale ResolveLocale(ILocaleRepository locales, string localeCode)

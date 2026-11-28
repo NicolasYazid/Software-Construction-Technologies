@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ServiceModel;
 
 using GinRummy.Client.Models;
@@ -10,7 +10,8 @@ namespace GinRummy.Client.ViewModels
     public class SignUpVerifyEmailViewModel : VerifyEmailViewModel
     {
         private const string RequiredFieldKey = "Error_ValRequiredField";
-        private const string ResendLimitReachedKey = "Error_AuthResendLimitReached";
+        private const string CodeNotSentKey = "Shared_CodeNotSent";
+        private const string ServiceUnavailableKey = "Error_SysServiceUnavailable";
 
         private readonly Func<ISignUpService> _signUpServiceFactory;
         private readonly ILogger<SignUpVerifyEmailViewModel> _logger;
@@ -41,9 +42,20 @@ namespace GinRummy.Client.ViewModels
                 return;
             }
 
-            if (CallSignUpService(VerifyCode))
+            CodeVerificationStatus? status = CallSignUpService(
+                signUpService => (CodeVerificationStatus?)signUpService.VerifyEmailByVerificationCode(DestinationAddress, Code));
+            if (status == CodeVerificationStatus.Verified)
             {
                 base.Verify();
+            }
+            else if (status == CodeVerificationStatus.EmailAlreadyVerified)
+            {
+                ShowAlreadyVerified();
+            }
+            else if (status.HasValue)
+            {
+                _logger.LogInformation("The server refused the email verification as {Status}.", status.Value);
+                ShowRejectedCode(status.Value);
             }
         }
 
@@ -52,20 +64,16 @@ namespace GinRummy.Client.ViewModels
         {
             ErrorMessageKey = null;
             IsCodeNotSentShown = false;
-            if (CallSignUpService(RequestNewCode))
+            CodeRequestOutcome outcome = CallSignUpService(signUpService => signUpService.ResendVerificationCode(DestinationAddress));
+            if ((outcome != null) && (outcome.Status == CodeRequestStatus.Sent))
             {
                 StartNewCode();
             }
-        }
-
-        private void VerifyCode(ISignUpService signUpService)
-        {
-            signUpService.VerifyEmailByVerificationCode(DestinationAddress, Code);
-        }
-
-        private void RequestNewCode(ISignUpService signUpService)
-        {
-            signUpService.ResendVerificationCode(DestinationAddress);
+            else if (outcome != null)
+            {
+                _logger.LogInformation("The server refused a new code as {Status}.", outcome.Status);
+                ShowRefusedCodeRequest(outcome);
+            }
         }
 
         private void StartNewCode()
@@ -74,58 +82,67 @@ namespace GinRummy.Client.ViewModels
             RemainingAttempts = MaximumAttempts;
         }
 
-        // An email that was already verified is not an error, so the screen shows its notice instead of a message (CU-09 FA-02).
-        private void ShowServiceFault(ServiceFaultCode code)
+        private void ShowRejectedCode(CodeVerificationStatus status)
         {
-            if (code == ServiceFaultCode.EmailAlreadyVerified)
+            switch (status)
             {
-                StopCountdowns();
-                IsAlreadyVerified = true;
-            }
-            else
-            {
-                ShowRejection(code);
-            }
-        }
-
-        private void ShowRejection(ServiceFaultCode code)
-        {
-            switch (code)
-            {
-                case ServiceFaultCode.CodeIncorrect:
+                case CodeVerificationStatus.CodeIncorrect:
                     RemainingAttempts = Math.Max(RemainingAttempts - AttemptJustUsed, 0);
                     break;
-                case ServiceFaultCode.CodeTooManyAttempts:
+                case CodeVerificationStatus.CodeTooManyAttempts:
                     RemainingAttempts = 0;
-                    break;
-                case ServiceFaultCode.CodeNotSent:
-                    // The new code exists even though its email failed, so its time and the wait for another one start anyway.
-                    StartNewCode();
                     break;
                 default:
                     break;
             }
 
-            ErrorMessageKey = SignUpFaultCommon.ResolveMessageKey(code);
+            ErrorMessageKey = SignUpResultCommon.ResolveMessageKey(status);
         }
 
-        private bool CallSignUpService(Action<ISignUpService> operation)
+        private void ShowRefusedCodeRequest(CodeRequestOutcome outcome)
         {
-            bool isCompleted = false;
+            if (outcome.Status == CodeRequestStatus.EmailAlreadyVerified)
+            {
+                ShowAlreadyVerified();
+            }
+            else
+            {
+                ErrorMessageKey = SignUpResultCommon.ResolveMessageKey(outcome.Status);
+            }
+
+            if (outcome.Status == CodeRequestStatus.ResendLimitReached)
+            {
+                RestartResendCountdown(TimeSpan.FromSeconds(outcome.RetryAfterSeconds));
+            }
+        }
+
+        // An email that was already verified is not an error, so the screen shows its notice instead of a message (CU-09 FA-02).
+        private void ShowAlreadyVerified()
+        {
+            StopCountdowns();
+            IsAlreadyVerified = true;
+        }
+
+        // The mail server is the only failure the server declares; the new code exists anyway, so its time starts all the same.
+        private void ShowServiceFault(ServiceFaultCode code)
+        {
+            if (code == ServiceFaultCode.CodeNotSent)
+            {
+                StartNewCode();
+            }
+
+            ErrorMessageKey = (code == ServiceFaultCode.CodeNotSent) ? CodeNotSentKey : ServiceUnavailableKey;
+        }
+
+        private TResult CallSignUpService<TResult>(Func<ISignUpService, TResult> operation)
+        {
+            TResult result = default(TResult);
             ISignUpService signUpService = _signUpServiceFactory();
             ICommunicationObject communicationObject = (ICommunicationObject)signUpService;
             try
             {
-                operation(signUpService);
+                result = operation(signUpService);
                 communicationObject.Close();
-                isCompleted = true;
-            }
-            catch (FaultException<ResendLimitFault> ex)
-            {
-                communicationObject.Abort();
-                _logger.LogInformation(ex, "The server refused a new code for {RetryAfterSeconds} seconds.", ex.Detail.RetryAfterSeconds);
-                ErrorMessageKey = ResendLimitReachedKey;
-                RestartResendCountdown(TimeSpan.FromSeconds(ex.Detail.RetryAfterSeconds));
             }
             catch (FaultException<ServiceFault> ex)
             {
@@ -158,7 +175,7 @@ namespace GinRummy.Client.ViewModels
                 OnErrorDialogRequested(ErrorDialogKind.ConnectionLost);
             }
 
-            return isCompleted;
+            return result;
         }
     }
 }

@@ -25,12 +25,18 @@ namespace GinRummy.Domain.Entities.AccountProtection
 
         public bool CanIssue(IVerificationCodeRepository codes, int playerAccountId, VerificationPurpose purpose)
         {
+            return FindIssueWait(codes, playerAccountId, purpose) == TimeSpan.Zero ? true : false;
+        }
+
+        // A new code needs both the cooldown and the window to allow it, so the longer of the two waits is the one that counts.
+        public TimeSpan FindIssueWait(IVerificationCodeRepository codes, int playerAccountId, VerificationPurpose purpose)
+        {
             DateTime moment = _clock.UtcNow;
             TimeSpan cooldownWait = FindCooldownWait(codes.FindMostRecent(playerAccountId, purpose), moment);
             DateTime windowStart = moment.AddMinutes(-LimitWindowMinutes);
             TimeSpan windowWait = FindWindowWait(codes.FindCreatedSince(playerAccountId, purpose, windowStart), moment);
 
-            return (cooldownWait == TimeSpan.Zero) && (windowWait == TimeSpan.Zero) ? true : false;
+            return (cooldownWait > windowWait) ? cooldownWait : windowWait;
         }
 
         public IssuedVerificationCode Issue(IVerificationCodeRepository codes, int playerAccountId, VerificationPurpose purpose)

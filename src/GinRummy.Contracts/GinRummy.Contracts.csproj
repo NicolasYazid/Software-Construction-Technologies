@@ -57,7 +57,11 @@
     <Compile Include="DataContracts\PlayerPresence\PlayerPresenceReport.cs" />
     <Compile Include="DataContracts\PlayerPresence\PresenceStatus.cs" />
     <Compile Include="DataContracts\Authentication\NewAccount.cs" />
+    <Compile Include="DataContracts\Authentication\CodeRequestOutcome.cs" />
+    <Compile Include="DataContracts\Authentication\CodeRequestStatus.cs" />
+    <Compile Include="DataContracts\Authentication\CodeVerificationStatus.cs" />
     <Compile Include="DataContracts\Authentication\SignUpOutcome.cs" />
+    <Compile Include="DataContracts\Authentication\SignUpStatus.cs" />
     <Compile Include="DataContracts\Friendship\FriendRequest.cs" />
     <Compile Include="DataContracts\Friendship\FriendRequestOutcome.cs" />
     <Compile Include="DataContracts\Friendship\FriendRequestResponseOutcome.cs" />

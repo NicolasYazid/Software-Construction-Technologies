@@ -384,7 +384,7 @@
     <Compile Include="ViewModels\TwoStepViewModel.cs" />
     <Compile Include="ViewModels\VerifyEmailViewModel.cs" />
     <Compile Include="ViewModels\NewPasswordViewModel.cs" />
-    <Compile Include="ViewModels\SignUpFaultCommon.cs" />
+    <Compile Include="ViewModels\SignUpResultCommon.cs" />
     <Compile Include="ViewModels\SignUpVerifyEmailViewModel.cs" />
     <Compile Include="ViewModels\SignUpViewModel.cs" />
     <Compile Include="Controls\PasswordBindingCommon.cs" />
@@ -611,10 +611,10 @@
     <None Include="Connected Services\SignUpServiceReference\GinRummy.Client.SignUpServiceReference.SignUpOutcome.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Connected Services\SignUpServiceReference\GinRummy.Contracts.DataContracts.xsd">
+    <None Include="Connected Services\SignUpServiceReference\GinRummy.Contracts.DataContracts.Authentication.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\SignUpServiceReference\GinRummy.Contracts.Faults.xsd">
+    <None Include="Connected Services\SignUpServiceReference\GinRummy.Contracts.Faults.Shared.xsd">
       <SubType>Designer</SubType>
     </None>
     <None Include="Connected Services\SignUpServiceReference\service.wsdl" />

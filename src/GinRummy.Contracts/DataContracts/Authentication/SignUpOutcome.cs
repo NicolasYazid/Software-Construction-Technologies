@@ -6,6 +6,9 @@ namespace GinRummy.Contracts.DataContracts.Authentication
     public class SignUpOutcome
     {
         [DataMember]
+        public SignUpStatus Status { get; set; }
+
+        [DataMember]
         public string Email { get; set; }
 
         [DataMember]

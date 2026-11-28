@@ -49,7 +49,11 @@
     <Compile Include="Entities\Authentication\AccessToken.cs" />
     <Compile Include="Entities\Authentication\AccessTokenOwner.cs" />
     <Compile Include="Entities\Authentication\SignUpForm.cs" />
+    <Compile Include="Entities\Authentication\CodeRequestResult.cs" />
+    <Compile Include="Entities\Authentication\CodeRequestStatus.cs" />
+    <Compile Include="Entities\Authentication\CodeVerificationStatus.cs" />
     <Compile Include="Entities\Authentication\SignUpResult.cs" />
+    <Compile Include="Entities\Authentication\SignUpStatus.cs" />
     <Compile Include="Entities\PlayerModeration\Ban.cs" />
     <Compile Include="Entities\DirectDuel\Challenge.cs" />
     <Compile Include="Entities\DirectDuel\ChallengeStatus.cs" />

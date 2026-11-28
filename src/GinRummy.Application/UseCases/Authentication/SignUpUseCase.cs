@@ -28,11 +28,18 @@ namespace GinRummy.Application.UseCases.Authentication
             SignUpResult result;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                PlayerAccount account = _accountRegistrar.Register(unitOfWork, form, localeCode);
-
-                EmailDeliveryStatus deliveryStatus = _codeSender.Send(unitOfWork, account, VerificationPurpose.CreateAccount);
-                unitOfWork.Commit();
-                result = new SignUpResult(account, deliveryStatus);
+                SignUpStatus rejection = _accountRegistrar.FindRejection(unitOfWork, form);
+                if (rejection != SignUpStatus.Created)
+                {
+                    result = SignUpResult.ForRejected(rejection);
+                }
+                else
+                {
+                    PlayerAccount account = _accountRegistrar.Register(unitOfWork, form, localeCode);
+                    EmailDeliveryStatus deliveryStatus = _codeSender.Send(unitOfWork, account, VerificationPurpose.CreateAccount);
+                    unitOfWork.Commit();
+                    result = SignUpResult.ForCreated(account, deliveryStatus);
+                }
             }
 
             return result;

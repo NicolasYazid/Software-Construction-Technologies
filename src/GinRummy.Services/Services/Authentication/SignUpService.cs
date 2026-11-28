@@ -11,6 +11,11 @@ using GinRummy.Services.Mappers.Authentication;
 using GinRummy.Services.Services.Shared;
 using Microsoft.Extensions.Logging;
 
+using CodeVerificationStatus = GinRummy.Contracts.DataContracts.Authentication.CodeVerificationStatus;
+using DomainCodeRequestStatus = GinRummy.Domain.Entities.Authentication.CodeRequestStatus;
+using DomainCodeVerificationStatus = GinRummy.Domain.Entities.Authentication.CodeVerificationStatus;
+using DomainSignUpStatus = GinRummy.Domain.Entities.Authentication.SignUpStatus;
+
 namespace GinRummy.Services.Services.Authentication
 {
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.PerCall)]
@@ -32,117 +37,63 @@ namespace GinRummy.Services.Services.Authentication
 
         public SignUpOutcome SignUp(NewAccount newAccount)
         {
-            SignUpOutcome outcome;
-            try
-            {
-                SignUpForm form = SignUpFormMapper.MapToSignUpForm(newAccount);
-                SignUpResult result = _signUpPort.SignUp(form, newAccount?.LocaleCode);
-                LogCreatedAccount(result);
-                outcome = SignUpOutcomeMapper.MapToSignUpOutcome(result);
-            }
-            catch (RequiredFieldMissingException ex)
-            {
-                _logger.LogWarning(ex, "A sign-up arrived with an empty field.");
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.RequiredField);
-            }
-            catch (DisallowedCharactersException ex)
-            {
-                _logger.LogWarning(
-                    ex,
-                    "A sign-up from {Caller} arrived with characters that are not allowed.",
-                    CallerAddressCommon.DescribeCaller());
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.DisallowedCharacters);
-            }
-            catch (InvalidEmailFormatException ex)
-            {
-                _logger.LogInformation(ex, "A sign-up arrived with an email that is not a valid address.");
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.InvalidEmailFormat);
-            }
-            catch (FieldTooLongException ex)
-            {
-                _logger.LogWarning(ex, "A sign-up arrived with a username longer than its column.");
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.FieldTooLong);
-            }
-            catch (WeakPasswordException ex)
-            {
-                _logger.LogInformation(ex, "A sign-up arrived with a password that does not meet the policy.");
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.WeakPassword);
-            }
-            catch (EmailAlreadyRegisteredException ex)
-            {
-                _logger.LogInformation(ex, "A sign-up arrived with an email that already belongs to an account.");
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.EmailAlreadyRegistered);
-            }
+            SignUpForm form = SignUpFormMapper.MapToSignUpForm(newAccount);
+            SignUpResult result = _signUpPort.SignUp(form, newAccount?.LocaleCode);
+            LogSignUpResult(result);
 
-            return outcome;
+            return SignUpOutcomeMapper.MapToSignUpOutcome(result);
         }
 
-        public void VerifyEmailByVerificationCode(string email, string verificationCode)
+        public CodeVerificationStatus VerifyEmailByVerificationCode(string email, string verificationCode)
         {
-            try
+            DomainCodeVerificationStatus status = _emailVerificationPort.VerifyEmail(email, verificationCode);
+            if (status == DomainCodeVerificationStatus.Verified)
             {
-                _emailVerificationPort.VerifyEmail(email, verificationCode);
                 _logger.LogInformation("The email {Email} was verified.", email);
             }
-            catch (RequiredFieldMissingException ex)
+            else
             {
-                _logger.LogWarning(ex, "An email verification arrived with an empty field.");
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.RequiredField);
+                _logger.LogInformation("The verification of the email {Email} was refused as {Status}.", email, status);
             }
-            catch (DisallowedCharactersException ex)
-            {
-                _logger.LogWarning(ex, "An email verification arrived with characters that are not allowed.");
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.DisallowedCharacters);
-            }
-            catch (EmailAlreadyVerifiedException ex)
-            {
-                _logger.LogInformation(ex, "The email {Email} was verified again.", email);
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.EmailAlreadyVerified);
-            }
-            catch (VerificationCodeRejectedException ex)
-            {
-                _logger.LogWarning(ex, "A code that verifies the email {Email} was rejected as {Reason}.", email, ex.Reason);
-                throw ServiceFaultCommon.CreateRejectedCodeFault(ex.Reason);
-            }
+
+            return SignUpOutcomeMapper.MapToCodeVerificationStatus(status);
         }
 
-        public void ResendVerificationCode(string email)
+        public CodeRequestOutcome ResendVerificationCode(string email)
         {
+            CodeRequestResult result;
             try
             {
-                _emailVerificationPort.ResendVerificationCode(email);
-                _logger.LogInformation("A new code that verifies the email {Email} was requested.", email);
-            }
-            catch (RequiredFieldMissingException ex)
-            {
-                _logger.LogWarning(ex, "A request for a new code arrived with an empty email.");
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.RequiredField);
-            }
-            catch (DisallowedCharactersException ex)
-            {
-                _logger.LogWarning(ex, "A request for a new code arrived with characters that are not allowed.");
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.DisallowedCharacters);
-            }
-            catch (EmailAlreadyVerifiedException ex)
-            {
-                _logger.LogInformation(ex, "A new code was requested for the email {Email}, which is already verified.", email);
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.EmailAlreadyVerified);
-            }
-            catch (VerificationResendLimitException ex)
-            {
-                _logger.LogWarning(ex, "A new code for the email {Email} was refused by the limit of codes.", email);
-                throw ServiceFaultCommon.CreateResendLimitFault(ex);
+                result = _emailVerificationPort.ResendVerificationCode(email);
             }
             catch (VerificationEmailNotSentException ex)
             {
                 _logger.LogError(ex, "The new code that verifies the email {Email} could not be emailed.", email);
                 throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.CodeNotSent);
             }
+
+            if (result.Status == DomainCodeRequestStatus.Sent)
+            {
+                _logger.LogInformation("A new code that verifies the email {Email} was requested.", email);
+            }
+            else
+            {
+                _logger.LogInformation("A new code for the email {Email} was refused as {Status}.", email, result.Status);
+            }
+
+            return SignUpOutcomeMapper.MapToCodeRequestOutcome(result);
         }
 
-        private void LogCreatedAccount(SignUpResult result)
+        private void LogSignUpResult(SignUpResult result)
         {
-            if (result.IsVerificationCodeSent)
+            if (result.Status != DomainSignUpStatus.Created)
+            {
+                _logger.LogInformation(
+                    "A sign-up from {Caller} was refused as {Status}.",
+                    CallerAddressCommon.DescribeCaller(),
+                    result.Status);
+            }
+            else if (result.IsVerificationCodeSent)
             {
                 _logger.LogInformation(
                     "Player {PlayerAccountId} created an account and was emailed its code.",

@@ -29,6 +29,11 @@ namespace GinRummy.Domain.Entities.AccountProtection
             return _codeIssuer.CanIssue(unitOfWork.VerificationCodes, account.PlayerAccountId, purpose);
         }
 
+        public TimeSpan FindSendWait(IUnitOfWork unitOfWork, PlayerAccount account, VerificationPurpose purpose)
+        {
+            return _codeIssuer.FindIssueWait(unitOfWork.VerificationCodes, account.PlayerAccountId, purpose);
+        }
+
         public EmailDeliveryStatus Send(IUnitOfWork unitOfWork, PlayerAccount account, VerificationPurpose purpose)
         {
             IssuedVerificationCode issuedCode = _codeIssuer.Issue(unitOfWork.VerificationCodes, account.PlayerAccountId, purpose);

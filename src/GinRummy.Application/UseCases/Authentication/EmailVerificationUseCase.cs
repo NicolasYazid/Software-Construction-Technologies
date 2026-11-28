@@ -25,60 +25,112 @@ namespace GinRummy.Application.UseCases.Authentication
             _codeSender = codeSender ?? throw new ArgumentNullException(nameof(codeSender));
         }
 
-        public void VerifyEmail(string email, string verificationCode)
+        public CodeVerificationStatus VerifyEmail(string email, string verificationCode)
         {
-            TypedFieldValidator.EnsureAreTyped(email, verificationCode);
-            TypedFieldValidator.EnsureHaveNoForbiddenCharacters(email);
+            CodeVerificationStatus status;
+            if (!TypedFieldValidator.AreTyped(email, verificationCode))
+            {
+                status = CodeVerificationStatus.RequiredField;
+            }
+            else if (TypedFieldValidator.HaveForbiddenCharacters(email))
+            {
+                status = CodeVerificationStatus.DisallowedCharacters;
+            }
+            else
+            {
+                status = RedeemCode(email, verificationCode);
+            }
 
+            return status;
+        }
+
+        public CodeRequestResult ResendVerificationCode(string email)
+        {
+            CodeRequestResult result;
+            if (!TypedFieldValidator.AreTyped(email))
+            {
+                result = CodeRequestResult.ForRejected(CodeRequestStatus.RequiredField);
+            }
+            else if (TypedFieldValidator.HaveForbiddenCharacters(email))
+            {
+                result = CodeRequestResult.ForRejected(CodeRequestStatus.DisallowedCharacters);
+            }
+            else
+            {
+                result = RequestNewCode(email);
+            }
+
+            return result;
+        }
+
+        // The attempts of a rejected code are saved too, so the work is committed whatever the code turned out to be.
+        private CodeVerificationStatus RedeemCode(string email, string verificationCode)
+        {
+            CodeVerificationStatus status = CodeVerificationStatus.EmailAlreadyVerified;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 PlayerAccount account = unitOfWork.PlayerAccounts.FindByEmail(PlayerAccount.NormalizeEmail(email));
-                EnsureIsNotVerified(account);
-                VerificationCode storedCode = FindStoredCode(unitOfWork.VerificationCodes, account);
-                VerificationCodeCheckResult checkResult = _codeRedeemer.Redeem(unitOfWork.VerificationCodes, storedCode, verificationCode);
-                if (checkResult != VerificationCodeCheckResult.Valid)
+                if ((account == null) || !account.IsEmailVerified)
                 {
+                    VerificationCode storedCode = FindStoredCode(unitOfWork.VerificationCodes, account);
+                    VerificationCodeCheckResult checkResult = VerificationCodeCheckResult.Expired;
+                    if (storedCode != null)
+                    {
+                        checkResult = _codeRedeemer.Redeem(unitOfWork.VerificationCodes, storedCode, verificationCode);
+                    }
+
+                    if (checkResult == VerificationCodeCheckResult.Valid)
+                    {
+                        account.MarkEmailVerified();
+                    }
+
                     unitOfWork.Commit();
-                    throw new VerificationCodeRejectedException("The code that verifies the email was rejected.", checkResult);
+                    status = MapCheckResult(checkResult);
                 }
-
-                account.MarkEmailVerified();
-                unitOfWork.Commit();
             }
+
+            return status;
         }
 
-        public void ResendVerificationCode(string email)
+        // An email without an account answers as sent, so the screen does not reveal which emails are registered.
+        private CodeRequestResult RequestNewCode(string email)
         {
-            TypedFieldValidator.EnsureAreTyped(email);
-            TypedFieldValidator.EnsureHaveNoForbiddenCharacters(email);
-
+            CodeRequestResult result = CodeRequestResult.ForSent();
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 PlayerAccount account = unitOfWork.PlayerAccounts.FindByEmail(PlayerAccount.NormalizeEmail(email));
-                if (account != null)
+                if ((account != null) && account.IsEmailVerified)
                 {
-                    SendNewCode(unitOfWork, account);
+                    result = CodeRequestResult.ForRejected(CodeRequestStatus.EmailAlreadyVerified);
+                }
+                else if (account != null)
+                {
+                    result = SendNewCode(unitOfWork, account);
                 }
             }
+
+            return result;
         }
 
-        private void SendNewCode(IUnitOfWork unitOfWork, PlayerAccount account)
+        private CodeRequestResult SendNewCode(IUnitOfWork unitOfWork, PlayerAccount account)
         {
-            EnsureIsNotVerified(account);
-            EmailDeliveryStatus deliveryStatus = _codeSender.Send(unitOfWork, account, VerificationPurpose.CreateAccount);
-            unitOfWork.Commit();
-            if (deliveryStatus == EmailDeliveryStatus.Failed)
+            CodeRequestResult result = CodeRequestResult.ForSent();
+            TimeSpan wait = _codeSender.FindSendWait(unitOfWork, account, VerificationPurpose.CreateAccount);
+            if (wait > TimeSpan.Zero)
             {
-                throw new VerificationEmailNotSentException("The code that verifies the email could not be emailed.");
+                result = CodeRequestResult.ForLimitReached(wait);
             }
-        }
+            else
+            {
+                EmailDeliveryStatus deliveryStatus = _codeSender.Send(unitOfWork, account, VerificationPurpose.CreateAccount);
+                unitOfWork.Commit();
+                if (deliveryStatus == EmailDeliveryStatus.Failed)
+                {
+                    throw new VerificationEmailNotSentException("The code that verifies the email could not be emailed.");
+                }
+            }
 
-        private static void EnsureIsNotVerified(PlayerAccount account)
-        {
-            if ((account != null) && account.IsEmailVerified)
-            {
-                throw new EmailAlreadyVerifiedException("The email of the account was already verified.");
-            }
+            return result;
         }
 
         private static VerificationCode FindStoredCode(IVerificationCodeRepository codes, PlayerAccount account)
@@ -89,14 +141,35 @@ namespace GinRummy.Application.UseCases.Authentication
                 storedCode = codes.FindMostRecent(account.PlayerAccountId, VerificationPurpose.CreateAccount);
             }
 
-            if (storedCode == null)
+            return storedCode;
+        }
+
+        private static CodeVerificationStatus MapCheckResult(VerificationCodeCheckResult checkResult)
+        {
+            CodeVerificationStatus status;
+            switch (checkResult)
             {
-                throw new VerificationCodeRejectedException(
-                    "No code that verifies the email exists.",
-                    VerificationCodeCheckResult.Expired);
+                case VerificationCodeCheckResult.Valid:
+                    status = CodeVerificationStatus.Verified;
+                    break;
+                case VerificationCodeCheckResult.InvalidFormat:
+                    status = CodeVerificationStatus.CodeInvalidFormat;
+                    break;
+                case VerificationCodeCheckResult.AlreadyUsed:
+                    status = CodeVerificationStatus.CodeAlreadyUsed;
+                    break;
+                case VerificationCodeCheckResult.Expired:
+                    status = CodeVerificationStatus.CodeExpired;
+                    break;
+                case VerificationCodeCheckResult.TooManyAttempts:
+                    status = CodeVerificationStatus.CodeTooManyAttempts;
+                    break;
+                default:
+                    status = CodeVerificationStatus.CodeIncorrect;
+                    break;
             }
 
-            return storedCode;
+            return status;
         }
     }
 }

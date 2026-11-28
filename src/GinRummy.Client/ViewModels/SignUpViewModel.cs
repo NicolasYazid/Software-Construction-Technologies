@@ -126,7 +126,12 @@ namespace GinRummy.Client.ViewModels
             }
 
             SignUpOutcome outcome = RequestSignUp();
-            if (outcome != null)
+            if ((outcome != null) && (outcome.Status != SignUpStatus.Created))
+            {
+                _logger.LogInformation("The server refused the sign-up as {Status}.", outcome.Status);
+                ShowRefusal(outcome.Status);
+            }
+            else if (outcome != null)
             {
                 AccountCreated?.Invoke(this, outcome);
             }
@@ -166,12 +171,6 @@ namespace GinRummy.Client.ViewModels
                 outcome = signUpService.SignUp(BuildNewAccount());
                 communicationObject.Close();
             }
-            catch (FaultException<ServiceFault> ex)
-            {
-                communicationObject.Abort();
-                _logger.LogInformation(ex, "The server refused the sign-up with the fault {FaultCode}.", ex.Detail.Code);
-                ShowServiceFault(ex.Detail.Code);
-            }
             catch (FaultException ex)
             {
                 communicationObject.Abort();
@@ -200,14 +199,14 @@ namespace GinRummy.Client.ViewModels
             return outcome;
         }
 
-        private void ShowServiceFault(ServiceFaultCode code)
+        private void ShowRefusal(SignUpStatus status)
         {
-            if (code == ServiceFaultCode.FieldTooLong)
+            if (status == SignUpStatus.FieldTooLong)
             {
                 ErrorMessageArgument = UsernameMaxLength;
             }
 
-            ErrorMessageKey = SignUpFaultCommon.ResolveMessageKey(code);
+            ErrorMessageKey = SignUpResultCommon.ResolveMessageKey(status);
         }
 
         private void ReportConnectionFailure(ErrorDialogKind kind)
