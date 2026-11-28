@@ -8,4 +8,30 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="AccountSettingsDetails" nillable="true" type="tns:AccountSettingsDetails" />
+  <xs:complexType name="AccountChangeOutcome">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="RetryAfterSeconds" type="xs:int" />
+      <xs:element minOccurs="0" name="Status" type="tns:AccountChangeStatus" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="AccountChangeOutcome" nillable="true" type="tns:AccountChangeOutcome" />
+  <xs:simpleType name="AccountChangeStatus">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Done" />
+      <xs:enumeration value="RequiredField" />
+      <xs:enumeration value="DisallowedCharacters" />
+      <xs:enumeration value="InvalidCredentials" />
+      <xs:enumeration value="WeakPassword" />
+      <xs:enumeration value="SamePassword" />
+      <xs:enumeration value="InvalidEmailFormat" />
+      <xs:enumeration value="EmailAlreadyRegistered" />
+      <xs:enumeration value="CodeInvalidFormat" />
+      <xs:enumeration value="CodeIncorrect" />
+      <xs:enumeration value="CodeExpired" />
+      <xs:enumeration value="CodeAlreadyUsed" />
+      <xs:enumeration value="CodeTooManyAttempts" />
+      <xs:enumeration value="ResendLimitReached" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="AccountChangeStatus" nillable="true" type="tns:AccountChangeStatus" />
 </xs:schema>

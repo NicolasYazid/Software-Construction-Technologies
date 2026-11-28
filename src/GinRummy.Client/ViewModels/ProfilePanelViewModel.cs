@@ -396,7 +396,16 @@ namespace GinRummy.Client.ViewModels
 
         private bool CallAccountSettings(Action<IAccountSettingsService, string> operation)
         {
-            bool isCompleted = _accountSettingsCaller.Call(operation);
+            return ReportErrorDialog(_accountSettingsCaller.Call(operation));
+        }
+
+        private bool CallAccountSettings(Func<IAccountSettingsService, string, AccountChangeOutcome> change)
+        {
+            return ReportErrorDialog(_accountSettingsCaller.Call(change));
+        }
+
+        private bool ReportErrorDialog(bool isCompleted)
+        {
             if (_accountSettingsCaller.ErrorDialog.HasValue)
             {
                 OnErrorDialogRequested(_accountSettingsCaller.ErrorDialog.Value);

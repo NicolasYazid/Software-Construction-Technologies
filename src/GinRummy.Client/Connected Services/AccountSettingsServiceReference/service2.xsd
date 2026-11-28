@@ -24,7 +24,9 @@
   </xs:element>
   <xs:element name="RequestTwoFactorActivationResponse">
     <xs:complexType>
-      <xs:sequence />
+      <xs:sequence>
+        <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.AccountProtection" minOccurs="0" name="RequestTwoFactorActivationResult" nillable="true" type="q2:AccountChangeOutcome" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="ConfirmTwoFactorActivation">
@@ -37,7 +39,9 @@
   </xs:element>
   <xs:element name="ConfirmTwoFactorActivationResponse">
     <xs:complexType>
-      <xs:sequence />
+      <xs:sequence>
+        <xs:element xmlns:q3="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.AccountProtection" minOccurs="0" name="ConfirmTwoFactorActivationResult" nillable="true" type="q3:AccountChangeOutcome" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="DisableTwoFactor">
@@ -50,7 +54,9 @@
   </xs:element>
   <xs:element name="DisableTwoFactorResponse">
     <xs:complexType>
-      <xs:sequence />
+      <xs:sequence>
+        <xs:element xmlns:q4="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.AccountProtection" minOccurs="0" name="DisableTwoFactorResult" nillable="true" type="q4:AccountChangeOutcome" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="RequestPasswordChange">
@@ -64,7 +70,9 @@
   </xs:element>
   <xs:element name="RequestPasswordChangeResponse">
     <xs:complexType>
-      <xs:sequence />
+      <xs:sequence>
+        <xs:element xmlns:q5="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.AccountProtection" minOccurs="0" name="RequestPasswordChangeResult" nillable="true" type="q5:AccountChangeOutcome" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="ConfirmPasswordChange">
@@ -78,7 +86,9 @@
   </xs:element>
   <xs:element name="ConfirmPasswordChangeResponse">
     <xs:complexType>
-      <xs:sequence />
+      <xs:sequence>
+        <xs:element xmlns:q6="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.AccountProtection" minOccurs="0" name="ConfirmPasswordChangeResult" nillable="true" type="q6:AccountChangeOutcome" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="RequestEmailChange">
@@ -91,7 +101,9 @@
   </xs:element>
   <xs:element name="RequestEmailChangeResponse">
     <xs:complexType>
-      <xs:sequence />
+      <xs:sequence>
+        <xs:element xmlns:q7="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.AccountProtection" minOccurs="0" name="RequestEmailChangeResult" nillable="true" type="q7:AccountChangeOutcome" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="ConfirmEmailChange">
@@ -105,7 +117,9 @@
   </xs:element>
   <xs:element name="ConfirmEmailChangeResponse">
     <xs:complexType>
-      <xs:sequence />
+      <xs:sequence>
+        <xs:element xmlns:q8="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.AccountProtection" minOccurs="0" name="ConfirmEmailChangeResult" nillable="true" type="q8:AccountChangeOutcome" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="ChangeChatFilter">

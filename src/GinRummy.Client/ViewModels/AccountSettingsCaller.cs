@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ServiceModel;
 
@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace GinRummy.Client.ViewModels
 {
-    // The panel and the screens of the codes call the same service, so they share how its faults become messages and dialogs.
+    // The panel and the screens of the codes call the same service, so they share how its answers become messages and dialogs.
     // Every call of the settings belongs to the session of the player, so the token is kept here once.
     public class AccountSettingsCaller
     {
@@ -28,21 +28,21 @@ namespace GinRummy.Client.ViewModels
         private const string CodeAlreadyUsedKey = "Error_AuthCodeAlreadyUsed";
         private const string CodeTooManyAttemptsKey = "Error_AuthTooManyAttempts";
 
-        private static readonly Dictionary<ServiceFaultCode, string> s_messageKeys = new Dictionary<ServiceFaultCode, string>
+        private static readonly Dictionary<AccountChangeStatus, string> s_messageKeys = new Dictionary<AccountChangeStatus, string>
         {
-            { ServiceFaultCode.RequiredField, RequiredFieldKey },
-            { ServiceFaultCode.DisallowedCharacters, DisallowedCharactersKey },
-            { ServiceFaultCode.InvalidCredentials, InvalidCurrentPasswordKey },
-            { ServiceFaultCode.WeakPassword, WeakPasswordKey },
-            { ServiceFaultCode.SamePassword, SamePasswordKey },
-            { ServiceFaultCode.InvalidEmailFormat, InvalidEmailFormatKey },
-            { ServiceFaultCode.EmailAlreadyRegistered, EmailAlreadyRegisteredKey },
-            { ServiceFaultCode.CodeNotSent, CodeNotSentKey },
-            { ServiceFaultCode.CodeInvalidFormat, CodeInvalidFormatKey },
-            { ServiceFaultCode.CodeIncorrect, CodeIncorrectKey },
-            { ServiceFaultCode.CodeExpired, CodeExpiredKey },
-            { ServiceFaultCode.CodeAlreadyUsed, CodeAlreadyUsedKey },
-            { ServiceFaultCode.CodeTooManyAttempts, CodeTooManyAttemptsKey }
+            { AccountChangeStatus.RequiredField, RequiredFieldKey },
+            { AccountChangeStatus.DisallowedCharacters, DisallowedCharactersKey },
+            { AccountChangeStatus.InvalidCredentials, InvalidCurrentPasswordKey },
+            { AccountChangeStatus.WeakPassword, WeakPasswordKey },
+            { AccountChangeStatus.SamePassword, SamePasswordKey },
+            { AccountChangeStatus.InvalidEmailFormat, InvalidEmailFormatKey },
+            { AccountChangeStatus.EmailAlreadyRegistered, EmailAlreadyRegisteredKey },
+            { AccountChangeStatus.ResendLimitReached, ResendLimitReachedKey },
+            { AccountChangeStatus.CodeInvalidFormat, CodeInvalidFormatKey },
+            { AccountChangeStatus.CodeIncorrect, CodeIncorrectKey },
+            { AccountChangeStatus.CodeExpired, CodeExpiredKey },
+            { AccountChangeStatus.CodeAlreadyUsed, CodeAlreadyUsedKey },
+            { AccountChangeStatus.CodeTooManyAttempts, CodeTooManyAttemptsKey }
         };
 
         private readonly string _accessToken;
@@ -68,6 +68,7 @@ namespace GinRummy.Client.ViewModels
         }
 
         public ServiceFaultCode? FaultCode { get; private set; }
+        public AccountChangeStatus? ChangeStatus { get; private set; }
         public string ErrorMessageKey { get; private set; }
         public TimeSpan ResendWait { get; private set; }
         public ErrorDialogKind? ErrorDialog { get; private set; }
@@ -75,6 +76,7 @@ namespace GinRummy.Client.ViewModels
         public bool Call(Action<IAccountSettingsService, string> operation)
         {
             FaultCode = null;
+            ChangeStatus = null;
             ErrorMessageKey = null;
             ResendWait = TimeSpan.Zero;
             ErrorDialog = null;
@@ -87,18 +89,11 @@ namespace GinRummy.Client.ViewModels
                 communicationObject.Close();
                 isCompleted = true;
             }
-            catch (FaultException<ResendLimitFault> ex)
-            {
-                communicationObject.Abort();
-                _logger.LogInformation(ex, "The server refused a new code for {RetryAfterSeconds} seconds.", ex.Detail.RetryAfterSeconds);
-                ErrorMessageKey = ResendLimitReachedKey;
-                ResendWait = TimeSpan.FromSeconds(ex.Detail.RetryAfterSeconds);
-            }
             catch (FaultException<ServiceFault> ex)
             {
                 communicationObject.Abort();
                 _logger.LogInformation(ex, "The server refused an account change with the fault {FaultCode}.", ex.Detail.Code);
-                ShowRefusal(ex.Detail.Code);
+                ShowFault(ex.Detail.Code);
             }
             catch (FaultException ex)
             {
@@ -128,8 +123,34 @@ namespace GinRummy.Client.ViewModels
             return isCompleted;
         }
 
+        // A change refused by a rule still completes the call, so it counts as done only when the server made the change.
+        public bool Call(Func<IAccountSettingsService, string, AccountChangeOutcome> change)
+        {
+            AccountChangeOutcome outcome = null;
+            bool isCompleted = Call((service, accessToken) => { outcome = change(service, accessToken); });
+            bool isDone = isCompleted && (outcome.Status == AccountChangeStatus.Done) ? true : false;
+            if (isCompleted && !isDone)
+            {
+                _logger.LogInformation("The server refused an account change as {Status}.", outcome.Status);
+                ShowRefusal(outcome);
+            }
+
+            return isDone;
+        }
+
+        private void ShowRefusal(AccountChangeOutcome outcome)
+        {
+            ChangeStatus = outcome.Status;
+            string messageKey;
+            ErrorMessageKey = s_messageKeys.TryGetValue(outcome.Status, out messageKey) ? messageKey : ServiceUnavailableKey;
+            if (outcome.Status == AccountChangeStatus.ResendLimitReached)
+            {
+                ResendWait = TimeSpan.FromSeconds(outcome.RetryAfterSeconds);
+            }
+        }
+
         // An expired session cannot be fixed on the screen, so it asks for the dialog that leaves the lobby instead of a message.
-        private void ShowRefusal(ServiceFaultCode code)
+        private void ShowFault(ServiceFaultCode code)
         {
             FaultCode = code;
             if (code == ServiceFaultCode.SessionExpired)
@@ -138,8 +159,7 @@ namespace GinRummy.Client.ViewModels
             }
             else
             {
-                string messageKey;
-                ErrorMessageKey = s_messageKeys.TryGetValue(code, out messageKey) ? messageKey : ServiceUnavailableKey;
+                ErrorMessageKey = (code == ServiceFaultCode.CodeNotSent) ? CodeNotSentKey : ServiceUnavailableKey;
             }
         }
     }

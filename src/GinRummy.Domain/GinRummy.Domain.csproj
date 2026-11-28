@@ -57,6 +57,8 @@
     <Compile Include="Entities\PlayerModeration\Ban.cs" />
     <Compile Include="Entities\DirectDuel\Challenge.cs" />
     <Compile Include="Entities\DirectDuel\ChallengeStatus.cs" />
+    <Compile Include="Entities\AccountProtection\AccountChangeResult.cs" />
+    <Compile Include="Entities\AccountProtection\AccountChangeStatus.cs" />
     <Compile Include="Entities\AccountProtection\Email.cs" />
     <Compile Include="Entities\Authentication\GuestAccess.cs" />
     <Compile Include="Entities\AccountProtection\EmailDeliveryStatus.cs" />

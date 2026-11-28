@@ -93,6 +93,116 @@ namespace GinRummy.Client.AccountSettingsServiceReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="AccountChangeOutcome", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.AccountP" +
+        "rotection")]
+    [System.SerializableAttribute()]
+    public partial class AccountChangeOutcome : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+        
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private int RetryAfterSecondsField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private GinRummy.Client.AccountSettingsServiceReference.AccountChangeStatus StatusField;
+        
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int RetryAfterSeconds {
+            get {
+                return this.RetryAfterSecondsField;
+            }
+            set {
+                if ((this.RetryAfterSecondsField.Equals(value) != true)) {
+                    this.RetryAfterSecondsField = value;
+                    this.RaisePropertyChanged("RetryAfterSeconds");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public GinRummy.Client.AccountSettingsServiceReference.AccountChangeStatus Status {
+            get {
+                return this.StatusField;
+            }
+            set {
+                if ((this.StatusField.Equals(value) != true)) {
+                    this.StatusField = value;
+                    this.RaisePropertyChanged("Status");
+                }
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="AccountChangeStatus", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.AccountP" +
+        "rotection")]
+    public enum AccountChangeStatus : int {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Done = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        RequiredField = 1,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        DisallowedCharacters = 2,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidCredentials = 3,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        WeakPassword = 4,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        SamePassword = 5,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidEmailFormat = 6,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        EmailAlreadyRegistered = 7,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        CodeInvalidFormat = 8,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        CodeIncorrect = 9,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        CodeExpired = 10,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        CodeAlreadyUsed = 11,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        CodeTooManyAttempts = 12,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        ResendLimitReached = 13,
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
     [System.SerializableAttribute()]
     public partial class ServiceFault : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
@@ -205,52 +315,21 @@ namespace GinRummy.Client.AccountSettingsServiceReference {
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
         SamePassword = 21,
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="ResendLimitFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.AccountProtecti" +
-        "on")]
-    [System.SerializableAttribute()]
-    public partial class ResendLimitFault : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
         
-        [System.NonSerializedAttribute()]
-        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidMove = 22,
         
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private int RetryAfterSecondsField;
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        CannotChallengeSelf = 23,
         
-        [global::System.ComponentModel.BrowsableAttribute(false)]
-        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
-            get {
-                return this.extensionDataField;
-            }
-            set {
-                this.extensionDataField = value;
-            }
-        }
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        ConcurrentChallenge = 24,
         
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public int RetryAfterSeconds {
-            get {
-                return this.RetryAfterSecondsField;
-            }
-            set {
-                if ((this.RetryAfterSecondsField.Equals(value) != true)) {
-                    this.RetryAfterSecondsField = value;
-                    this.RaisePropertyChanged("RetryAfterSeconds");
-                }
-            }
-        }
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        GuestNotAllowed = 25,
         
-        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
-        
-        protected void RaisePropertyChanged(string propertyName) {
-            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
-            if ((propertyChanged != null)) {
-                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
-            }
-        }
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        MatchFinished = 26,
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -267,64 +346,55 @@ namespace GinRummy.Client.AccountSettingsServiceReference {
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountSettingsService/RequestTwoFactorActivation", ReplyAction="http://tempuri.org/IAccountSettingsService/RequestTwoFactorActivationResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.AccountSettingsServiceReference.ServiceFault), Action="http://tempuri.org/IAccountSettingsService/RequestTwoFactorActivationServiceFault" +
             "Fault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.AccountSettingsServiceReference.ResendLimitFault), Action="http://tempuri.org/IAccountSettingsService/RequestTwoFactorActivationResendLimitF" +
-            "aultFault", Name="ResendLimitFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.AccountProtecti" +
-            "on")]
-        void RequestTwoFactorActivation(string accessToken);
+        GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome RequestTwoFactorActivation(string accessToken);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountSettingsService/RequestTwoFactorActivation", ReplyAction="http://tempuri.org/IAccountSettingsService/RequestTwoFactorActivationResponse")]
-        System.Threading.Tasks.Task RequestTwoFactorActivationAsync(string accessToken);
+        System.Threading.Tasks.Task<GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome> RequestTwoFactorActivationAsync(string accessToken);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountSettingsService/ConfirmTwoFactorActivation", ReplyAction="http://tempuri.org/IAccountSettingsService/ConfirmTwoFactorActivationResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.AccountSettingsServiceReference.ServiceFault), Action="http://tempuri.org/IAccountSettingsService/ConfirmTwoFactorActivationServiceFault" +
             "Fault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        void ConfirmTwoFactorActivation(string accessToken, string verificationCode);
+        GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome ConfirmTwoFactorActivation(string accessToken, string verificationCode);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountSettingsService/ConfirmTwoFactorActivation", ReplyAction="http://tempuri.org/IAccountSettingsService/ConfirmTwoFactorActivationResponse")]
-        System.Threading.Tasks.Task ConfirmTwoFactorActivationAsync(string accessToken, string verificationCode);
+        System.Threading.Tasks.Task<GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome> ConfirmTwoFactorActivationAsync(string accessToken, string verificationCode);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountSettingsService/DisableTwoFactor", ReplyAction="http://tempuri.org/IAccountSettingsService/DisableTwoFactorResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.AccountSettingsServiceReference.ServiceFault), Action="http://tempuri.org/IAccountSettingsService/DisableTwoFactorServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        void DisableTwoFactor(string accessToken, string password);
+        GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome DisableTwoFactor(string accessToken, string password);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountSettingsService/DisableTwoFactor", ReplyAction="http://tempuri.org/IAccountSettingsService/DisableTwoFactorResponse")]
-        System.Threading.Tasks.Task DisableTwoFactorAsync(string accessToken, string password);
+        System.Threading.Tasks.Task<GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome> DisableTwoFactorAsync(string accessToken, string password);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountSettingsService/RequestPasswordChange", ReplyAction="http://tempuri.org/IAccountSettingsService/RequestPasswordChangeResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.AccountSettingsServiceReference.ServiceFault), Action="http://tempuri.org/IAccountSettingsService/RequestPasswordChangeServiceFaultFault" +
             "", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.AccountSettingsServiceReference.ResendLimitFault), Action="http://tempuri.org/IAccountSettingsService/RequestPasswordChangeResendLimitFaultF" +
-            "ault", Name="ResendLimitFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.AccountProtecti" +
-            "on")]
-        void RequestPasswordChange(string accessToken, string currentPassword, string newPassword);
+        GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome RequestPasswordChange(string accessToken, string currentPassword, string newPassword);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountSettingsService/RequestPasswordChange", ReplyAction="http://tempuri.org/IAccountSettingsService/RequestPasswordChangeResponse")]
-        System.Threading.Tasks.Task RequestPasswordChangeAsync(string accessToken, string currentPassword, string newPassword);
+        System.Threading.Tasks.Task<GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome> RequestPasswordChangeAsync(string accessToken, string currentPassword, string newPassword);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountSettingsService/ConfirmPasswordChange", ReplyAction="http://tempuri.org/IAccountSettingsService/ConfirmPasswordChangeResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.AccountSettingsServiceReference.ServiceFault), Action="http://tempuri.org/IAccountSettingsService/ConfirmPasswordChangeServiceFaultFault" +
             "", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        void ConfirmPasswordChange(string accessToken, string newPassword, string verificationCode);
+        GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome ConfirmPasswordChange(string accessToken, string newPassword, string verificationCode);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountSettingsService/ConfirmPasswordChange", ReplyAction="http://tempuri.org/IAccountSettingsService/ConfirmPasswordChangeResponse")]
-        System.Threading.Tasks.Task ConfirmPasswordChangeAsync(string accessToken, string newPassword, string verificationCode);
+        System.Threading.Tasks.Task<GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome> ConfirmPasswordChangeAsync(string accessToken, string newPassword, string verificationCode);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountSettingsService/RequestEmailChange", ReplyAction="http://tempuri.org/IAccountSettingsService/RequestEmailChangeResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.AccountSettingsServiceReference.ServiceFault), Action="http://tempuri.org/IAccountSettingsService/RequestEmailChangeServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.AccountSettingsServiceReference.ResendLimitFault), Action="http://tempuri.org/IAccountSettingsService/RequestEmailChangeResendLimitFaultFaul" +
-            "t", Name="ResendLimitFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.AccountProtecti" +
-            "on")]
-        void RequestEmailChange(string accessToken, string newEmail);
+        GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome RequestEmailChange(string accessToken, string newEmail);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountSettingsService/RequestEmailChange", ReplyAction="http://tempuri.org/IAccountSettingsService/RequestEmailChangeResponse")]
-        System.Threading.Tasks.Task RequestEmailChangeAsync(string accessToken, string newEmail);
+        System.Threading.Tasks.Task<GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome> RequestEmailChangeAsync(string accessToken, string newEmail);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountSettingsService/ConfirmEmailChange", ReplyAction="http://tempuri.org/IAccountSettingsService/ConfirmEmailChangeResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.AccountSettingsServiceReference.ServiceFault), Action="http://tempuri.org/IAccountSettingsService/ConfirmEmailChangeServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        void ConfirmEmailChange(string accessToken, string newEmail, string verificationCode);
+        GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome ConfirmEmailChange(string accessToken, string newEmail, string verificationCode);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountSettingsService/ConfirmEmailChange", ReplyAction="http://tempuri.org/IAccountSettingsService/ConfirmEmailChangeResponse")]
-        System.Threading.Tasks.Task ConfirmEmailChangeAsync(string accessToken, string newEmail, string verificationCode);
+        System.Threading.Tasks.Task<GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome> ConfirmEmailChangeAsync(string accessToken, string newEmail, string verificationCode);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAccountSettingsService/ChangeChatFilter", ReplyAction="http://tempuri.org/IAccountSettingsService/ChangeChatFilterResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.AccountSettingsServiceReference.ServiceFault), Action="http://tempuri.org/IAccountSettingsService/ChangeChatFilterServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
@@ -369,59 +439,59 @@ namespace GinRummy.Client.AccountSettingsServiceReference {
             return base.Channel.GetAccountSettingsAsync(accessToken);
         }
         
-        public void RequestTwoFactorActivation(string accessToken) {
-            base.Channel.RequestTwoFactorActivation(accessToken);
+        public GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome RequestTwoFactorActivation(string accessToken) {
+            return base.Channel.RequestTwoFactorActivation(accessToken);
         }
         
-        public System.Threading.Tasks.Task RequestTwoFactorActivationAsync(string accessToken) {
+        public System.Threading.Tasks.Task<GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome> RequestTwoFactorActivationAsync(string accessToken) {
             return base.Channel.RequestTwoFactorActivationAsync(accessToken);
         }
         
-        public void ConfirmTwoFactorActivation(string accessToken, string verificationCode) {
-            base.Channel.ConfirmTwoFactorActivation(accessToken, verificationCode);
+        public GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome ConfirmTwoFactorActivation(string accessToken, string verificationCode) {
+            return base.Channel.ConfirmTwoFactorActivation(accessToken, verificationCode);
         }
         
-        public System.Threading.Tasks.Task ConfirmTwoFactorActivationAsync(string accessToken, string verificationCode) {
+        public System.Threading.Tasks.Task<GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome> ConfirmTwoFactorActivationAsync(string accessToken, string verificationCode) {
             return base.Channel.ConfirmTwoFactorActivationAsync(accessToken, verificationCode);
         }
         
-        public void DisableTwoFactor(string accessToken, string password) {
-            base.Channel.DisableTwoFactor(accessToken, password);
+        public GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome DisableTwoFactor(string accessToken, string password) {
+            return base.Channel.DisableTwoFactor(accessToken, password);
         }
         
-        public System.Threading.Tasks.Task DisableTwoFactorAsync(string accessToken, string password) {
+        public System.Threading.Tasks.Task<GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome> DisableTwoFactorAsync(string accessToken, string password) {
             return base.Channel.DisableTwoFactorAsync(accessToken, password);
         }
         
-        public void RequestPasswordChange(string accessToken, string currentPassword, string newPassword) {
-            base.Channel.RequestPasswordChange(accessToken, currentPassword, newPassword);
+        public GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome RequestPasswordChange(string accessToken, string currentPassword, string newPassword) {
+            return base.Channel.RequestPasswordChange(accessToken, currentPassword, newPassword);
         }
         
-        public System.Threading.Tasks.Task RequestPasswordChangeAsync(string accessToken, string currentPassword, string newPassword) {
+        public System.Threading.Tasks.Task<GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome> RequestPasswordChangeAsync(string accessToken, string currentPassword, string newPassword) {
             return base.Channel.RequestPasswordChangeAsync(accessToken, currentPassword, newPassword);
         }
         
-        public void ConfirmPasswordChange(string accessToken, string newPassword, string verificationCode) {
-            base.Channel.ConfirmPasswordChange(accessToken, newPassword, verificationCode);
+        public GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome ConfirmPasswordChange(string accessToken, string newPassword, string verificationCode) {
+            return base.Channel.ConfirmPasswordChange(accessToken, newPassword, verificationCode);
         }
         
-        public System.Threading.Tasks.Task ConfirmPasswordChangeAsync(string accessToken, string newPassword, string verificationCode) {
+        public System.Threading.Tasks.Task<GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome> ConfirmPasswordChangeAsync(string accessToken, string newPassword, string verificationCode) {
             return base.Channel.ConfirmPasswordChangeAsync(accessToken, newPassword, verificationCode);
         }
         
-        public void RequestEmailChange(string accessToken, string newEmail) {
-            base.Channel.RequestEmailChange(accessToken, newEmail);
+        public GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome RequestEmailChange(string accessToken, string newEmail) {
+            return base.Channel.RequestEmailChange(accessToken, newEmail);
         }
         
-        public System.Threading.Tasks.Task RequestEmailChangeAsync(string accessToken, string newEmail) {
+        public System.Threading.Tasks.Task<GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome> RequestEmailChangeAsync(string accessToken, string newEmail) {
             return base.Channel.RequestEmailChangeAsync(accessToken, newEmail);
         }
         
-        public void ConfirmEmailChange(string accessToken, string newEmail, string verificationCode) {
-            base.Channel.ConfirmEmailChange(accessToken, newEmail, verificationCode);
+        public GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome ConfirmEmailChange(string accessToken, string newEmail, string verificationCode) {
+            return base.Channel.ConfirmEmailChange(accessToken, newEmail, verificationCode);
         }
         
-        public System.Threading.Tasks.Task ConfirmEmailChangeAsync(string accessToken, string newEmail, string verificationCode) {
+        public System.Threading.Tasks.Task<GinRummy.Client.AccountSettingsServiceReference.AccountChangeOutcome> ConfirmEmailChangeAsync(string accessToken, string newEmail, string verificationCode) {
             return base.Channel.ConfirmEmailChangeAsync(accessToken, newEmail, verificationCode);
         }
         

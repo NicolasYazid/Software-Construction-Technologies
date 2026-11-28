@@ -6,9 +6,13 @@ using GinRummy.Contracts.DataContracts.AccountProtection;
 using GinRummy.Contracts.Faults.Shared;
 using GinRummy.Contracts.Services.AccountProtection;
 using GinRummy.Domain;
+using GinRummy.Domain.Entities.AccountProtection;
 using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Services.Services.Shared;
 using Microsoft.Extensions.Logging;
+
+using AccountChangeStatus = GinRummy.Contracts.DataContracts.AccountProtection.AccountChangeStatus;
+using DomainAccountChangeStatus = GinRummy.Domain.Entities.AccountProtection.AccountChangeStatus;
 
 namespace GinRummy.Services.Services.AccountProtection
 {
@@ -31,8 +35,7 @@ namespace GinRummy.Services.Services.AccountProtection
 
         public AccountSettingsDetails GetAccountSettings(string accessToken)
         {
-            PlayerAccount account = null;
-            RunAccountChange(() => account = _accountSettingsPort.GetAccountSettings(accessToken));
+            PlayerAccount account = RunInSession(() => _accountSettingsPort.GetAccountSettings(accessToken));
 
             return new AccountSettingsDetails
             {
@@ -42,101 +45,80 @@ namespace GinRummy.Services.Services.AccountProtection
             };
         }
 
-        public void RequestTwoFactorActivation(string accessToken)
+        public AccountChangeOutcome RequestTwoFactorActivation(string accessToken)
         {
-            RunAccountChange(() => _accountSettingsPort.RequestTwoFactorActivation(accessToken));
+            return RunAccountChange(() => _accountSettingsPort.RequestTwoFactorActivation(accessToken));
         }
 
-        public void ConfirmTwoFactorActivation(string accessToken, string verificationCode)
+        public AccountChangeOutcome ConfirmTwoFactorActivation(string accessToken, string verificationCode)
         {
-            RunAccountChange(() => _confirmationPort.ConfirmTwoFactorActivation(accessToken, verificationCode));
+            return RunAccountChange(() => _confirmationPort.ConfirmTwoFactorActivation(accessToken, verificationCode));
         }
 
-        public void DisableTwoFactor(string accessToken, string password)
+        public AccountChangeOutcome DisableTwoFactor(string accessToken, string password)
         {
-            RunAccountChange(() => _accountSettingsPort.DisableTwoFactor(accessToken, password));
+            return RunAccountChange(() => _accountSettingsPort.DisableTwoFactor(accessToken, password));
         }
 
-        public void RequestPasswordChange(string accessToken, string currentPassword, string newPassword)
+        public AccountChangeOutcome RequestPasswordChange(string accessToken, string currentPassword, string newPassword)
         {
-            RunAccountChange(() => _accountSettingsPort.RequestPasswordChange(accessToken, currentPassword, newPassword));
+            return RunAccountChange(() => _accountSettingsPort.RequestPasswordChange(accessToken, currentPassword, newPassword));
         }
 
-        public void ConfirmPasswordChange(string accessToken, string newPassword, string verificationCode)
+        public AccountChangeOutcome ConfirmPasswordChange(string accessToken, string newPassword, string verificationCode)
         {
-            RunAccountChange(() => _confirmationPort.ConfirmPasswordChange(accessToken, newPassword, verificationCode));
+            return RunAccountChange(() => _confirmationPort.ConfirmPasswordChange(accessToken, newPassword, verificationCode));
         }
 
-        public void RequestEmailChange(string accessToken, string newEmail)
+        public AccountChangeOutcome RequestEmailChange(string accessToken, string newEmail)
         {
-            RunAccountChange(() => _accountSettingsPort.RequestEmailChange(accessToken, newEmail));
+            return RunAccountChange(() => _accountSettingsPort.RequestEmailChange(accessToken, newEmail));
         }
 
-        public void ConfirmEmailChange(string accessToken, string newEmail, string verificationCode)
+        public AccountChangeOutcome ConfirmEmailChange(string accessToken, string newEmail, string verificationCode)
         {
-            RunAccountChange(() => _confirmationPort.ConfirmEmailChange(accessToken, newEmail, verificationCode));
+            return RunAccountChange(() => _confirmationPort.ConfirmEmailChange(accessToken, newEmail, verificationCode));
         }
 
         public void ChangeChatFilter(string accessToken, bool isChatFilterEnabled)
         {
-            RunAccountChange(() => _accountSettingsPort.ChangeChatFilter(accessToken, isChatFilterEnabled));
+            RunInSession(() => _accountSettingsPort.ChangeChatFilter(accessToken, isChatFilterEnabled));
         }
 
-        private void RunAccountChange(Action accountChange)
+        private AccountChangeOutcome RunAccountChange(Func<AccountChangeResult> accountChange)
+        {
+            AccountChangeResult result = RunInSession(accountChange);
+            if (result.Status != DomainAccountChangeStatus.Done)
+            {
+                _logger.LogInformation("An account change was refused as {Status}.", result.Status);
+            }
+
+            return new AccountChangeOutcome
+            {
+                Status = (AccountChangeStatus)Enum.Parse(typeof(AccountChangeStatus), result.Status.ToString()),
+                RetryAfterSeconds = (int)Math.Ceiling(result.RetryAfter.TotalSeconds)
+            };
+        }
+
+        private TResult RunInSession<TResult>(Func<TResult> request)
+        {
+            TResult result = default(TResult);
+            RunInSession(() => { result = request(); });
+
+            return result;
+        }
+
+        // An expired session and an email that could not leave are the only failures the client cannot fix on the screen.
+        private void RunInSession(Action request)
         {
             try
             {
-                accountChange();
+                request();
             }
             catch (InvalidAccessTokenException ex)
             {
                 _logger.LogWarning(ex, "A client tried to change an account with an access token that is not valid.");
                 throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.SessionExpired);
-            }
-            catch (RequiredFieldMissingException ex)
-            {
-                _logger.LogInformation(ex, "An account change arrived with an empty field.");
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.RequiredField);
-            }
-            catch (DisallowedCharactersException ex)
-            {
-                _logger.LogWarning(ex, "An account change arrived with characters that are not allowed.");
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.DisallowedCharacters);
-            }
-            catch (InvalidCredentialsException ex)
-            {
-                _logger.LogWarning(ex, "An account change arrived with an incorrect password.");
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.InvalidCredentials);
-            }
-            catch (WeakPasswordException ex)
-            {
-                _logger.LogInformation(ex, "An account change arrived with a password that does not meet the policy.");
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.WeakPassword);
-            }
-            catch (SamePasswordException ex)
-            {
-                _logger.LogInformation(ex, "An account change arrived with the password the account already has.");
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.SamePassword);
-            }
-            catch (InvalidEmailFormatException ex)
-            {
-                _logger.LogInformation(ex, "An account change arrived with an email that is not a valid address.");
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.InvalidEmailFormat);
-            }
-            catch (EmailAlreadyRegisteredException ex)
-            {
-                _logger.LogInformation(ex, "An account change arrived with an email that already belongs to an account.");
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.EmailAlreadyRegistered);
-            }
-            catch (VerificationCodeRejectedException ex)
-            {
-                _logger.LogWarning(ex, "A code of an account change was rejected as {Reason}.", ex.Reason);
-                throw ServiceFaultCommon.CreateRejectedCodeFault(ex.Reason);
-            }
-            catch (VerificationResendLimitException ex)
-            {
-                _logger.LogWarning(ex, "A new code of an account change was refused by the limit of codes.");
-                throw ServiceFaultCommon.CreateResendLimitFault(ex);
             }
             catch (VerificationEmailNotSentException ex)
             {

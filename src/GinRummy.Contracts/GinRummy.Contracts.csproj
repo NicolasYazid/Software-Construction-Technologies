@@ -45,6 +45,8 @@
   <ItemGroup>
     <Compile Include="Services\PlayerPresence\IPlayerPresenceCallback.cs" />
     <Compile Include="Services\SocialCommunication\IChatMessageCallback.cs" />
+    <Compile Include="DataContracts\AccountProtection\AccountChangeOutcome.cs" />
+    <Compile Include="DataContracts\AccountProtection\AccountChangeStatus.cs" />
     <Compile Include="DataContracts\AccountProtection\AccountSettingsDetails.cs" />
     <Compile Include="DataContracts\Authentication\LogInOutcome.cs" />
     <Compile Include="DataContracts\Authentication\LogInStatus.cs" />
@@ -67,7 +69,6 @@
     <Compile Include="DataContracts\Friendship\FriendRequestResponseOutcome.cs" />
     <Compile Include="DataContracts\Friendship\FriendshipEvent.cs" />
     <Compile Include="DataContracts\Friendship\FriendshipEventType.cs" />
-    <Compile Include="Faults\AccountProtection\ResendLimitFault.cs" />
     <Compile Include="Faults\Shared\ServiceFault.cs" />
     <Compile Include="Faults\Shared\ServiceFaultCode.cs" />
     <Compile Include="Services\Authentication\ILogInService.cs" />

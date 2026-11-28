@@ -1,11 +1,13 @@
-﻿namespace GinRummy.Application.Ports.AccountProtection
+﻿using GinRummy.Domain.Entities.AccountProtection;
+
+namespace GinRummy.Application.Ports.AccountProtection
 {
     public interface IAccountChangeConfirmationPort
     {
-        void ConfirmTwoFactorActivation(string accessToken, string verificationCode);
+        AccountChangeResult ConfirmTwoFactorActivation(string accessToken, string verificationCode);
 
-        void ConfirmPasswordChange(string accessToken, string newPassword, string verificationCode);
+        AccountChangeResult ConfirmPasswordChange(string accessToken, string newPassword, string verificationCode);
 
-        void ConfirmEmailChange(string accessToken, string newEmail, string verificationCode);
+        AccountChangeResult ConfirmEmailChange(string accessToken, string newEmail, string verificationCode);
     }
 }

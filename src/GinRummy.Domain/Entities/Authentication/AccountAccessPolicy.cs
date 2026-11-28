@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
+using GinRummy.Domain.Entities.AccountProtection;
 using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Domain.Entities.PlayerModeration;
 using GinRummy.Domain.Ports.Authentication;
@@ -26,14 +27,6 @@ namespace GinRummy.Domain.Entities.Authentication
         public bool AreCredentialsValid(PlayerAccount account, string password)
         {
             return (account != null) && _passwordHasher.VerifyPassword(password, account.PasswordHash) ? true : false;
-        }
-
-        public void EnsureCredentialsMatch(PlayerAccount account, string password)
-        {
-            if (!AreCredentialsValid(account, password))
-            {
-                throw new InvalidCredentialsException("The email or the password is not valid.");
-            }
         }
 
         /// <summary>
@@ -71,22 +64,23 @@ namespace GinRummy.Domain.Entities.Authentication
             return _tokenSigner.Sign(AccessTokenOwner.OfPlayerAccount(account.PlayerAccountId), signedInAt, expiresAt);
         }
 
-        public void EnsurePasswordCanReplace(PlayerAccount account, string newPassword)
+        public AccountChangeStatus FindNewPasswordRejection(PlayerAccount account, string newPassword)
         {
+            AccountChangeStatus status = AccountChangeStatus.Done;
             if (Password.GetUnmetRequirements(newPassword).Count > 0)
             {
-                throw new WeakPasswordException("The new password does not meet the policy.");
+                status = AccountChangeStatus.WeakPassword;
+            }
+            else if (_passwordHasher.VerifyPassword(newPassword, account.PasswordHash))
+            {
+                status = AccountChangeStatus.SamePassword;
             }
 
-            if (_passwordHasher.VerifyPassword(newPassword, account.PasswordHash))
-            {
-                throw new SamePasswordException("The new password is the one the account already has.");
-            }
+            return status;
         }
 
         public void ReplacePassword(PlayerAccount account, string newPassword)
         {
-            EnsurePasswordCanReplace(account, newPassword);
             account.ChangePasswordHash(_passwordHasher.HashPassword(new Password(newPassword)));
         }
 

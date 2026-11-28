@@ -1,4 +1,5 @@
-﻿using GinRummy.Domain.Entities.Authentication;
+﻿using GinRummy.Domain.Entities.AccountProtection;
+using GinRummy.Domain.Entities.Authentication;
 
 namespace GinRummy.Application.Ports.AccountProtection
 {
@@ -6,13 +7,13 @@ namespace GinRummy.Application.Ports.AccountProtection
     {
         PlayerAccount GetAccountSettings(string accessToken);
 
-        void RequestTwoFactorActivation(string accessToken);
+        AccountChangeResult RequestTwoFactorActivation(string accessToken);
 
-        void DisableTwoFactor(string accessToken, string password);
+        AccountChangeResult DisableTwoFactor(string accessToken, string password);
 
-        void RequestPasswordChange(string accessToken, string currentPassword, string newPassword);
+        AccountChangeResult RequestPasswordChange(string accessToken, string currentPassword, string newPassword);
 
-        void RequestEmailChange(string accessToken, string newEmail);
+        AccountChangeResult RequestEmailChange(string accessToken, string newEmail);
 
         void ChangeChatFilter(string accessToken, bool isChatFilterEnabled);
     }

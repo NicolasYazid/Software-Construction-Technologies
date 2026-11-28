@@ -1,7 +1,6 @@
 ﻿using System.ServiceModel;
 
 using GinRummy.Contracts.DataContracts.AccountProtection;
-using GinRummy.Contracts.Faults.AccountProtection;
 using GinRummy.Contracts.Faults.Shared;
 
 namespace GinRummy.Contracts.Services.AccountProtection
@@ -15,34 +14,31 @@ namespace GinRummy.Contracts.Services.AccountProtection
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        [FaultContract(typeof(ResendLimitFault))]
-        void RequestTwoFactorActivation(string accessToken);
+        AccountChangeOutcome RequestTwoFactorActivation(string accessToken);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        void ConfirmTwoFactorActivation(string accessToken, string verificationCode);
+        AccountChangeOutcome ConfirmTwoFactorActivation(string accessToken, string verificationCode);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        void DisableTwoFactor(string accessToken, string password);
+        AccountChangeOutcome DisableTwoFactor(string accessToken, string password);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        [FaultContract(typeof(ResendLimitFault))]
-        void RequestPasswordChange(string accessToken, string currentPassword, string newPassword);
+        AccountChangeOutcome RequestPasswordChange(string accessToken, string currentPassword, string newPassword);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        void ConfirmPasswordChange(string accessToken, string newPassword, string verificationCode);
+        AccountChangeOutcome ConfirmPasswordChange(string accessToken, string newPassword, string verificationCode);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        [FaultContract(typeof(ResendLimitFault))]
-        void RequestEmailChange(string accessToken, string newEmail);
+        AccountChangeOutcome RequestEmailChange(string accessToken, string newEmail);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        void ConfirmEmailChange(string accessToken, string newEmail, string verificationCode);
+        AccountChangeOutcome ConfirmEmailChange(string accessToken, string newEmail, string verificationCode);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]

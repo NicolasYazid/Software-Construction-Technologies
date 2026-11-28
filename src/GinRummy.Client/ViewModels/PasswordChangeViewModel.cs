@@ -32,9 +32,9 @@ namespace GinRummy.Client.ViewModels
             }
         }
 
-        private void RequestPasswordChange(IAccountSettingsService service, string accessToken)
+        private AccountChangeOutcome RequestPasswordChange(IAccountSettingsService service, string accessToken)
         {
-            service.RequestPasswordChange(accessToken, CurrentPassword, NewPassword);
+            return service.RequestPasswordChange(accessToken, CurrentPassword, NewPassword);
         }
     }
 }
