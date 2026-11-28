@@ -48,6 +48,8 @@
     <Compile Include="DataContracts\AccountProtection\AccountSettingsDetails.cs" />
     <Compile Include="DataContracts\Authentication\LogInOutcome.cs" />
     <Compile Include="DataContracts\Authentication\LogInStatus.cs" />
+    <Compile Include="DataContracts\SocialCommunication\ChatAccessOutcome.cs" />
+    <Compile Include="DataContracts\SocialCommunication\ChatAccessStatus.cs" />
     <Compile Include="DataContracts\SocialCommunication\MessageDestination.cs" />
     <Compile Include="DataContracts\SocialCommunication\MessageToSend.cs" />
     <Compile Include="DataContracts\SocialCommunication\PlayerMessage.cs" />

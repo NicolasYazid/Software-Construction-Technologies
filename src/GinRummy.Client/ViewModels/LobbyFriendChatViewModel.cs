@@ -22,6 +22,7 @@ namespace GinRummy.Client.ViewModels
         private LobbyPlayerViewModel _friend;
         private ObservableCollection<PlayerMessage> _messages;
         private string _messageDraft;
+        private bool _isRestricted;
 
         public LobbyFriendChatViewModel(ChatMessageConnection chatConnection, LogInOutcome signedInPlayer)
         {
@@ -33,6 +34,7 @@ namespace GinRummy.Client.ViewModels
             _messageDraft = string.Empty;
             SendMessageCommand = new RelayCommand(SendMessage);
             CloseCommand = new RelayCommand(Close);
+            _chatConnection.ChatRestricted += HandleChatRestricted;
         }
 
         public event EventHandler UnreadMessagesChanged;
@@ -66,6 +68,11 @@ namespace GinRummy.Client.ViewModels
         public bool IsOpen
         {
             get { return _friend != null ? true : false; }
+        }
+
+        public bool CanWriteMessage
+        {
+            get { return !_isRestricted; }
         }
 
         public string MessageDraft
@@ -125,6 +132,12 @@ namespace GinRummy.Client.ViewModels
         public bool HasUnreadMessages(int? friendPublicTag)
         {
             return friendPublicTag.HasValue && _friendTagsWithUnreadMessages.Contains(friendPublicTag.Value) ? true : false;
+        }
+
+        private void HandleChatRestricted(object sender, ChatAccessOutcome access)
+        {
+            _isRestricted = true;
+            OnPropertyChanged(nameof(CanWriteMessage));
         }
 
         private void SendMessage()

@@ -10,20 +10,24 @@
   </xs:element>
   <xs:element name="SubscribeToChatResponse">
     <xs:complexType>
-      <xs:sequence />
+      <xs:sequence>
+        <xs:element xmlns:q1="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.SocialCommunication" minOccurs="0" name="SubscribeToChatResult" nillable="true" type="q1:ChatAccessOutcome" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="SendMessage">
     <xs:complexType>
       <xs:sequence>
         <xs:element minOccurs="0" name="accessToken" nillable="true" type="xs:string" />
-        <xs:element xmlns:q1="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.SocialCommunication" minOccurs="0" name="message" nillable="true" type="q1:MessageToSend" />
+        <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.SocialCommunication" minOccurs="0" name="message" nillable="true" type="q2:MessageToSend" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="SendMessageResponse">
     <xs:complexType>
-      <xs:sequence />
+      <xs:sequence>
+        <xs:element xmlns:q3="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.SocialCommunication" minOccurs="0" name="SendMessageResult" nillable="true" type="q3:ChatAccessOutcome" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="UnsubscribeFromChat">
@@ -34,14 +38,14 @@
   <xs:element name="OnLobbyChatHistoryReceived">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.SocialCommunication" minOccurs="0" name="messages" nillable="true" type="q2:ArrayOfPlayerMessage" />
+        <xs:element xmlns:q4="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.SocialCommunication" minOccurs="0" name="messages" nillable="true" type="q4:ArrayOfPlayerMessage" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="OnChatMessageReceived">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q3="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.SocialCommunication" minOccurs="0" name="message" nillable="true" type="q3:PlayerMessage" />
+        <xs:element xmlns:q5="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.SocialCommunication" minOccurs="0" name="message" nillable="true" type="q5:PlayerMessage" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>

@@ -2,8 +2,10 @@
 
 using GinRummy.Application.Ports.SocialCommunication;
 using GinRummy.Domain;
+using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Domain.Entities.Gameplay;
 using GinRummy.Domain.Entities.PlayerCustomization;
+using GinRummy.Domain.Entities.PlayerModeration;
 using GinRummy.Domain.Entities.SocialCommunication;
 using GinRummy.Domain.Shared;
 
@@ -15,29 +17,60 @@ namespace GinRummy.Application.UseCases.SocialCommunication
         private readonly Func<IUnitOfWork> _unitOfWorkFactory;
         private readonly ChatHistory _chatHistory;
         private readonly IChatMessageAnnouncer _chatMessageAnnouncer;
+        private readonly AccountAccessPolicy _accessPolicy;
 
         public SendMessageUseCase(
             Func<IUnitOfWork> unitOfWorkFactory,
             ChatHistory chatHistory,
-            IChatMessageAnnouncer chatMessageAnnouncer)
+            IChatMessageAnnouncer chatMessageAnnouncer,
+            AccountAccessPolicy accessPolicy)
         {
             _unitOfWorkFactory = unitOfWorkFactory ?? throw new ArgumentNullException(nameof(unitOfWorkFactory));
             _chatHistory = chatHistory ?? throw new ArgumentNullException(nameof(chatHistory));
             _chatMessageAnnouncer = chatMessageAnnouncer ?? throw new ArgumentNullException(nameof(chatMessageAnnouncer));
+            _accessPolicy = accessPolicy ?? throw new ArgumentNullException(nameof(accessPolicy));
         }
 
-        public void SendMessage(int authorId, SendMessageRequest request)
+        // A sanctioned player keeps reading and playing; the sanction only stops what it writes, in every chat.
+        public ChatAccess SendMessage(int authorId, SendMessageRequest request)
         {
             if (request == null)
             {
                 throw new ArgumentNullException(nameof(request));
             }
 
-            if (!IsContentValid(request.Content))
+            ChatAccess access = FindChatAccess(authorId);
+            if (!access.IsRestricted && IsContentValid(request.Content))
             {
-                return;
+                DeliverMessage(authorId, request);
             }
 
+            return access;
+        }
+
+        public ChatAccess FindChatAccess(int playerId)
+        {
+            ChatAccess access = ChatAccess.ForAllowed();
+            using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
+            {
+                Ban restriction = _accessPolicy.FindChatRestriction(unitOfWork.Moderation.GetBansOf(playerId));
+                if (restriction != null)
+                {
+                    int localeId = unitOfWork.PlayerPreferences.FindById(playerId).LocaleId;
+                    access = ChatAccess.ForRestricted(restriction.ReasonBan.GetNameFor(localeId), restriction.ExpiresAt);
+                }
+            }
+
+            return access;
+        }
+
+        public void SendLobbyHistoryToPlayer(int playerId)
+        {
+            _chatMessageAnnouncer.SendLobbyHistoryToPlayer(playerId, _chatHistory.GetLobbyHistoryMessages());
+        }
+
+        private void DeliverMessage(int authorId, SendMessageRequest request)
+        {
             switch (request.Channel)
             {
                 case MessageChannel.Lobby:
@@ -52,11 +85,6 @@ namespace GinRummy.Application.UseCases.SocialCommunication
                 default:
                     break;
             }
-        }
-
-        public void SendLobbyHistoryToPlayer(int playerId)
-        {
-            _chatMessageAnnouncer.SendLobbyHistoryToPlayer(playerId, _chatHistory.GetLobbyHistoryMessages());
         }
 
         private void SendLobbyMessage(int authorId, string content)

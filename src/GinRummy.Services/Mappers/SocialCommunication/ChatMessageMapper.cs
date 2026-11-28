@@ -62,6 +62,21 @@ namespace GinRummy.Services.Mappers.SocialCommunication
             return new SendMessageRequest(channel, message.Content, message.FriendPublicTag);
         }
 
+        public static ChatAccessOutcome MapToChatAccessOutcome(ChatAccess access)
+        {
+            if (access == null)
+            {
+                throw new ArgumentNullException(nameof(access));
+            }
+
+            return new ChatAccessOutcome
+            {
+                Status = access.IsRestricted ? ChatAccessStatus.Restricted : ChatAccessStatus.Allowed,
+                RestrictionReasonName = access.RestrictionReasonName ?? string.Empty,
+                RestrictionExpiresAt = access.RestrictionExpiresAt
+            };
+        }
+
         private static MessageDestination MapToMessageDestination(MessageChannel channel)
         {
             return (MessageDestination)Enum.Parse(typeof(MessageDestination), channel.ToString());

@@ -42,6 +42,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="UseCases\Friendship\SendFriendRequestUseCase.cs" />
+    <Compile Include="UseCases\SocialCommunication\ChatAccess.cs" />
     <Compile Include="UseCases\SocialCommunication\ChatHistory.cs" />
     <Compile Include="UseCases\SocialCommunication\SentChatMessage.cs" />
     <Compile Include="UseCases\SocialCommunication\SendMessageRequest.cs" />

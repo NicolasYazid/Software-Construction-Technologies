@@ -146,6 +146,96 @@ namespace GinRummy.Client.ChatMessageServiceReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ChatAccessOutcome", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.SocialCo" +
+        "mmunication")]
+    [System.SerializableAttribute()]
+    public partial class ChatAccessOutcome : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+        
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private System.Nullable<System.DateTime> RestrictionExpiresAtField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string RestrictionReasonNameField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private GinRummy.Client.ChatMessageServiceReference.ChatAccessStatus StatusField;
+        
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public System.Nullable<System.DateTime> RestrictionExpiresAt {
+            get {
+                return this.RestrictionExpiresAtField;
+            }
+            set {
+                if ((this.RestrictionExpiresAtField.Equals(value) != true)) {
+                    this.RestrictionExpiresAtField = value;
+                    this.RaisePropertyChanged("RestrictionExpiresAt");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string RestrictionReasonName {
+            get {
+                return this.RestrictionReasonNameField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.RestrictionReasonNameField, value) != true)) {
+                    this.RestrictionReasonNameField = value;
+                    this.RaisePropertyChanged("RestrictionReasonName");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public GinRummy.Client.ChatMessageServiceReference.ChatAccessStatus Status {
+            get {
+                return this.StatusField;
+            }
+            set {
+                if ((this.StatusField.Equals(value) != true)) {
+                    this.StatusField = value;
+                    this.RaisePropertyChanged("Status");
+                }
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ChatAccessStatus", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.SocialCo" +
+        "mmunication")]
+    public enum ChatAccessStatus : int {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Allowed = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Restricted = 1,
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="MessageToSend", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.SocialCo" +
         "mmunication")]
     [System.SerializableAttribute()]
@@ -401,17 +491,17 @@ namespace GinRummy.Client.ChatMessageServiceReference {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IChatMessageService/SubscribeToChat", ReplyAction="http://tempuri.org/IChatMessageService/SubscribeToChatResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.ChatMessageServiceReference.ServiceFault), Action="http://tempuri.org/IChatMessageService/SubscribeToChatServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        void SubscribeToChat(string accessToken);
+        GinRummy.Client.ChatMessageServiceReference.ChatAccessOutcome SubscribeToChat(string accessToken);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IChatMessageService/SubscribeToChat", ReplyAction="http://tempuri.org/IChatMessageService/SubscribeToChatResponse")]
-        System.Threading.Tasks.Task SubscribeToChatAsync(string accessToken);
+        System.Threading.Tasks.Task<GinRummy.Client.ChatMessageServiceReference.ChatAccessOutcome> SubscribeToChatAsync(string accessToken);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IChatMessageService/SendMessage", ReplyAction="http://tempuri.org/IChatMessageService/SendMessageResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.ChatMessageServiceReference.ServiceFault), Action="http://tempuri.org/IChatMessageService/SendMessageServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        void SendMessage(string accessToken, GinRummy.Client.ChatMessageServiceReference.MessageToSend message);
+        GinRummy.Client.ChatMessageServiceReference.ChatAccessOutcome SendMessage(string accessToken, GinRummy.Client.ChatMessageServiceReference.MessageToSend message);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IChatMessageService/SendMessage", ReplyAction="http://tempuri.org/IChatMessageService/SendMessageResponse")]
-        System.Threading.Tasks.Task SendMessageAsync(string accessToken, GinRummy.Client.ChatMessageServiceReference.MessageToSend message);
+        System.Threading.Tasks.Task<GinRummy.Client.ChatMessageServiceReference.ChatAccessOutcome> SendMessageAsync(string accessToken, GinRummy.Client.ChatMessageServiceReference.MessageToSend message);
         
         [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IChatMessageService/UnsubscribeFromChat")]
         void UnsubscribeFromChat();
@@ -458,19 +548,19 @@ namespace GinRummy.Client.ChatMessageServiceReference {
                 base(callbackInstance, binding, remoteAddress) {
         }
         
-        public void SubscribeToChat(string accessToken) {
-            base.Channel.SubscribeToChat(accessToken);
+        public GinRummy.Client.ChatMessageServiceReference.ChatAccessOutcome SubscribeToChat(string accessToken) {
+            return base.Channel.SubscribeToChat(accessToken);
         }
         
-        public System.Threading.Tasks.Task SubscribeToChatAsync(string accessToken) {
+        public System.Threading.Tasks.Task<GinRummy.Client.ChatMessageServiceReference.ChatAccessOutcome> SubscribeToChatAsync(string accessToken) {
             return base.Channel.SubscribeToChatAsync(accessToken);
         }
         
-        public void SendMessage(string accessToken, GinRummy.Client.ChatMessageServiceReference.MessageToSend message) {
-            base.Channel.SendMessage(accessToken, message);
+        public GinRummy.Client.ChatMessageServiceReference.ChatAccessOutcome SendMessage(string accessToken, GinRummy.Client.ChatMessageServiceReference.MessageToSend message) {
+            return base.Channel.SendMessage(accessToken, message);
         }
         
-        public System.Threading.Tasks.Task SendMessageAsync(string accessToken, GinRummy.Client.ChatMessageServiceReference.MessageToSend message) {
+        public System.Threading.Tasks.Task<GinRummy.Client.ChatMessageServiceReference.ChatAccessOutcome> SendMessageAsync(string accessToken, GinRummy.Client.ChatMessageServiceReference.MessageToSend message) {
             return base.Channel.SendMessageAsync(accessToken, message);
         }
         

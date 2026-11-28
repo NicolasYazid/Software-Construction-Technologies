@@ -129,6 +129,17 @@ namespace GinRummy.Domain.Entities.Authentication
             return FindBlockingBan(bans) != null ? true : false;
         }
 
+        // The ban that ends last is the one that keeps the player out of the chats the longest, so it is the one reported.
+        public Ban FindChatRestriction(IEnumerable<Ban> bans)
+        {
+            DateTime now = _clock.UtcNow;
+
+            return bans
+                .Where(ban => ban.ReasonBan.IsChatRestricted && ban.IsActiveAt(now))
+                .OrderByDescending(ban => ban.ExpiresAt ?? DateTime.MaxValue)
+                .FirstOrDefault();
+        }
+
         private Ban FindBlockingBan(IEnumerable<Ban> bans)
         {
             DateTime now = _clock.UtcNow;

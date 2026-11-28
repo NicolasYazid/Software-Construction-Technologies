@@ -32,6 +32,7 @@ namespace GinRummy.Client.ViewModels
         private bool _isChatUnavailable;
         private bool _hasNoFriends;
         private string _banReasonName;
+        private bool _hasBanEnd;
         private string _searchText;
         private string _searchNoticeKey;
 
@@ -118,6 +119,16 @@ namespace GinRummy.Client.ViewModels
             }
         }
 
+        public bool HasBanEnd
+        {
+            get { return _hasBanEnd; }
+            private set
+            {
+                _hasBanEnd = value;
+                OnPropertyChanged();
+            }
+        }
+
         public bool HasNoFriends
         {
             get { return _hasNoFriends; }
@@ -155,13 +166,6 @@ namespace GinRummy.Client.ViewModels
             get { return _searchNoticeKey != null ? true : false; }
         }
 
-        public void BlockChat(string reasonName, TimeSpan remainingTime)
-        {
-            BanReasonName = reasonName;
-            IsChatBlocked = true;
-            BanCountdown.Restart(remainingTime);
-        }
-
         public void StopCountdown()
         {
             BanCountdown.Stop();
@@ -189,6 +193,7 @@ namespace GinRummy.Client.ViewModels
         {
             _chatConnection.LobbyChatHistoryReceived += HandleLobbyChatHistoryReceived;
             _chatConnection.ChatMessageReceived += HandleChatMessageReceived;
+            _chatConnection.ChatRestricted += HandleChatRestricted;
             if (!_chatConnection.Start(_signedInPlayer.AccessToken))
             {
                 _isChatUnavailable = true;
@@ -201,6 +206,7 @@ namespace GinRummy.Client.ViewModels
             _chatConnection.Stop();
             _chatConnection.LobbyChatHistoryReceived -= HandleLobbyChatHistoryReceived;
             _chatConnection.ChatMessageReceived -= HandleChatMessageReceived;
+            _chatConnection.ChatRestricted -= HandleChatRestricted;
         }
 
         // Only the messages of other players can be reported, so the own messages open no menu.
@@ -333,6 +339,20 @@ namespace GinRummy.Client.ViewModels
 
             RefreshUnreadMessageMarks();
             HasNoFriends = HasNoFriendsListed();
+        }
+
+        // The remaining time is measured on this computer because the server sends the end of the sanction, in UTC.
+        // A sanction without an end shows no countdown, because it never runs out.
+        private void HandleChatRestricted(object sender, ChatAccessOutcome access)
+        {
+            BanReasonName = access.RestrictionReasonName;
+            HasBanEnd = access.RestrictionExpiresAt.HasValue;
+            IsChatBlocked = true;
+            if (access.RestrictionExpiresAt.HasValue)
+            {
+                TimeSpan timeLeft = access.RestrictionExpiresAt.Value - DateTime.UtcNow;
+                BanCountdown.Restart((timeLeft > TimeSpan.Zero) ? timeLeft : TimeSpan.Zero);
+            }
         }
 
         private void HandleLobbyChatHistoryReceived(object sender, List<PlayerMessage> messages)

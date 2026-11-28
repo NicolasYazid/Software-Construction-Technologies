@@ -4,7 +4,9 @@ namespace GinRummy.Application.Ports.SocialCommunication
 {
     public interface ISendMessageUseCase
     {
-        void SendMessage(int authorId, SendMessageRequest request);
+        ChatAccess SendMessage(int authorId, SendMessageRequest request);
+
+        ChatAccess FindChatAccess(int playerId);
 
         void SendLobbyHistoryToPlayer(int playerId);
     }

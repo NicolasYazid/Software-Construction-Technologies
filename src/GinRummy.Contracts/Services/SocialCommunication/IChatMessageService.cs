@@ -10,11 +10,11 @@ namespace GinRummy.Contracts.Services.SocialCommunication
     {
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        void SubscribeToChat(string accessToken);
+        ChatAccessOutcome SubscribeToChat(string accessToken);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        void SendMessage(string accessToken, MessageToSend message);
+        ChatAccessOutcome SendMessage(string accessToken, MessageToSend message);
 
         [OperationContract(IsOneWay = true)]
         void UnsubscribeFromChat();

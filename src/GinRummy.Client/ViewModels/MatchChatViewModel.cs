@@ -17,6 +17,7 @@ namespace GinRummy.Client.ViewModels
         private readonly ChatMessageConnection _chatConnection;
         private readonly LogInOutcome _signedInPlayer;
         private string _messageDraft;
+        private bool _isRestricted;
 
         public MatchChatViewModel(ChatMessageConnection chatConnection, LogInOutcome signedInPlayer)
         {
@@ -25,15 +26,16 @@ namespace GinRummy.Client.ViewModels
             _messageDraft = string.Empty;
             Messages = new ObservableCollection<PlayerMessage>();
             SendMessageCommand = new RelayCommand(SendMessage);
+            _chatConnection.ChatRestricted += HandleChatRestricted;
         }
 
         public ObservableCollection<PlayerMessage> Messages { get; private set; }
         public ICommand SendMessageCommand { get; private set; }
 
-        // Only an account can write in the chats, so the table of a guest leaves out the field to write.
+        // A guest has no account and a sanctioned player cannot write, so the table of either leaves out the field to write.
         public bool CanWriteMessage
         {
-            get { return _signedInPlayer.PlayerAccountId > 0 ? true : false; }
+            get { return (_signedInPlayer.PlayerAccountId > 0) && !_isRestricted ? true : false; }
         }
 
         public string MessageDraft
@@ -64,6 +66,12 @@ namespace GinRummy.Client.ViewModels
         {
             Messages.Clear();
             MessageDraft = string.Empty;
+        }
+
+        private void HandleChatRestricted(object sender, ChatAccessOutcome access)
+        {
+            _isRestricted = true;
+            OnPropertyChanged(nameof(CanWriteMessage));
         }
 
         private void SendMessage()

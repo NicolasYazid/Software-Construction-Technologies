@@ -332,11 +332,13 @@
                                             Style="{StaticResource StyIconButton}"
                                             Width="30" Height="30" Margin="12,0,0,0" VerticalAlignment="Center"
                                             ToolTip="{Binding [LobbyChat_TipSend], Source={StaticResource PrvLocalization}}"
+                                            IsEnabled="{Binding CanWriteMessage}"
                                             Command="{Binding SendMessageCommand}">
                                         <Image Source="{StaticResource IcoSend}" Width="24" Height="24" />
                                     </Button>
                                     <Grid>
                                         <TextBox x:Name="txtFriendMessage" Style="{StaticResource StyFieldInput}" MaxLength="300"
+                                                 IsEnabled="{Binding CanWriteMessage}"
                                                  Text="{Binding MessageDraft, UpdateSourceTrigger=PropertyChanged}">
                                             <TextBox.InputBindings>
                                                 <KeyBinding Key="Enter" Command="{Binding SendMessageCommand}" />
@@ -363,7 +365,8 @@
                                        Visibility="{Binding IsChatBlocked, Converter={StaticResource CnvBooleanToVisibility}}"
                                        Text="{Binding [Error_ModAccountSuspended], Source={StaticResource PrvLocalization}}" />
                             <TextBlock x:Name="lblReasonBan" Style="{StaticResource StyStatusText}" Text="{Binding BanReasonName}" />
-                            <TextBlock x:Name="lblTimeRemaining" Style="{StaticResource StyStatusText}" Margin="0,2,0,0">
+                            <TextBlock x:Name="lblTimeRemaining" Style="{StaticResource StyStatusText}" Margin="0,2,0,0"
+                                       Visibility="{Binding HasBanEnd, Converter={StaticResource CnvBooleanToVisibility}}">
                                 <TextBlock.Text>
                                     <MultiBinding Converter="{StaticResource CnvLocalizedFormat}">
                                         <Binding Path="[Sanctions_LblTimeRemaining]" Source="{StaticResource PrvLocalization}" />

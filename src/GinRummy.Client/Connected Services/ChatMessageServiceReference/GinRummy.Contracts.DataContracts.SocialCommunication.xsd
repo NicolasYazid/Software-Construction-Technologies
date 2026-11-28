@@ -1,6 +1,21 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.SocialCommunication" xmlns:ser="http://schemas.microsoft.com/2003/10/Serialization/" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.SocialCommunication" xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:import namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+  <xs:complexType name="ChatAccessOutcome">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="RestrictionExpiresAt" nillable="true" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="RestrictionReasonName" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Status" type="tns:ChatAccessStatus" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ChatAccessOutcome" nillable="true" type="tns:ChatAccessOutcome" />
+  <xs:simpleType name="ChatAccessStatus">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Allowed" />
+      <xs:enumeration value="Restricted" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="ChatAccessStatus" nillable="true" type="tns:ChatAccessStatus" />
   <xs:complexType name="MessageToSend">
     <xs:sequence>
       <xs:element minOccurs="0" name="Content" nillable="true" type="xs:string" />

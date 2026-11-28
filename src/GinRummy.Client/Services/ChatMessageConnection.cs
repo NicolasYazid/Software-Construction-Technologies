@@ -28,6 +28,9 @@ namespace GinRummy.Client.Services
         public event EventHandler<List<PlayerMessage>> LobbyChatHistoryReceived;
         public event EventHandler<PlayerMessage> ChatMessageReceived;
 
+        // The lobby, the friend chat and the match chat share this connection, so all of them learn of a sanction at once.
+        public event EventHandler<ChatAccessOutcome> ChatRestricted;
+
         public bool Start(string accessToken)
         {
             if (accessToken == null)
@@ -40,10 +43,11 @@ namespace GinRummy.Client.Services
             ICommunicationObject communicationObject = (ICommunicationObject)chatService;
             try
             {
-                chatService.SubscribeToChat(accessToken);
+                ChatAccessOutcome access = chatService.SubscribeToChat(accessToken);
                 communicationObject.Faulted += HandleChannelFaulted;
                 _chatService = chatService;
                 isSubscribed = true;
+                ReportAccess(access);
             }
             catch (FaultException<ServiceFault> ex)
             {
@@ -91,7 +95,7 @@ namespace GinRummy.Client.Services
 
             try
             {
-                _chatService.SendMessage(accessToken, message);
+                ReportAccess(_chatService.SendMessage(accessToken, message));
             }
             catch (FaultException<ServiceFault> ex)
             {
@@ -156,6 +160,14 @@ namespace GinRummy.Client.Services
             }
 
             _screenContext.Post(state => ChatMessageReceived?.Invoke(this, message), null);
+        }
+
+        private void ReportAccess(ChatAccessOutcome access)
+        {
+            if (access.Status == ChatAccessStatus.Restricted)
+            {
+                ChatRestricted?.Invoke(this, access);
+            }
         }
 
         private void HandleChannelFaulted(object sender, EventArgs e)

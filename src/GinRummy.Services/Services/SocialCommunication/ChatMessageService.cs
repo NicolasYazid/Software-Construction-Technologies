@@ -2,6 +2,7 @@
 using System.ServiceModel;
 
 using GinRummy.Application.Ports.SocialCommunication;
+using GinRummy.Application.UseCases.SocialCommunication;
 using GinRummy.Contracts.DataContracts.SocialCommunication;
 using GinRummy.Contracts.Services.SocialCommunication;
 using GinRummy.Domain.Entities.Authentication;
@@ -29,7 +30,8 @@ namespace GinRummy.Services.Services.SocialCommunication
             _onlinePlayers = onlinePlayers ?? throw new ArgumentNullException(nameof(onlinePlayers));
         }
 
-        public void SubscribeToChat(string accessToken)
+        // A sanctioned player still subscribes, because it keeps reading the chats while it cannot write in them.
+        public ChatAccessOutcome SubscribeToChat(string accessToken)
         {
             int playerId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
             OperationContext context = OperationContext.Current;
@@ -40,12 +42,16 @@ namespace GinRummy.Services.Services.SocialCommunication
             context.Channel.Closed += HandleChannelClosed;
             context.Channel.Faulted += HandleChannelFaulted;
             _sendMessageUseCase.SendLobbyHistoryToPlayer(playerId);
+
+            return ChatMessageMapper.MapToChatAccessOutcome(_sendMessageUseCase.FindChatAccess(playerId));
         }
 
-        public void SendMessage(string accessToken, MessageToSend message)
+        public ChatAccessOutcome SendMessage(string accessToken, MessageToSend message)
         {
             int authorId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
-            _sendMessageUseCase.SendMessage(authorId, ChatMessageMapper.MapToSendMessageRequest(message));
+            ChatAccess access = _sendMessageUseCase.SendMessage(authorId, ChatMessageMapper.MapToSendMessageRequest(message));
+
+            return ChatMessageMapper.MapToChatAccessOutcome(access);
         }
 
         public void UnsubscribeFromChat()

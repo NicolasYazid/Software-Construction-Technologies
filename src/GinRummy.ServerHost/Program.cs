@@ -77,11 +77,11 @@ namespace GinRummy.ServerHost
                 OnlinePlayers<IChatMessageCallback> chatOnlinePlayers = new OnlinePlayers<IChatMessageCallback>(
                     loggerFactory.CreateLogger<WcfCallbackDispatcher<IChatMessageCallback>>());
                 ChatHistory chatHistory = new ChatHistory(new SystemClock());
-                SendMessageUseCase sendMessageUseCase = ComposeSendMessageUseCase(chatOnlinePlayers, chatHistory);
                 AccountAccessPolicy chatAccessPolicy = new AccountAccessPolicy(
                     new Argon2PasswordHasher(),
                     tokenSigner,
                     new SystemClock());
+                SendMessageUseCase sendMessageUseCase = ComposeSendMessageUseCase(chatOnlinePlayers, chatHistory, chatAccessPolicy);
 
                 OnlinePlayers<IDirectDuelCallback> duelOnlinePlayers = new OnlinePlayers<IDirectDuelCallback>(
                     loggerFactory.CreateLogger<WcfCallbackDispatcher<IDirectDuelCallback>>());
@@ -328,12 +328,13 @@ namespace GinRummy.ServerHost
 
         private static SendMessageUseCase ComposeSendMessageUseCase(
             OnlinePlayers<IChatMessageCallback> chatOnlinePlayers,
-            ChatHistory chatHistory)
+            ChatHistory chatHistory,
+            AccountAccessPolicy chatAccessPolicy)
         {
             Func<IUnitOfWork> unitOfWorkFactory = () => new EntityFrameworkUnitOfWork(ConnectionStringName);
             ChatMessageAnnouncer chatMessageAnnouncer = new ChatMessageAnnouncer(chatOnlinePlayers);
 
-            return new SendMessageUseCase(unitOfWorkFactory, chatHistory, chatMessageAnnouncer);
+            return new SendMessageUseCase(unitOfWorkFactory, chatHistory, chatMessageAnnouncer, chatAccessPolicy);
         }
 
         private static SignUpService ComposeSignUpService(IEmailSender emailSender, ILogger<SignUpService> logger)
