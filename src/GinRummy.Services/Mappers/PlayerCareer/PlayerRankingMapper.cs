@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using GinRummy.Contracts.DataContracts.PlayerCareer;
 using GinRummy.Domain.Entities.PlayerCareer;
 using ContractLeaderboardType = GinRummy.Contracts.DataContracts.PlayerCareer.LeaderboardType;
-using DomainLeaderboardType = GinRummy.Domain.Entities.PlayerCareer.LeaderboardType;
+using DomainLeaderboardKind = GinRummy.Domain.Entities.PlayerCareer.LeaderboardKind;
 
 namespace GinRummy.Services.Mappers.PlayerCareer
 {
@@ -21,9 +21,9 @@ namespace GinRummy.Services.Mappers.PlayerCareer
             return rankings;
         }
 
-        public static DomainLeaderboardType MapToDomainLeaderboardType(ContractLeaderboardType leaderboardType)
+        public static DomainLeaderboardKind MapToDomainLeaderboardKind(ContractLeaderboardType leaderboardType)
         {
-            return (DomainLeaderboardType)Enum.Parse(typeof(DomainLeaderboardType), leaderboardType.ToString());
+            return (DomainLeaderboardKind)Enum.Parse(typeof(DomainLeaderboardKind), leaderboardType.ToString());
         }
 
         private static PlayerRanking MapToPlayerRanking(LeaderboardPlayerPosition position)

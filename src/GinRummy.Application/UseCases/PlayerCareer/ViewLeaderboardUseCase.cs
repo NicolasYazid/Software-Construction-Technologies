@@ -24,11 +24,11 @@ namespace GinRummy.Application.UseCases.PlayerCareer
             _unitOfWorkFactory = unitOfWorkFactory ?? throw new ArgumentNullException(nameof(unitOfWorkFactory));
         }
 
-        public IReadOnlyList<LeaderboardPlayerPosition> GetLeaderboard(int playerId, LeaderboardType leaderboardType)
+        public IReadOnlyList<LeaderboardPlayerPosition> GetLeaderboard(int playerId, LeaderboardKind leaderboardKind)
         {
             IList<PlayerStats> stats;
             IDictionary<int, string> usernames;
-            if (leaderboardType == LeaderboardType.Friends)
+            if (leaderboardKind == LeaderboardKind.Friends)
             {
                 IList<int> playerAccountIds = FindPlayerAndFriendIds(playerId);
                 stats = _rankingRepository.GetStatsOfPlayers(playerAccountIds);

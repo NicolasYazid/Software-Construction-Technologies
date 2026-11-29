@@ -1,6 +1,6 @@
 ﻿namespace GinRummy.Domain.Entities.PlayerCareer
 {
-    public enum LeaderboardType
+    public enum LeaderboardKind
     {
         Global,
         Friends

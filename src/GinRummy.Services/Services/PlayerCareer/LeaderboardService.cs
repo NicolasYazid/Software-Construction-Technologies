@@ -9,7 +9,7 @@ using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Domain.Entities.PlayerCareer;
 using GinRummy.Services.Mappers.PlayerCareer;
 using ContractLeaderboardType = GinRummy.Contracts.DataContracts.PlayerCareer.LeaderboardType;
-using DomainLeaderboardType = GinRummy.Domain.Entities.PlayerCareer.LeaderboardType;
+using DomainLeaderboardKind = GinRummy.Domain.Entities.PlayerCareer.LeaderboardKind;
 
 namespace GinRummy.Services.Services.PlayerCareer
 {
@@ -28,9 +28,9 @@ namespace GinRummy.Services.Services.PlayerCareer
         public List<PlayerRanking> GetLeaderboard(string accessToken, ContractLeaderboardType leaderboardType)
         {
             int playerId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
-            DomainLeaderboardType domainLeaderboardType = PlayerRankingMapper.MapToDomainLeaderboardType(leaderboardType);
+            DomainLeaderboardKind domainLeaderboardKind = PlayerRankingMapper.MapToDomainLeaderboardKind(leaderboardType);
             IReadOnlyList<LeaderboardPlayerPosition> leaderboardPositions =
-                _viewLeaderboardUseCase.GetLeaderboard(playerId, domainLeaderboardType);
+                _viewLeaderboardUseCase.GetLeaderboard(playerId, domainLeaderboardKind);
             List<PlayerRanking> rankings = PlayerRankingMapper.MapToPlayerRankings(leaderboardPositions);
 
             return rankings;

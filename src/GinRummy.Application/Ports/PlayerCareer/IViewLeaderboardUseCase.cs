@@ -6,6 +6,6 @@ namespace GinRummy.Application.Ports.PlayerCareer
 {
     public interface IViewLeaderboardUseCase
     {
-        IReadOnlyList<LeaderboardPlayerPosition> GetLeaderboard(int playerId, LeaderboardType leaderboardType);
+        IReadOnlyList<LeaderboardPlayerPosition> GetLeaderboard(int playerId, LeaderboardKind leaderboardKind);
     }
 }

@@ -74,7 +74,7 @@
     <Compile Include="Entities\AccountProtection\IssuedVerificationCode.cs" />
     <Compile Include="Entities\PlayerCareer\LeaderboardPlayerPosition.cs" />
     <Compile Include="Entities\PlayerCareer\LeaderboardRules.cs" />
-    <Compile Include="Entities\PlayerCareer\LeaderboardType.cs" />
+    <Compile Include="Entities\PlayerCareer\LeaderboardKind.cs" />
     <Compile Include="Entities\PlayerPreferences\Locale.cs" />
     <Compile Include="Entities\Authentication\LogInSummary.cs" />
     <Compile Include="Entities\Authentication\LogInResult.cs" />
