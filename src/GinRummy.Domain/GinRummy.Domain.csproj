@@ -52,6 +52,7 @@
     <Compile Include="Entities\Authentication\SignUpStatus.cs" />
     <Compile Include="Entities\PlayerModeration\Ban.cs" />
     <Compile Include="Entities\DirectDuel\Challenge.cs" />
+    <Compile Include="Entities\DirectDuel\ChallengePlayerResult.cs" />
     <Compile Include="Entities\DirectDuel\ChallengeStatus.cs" />
     <Compile Include="Entities\AccountProtection\AccountChangeResult.cs" />
     <Compile Include="Entities\AccountProtection\AccountChangeStatus.cs" />
@@ -109,6 +110,7 @@
     <Compile Include="Entities\Gameplay\MeldRules.cs" />
     <Compile Include="Entities\Gameplay\RoundOutcome.cs" />
     <Compile Include="Entities\Gameplay\RoundResult.cs" />
+    <Compile Include="Entities\Gameplay\RoundMoveKind.cs" />
     <Compile Include="Entities\Gameplay\RoundRules.cs" />
     <Compile Include="Entities\Gameplay\StandardDeck.cs" />
     <Compile Include="Entities\Gameplay\TurnPhase.cs" />

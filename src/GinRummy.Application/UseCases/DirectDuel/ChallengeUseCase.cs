@@ -2,6 +2,7 @@
 
 using GinRummy.Application.Ports.DirectDuel;
 using GinRummy.Application.UseCases.Gameplay;
+using GinRummy.Domain.Entities.DirectDuel;
 
 namespace GinRummy.Application.UseCases.DirectDuel
 {
@@ -21,15 +22,15 @@ namespace GinRummy.Application.UseCases.DirectDuel
             _challengeAnnouncer = challengeAnnouncer ?? throw new ArgumentNullException(nameof(challengeAnnouncer));
         }
 
-        public ChallengeOutcome Challenge(int challengerId, int? challengedPublicTag, int? challengedGuestSessionId)
+        public ChallengePlayerResult Challenge(int challengerId, int? challengedPublicTag, int? challengedGuestSessionId)
         {
-            ChallengeOutcome outcome = ChallengeOutcome.AccountSuspended;
+            ChallengePlayerResult challengePlayerResult = ChallengePlayerResult.AccountSuspended;
             if (_playerDirectory.CanDuel(challengerId))
             {
-                outcome = Post(_playerDirectory.CreateChallenge(challengerId, challengedPublicTag, challengedGuestSessionId));
+                challengePlayerResult = Post(_playerDirectory.CreateChallenge(challengerId, challengedPublicTag, challengedGuestSessionId));
             }
 
-            return outcome;
+            return challengePlayerResult;
         }
 
         public void Cancel(int challengerId)
@@ -41,58 +42,62 @@ namespace GinRummy.Application.UseCases.DirectDuel
             }
         }
 
-        public ChallengeOutcome Accept(int challengedId, int? challengerPublicTag, int? challengerGuestSessionId)
+        public ChallengePlayerResult Accept(int challengedId, int? challengerPublicTag, int? challengerGuestSessionId)
         {
-            ChallengeOutcome outcome = ChallengeOutcome.AccountSuspended;
+            ChallengePlayerResult challengePlayerResult = ChallengePlayerResult.AccountSuspended;
             ActiveMatch startedMatch = null;
             if (_playerDirectory.CanDuel(challengedId))
             {
-                outcome = _challengeBoard.Accept(challengedId, challengerPublicTag, challengerGuestSessionId, out startedMatch);
+                challengePlayerResult = _challengeBoard.Accept(
+                    challengedId,
+                    challengerPublicTag,
+                    challengerGuestSessionId,
+                    out startedMatch);
             }
 
-            if (outcome == ChallengeOutcome.Done)
+            if (challengePlayerResult == ChallengePlayerResult.Done)
             {
                 _challengeAnnouncer.AnnounceRoundStarted(startedMatch);
             }
 
-            return outcome;
+            return challengePlayerResult;
         }
 
-        public ChallengeOutcome Decline(int challengedId, int? challengerPublicTag, int? challengerGuestSessionId)
+        public ChallengePlayerResult Decline(int challengedId, int? challengerPublicTag, int? challengerGuestSessionId)
         {
-            ChallengeOutcome outcome = ChallengeOutcome.ChallengeExpired;
+            ChallengePlayerResult challengePlayerResult = ChallengePlayerResult.ChallengeExpired;
             PendingChallenge declinedChallenge = _challengeBoard.Decline(challengedId, challengerPublicTag, challengerGuestSessionId);
             if (declinedChallenge != null)
             {
                 _challengeAnnouncer.AnnounceChallengeDeclined(declinedChallenge);
-                outcome = ChallengeOutcome.Done;
+                challengePlayerResult = ChallengePlayerResult.Done;
             }
 
-            return outcome;
+            return challengePlayerResult;
         }
 
-        private ChallengeOutcome Post(PendingChallenge challenge)
+        private ChallengePlayerResult Post(PendingChallenge challenge)
         {
-            ChallengeOutcome outcome;
+            ChallengePlayerResult challengePlayerResult;
             if (challenge == null)
             {
-                outcome = ChallengeOutcome.PlayerNotFound;
+                challengePlayerResult = ChallengePlayerResult.PlayerNotFound;
             }
             else if (!_challengeAnnouncer.IsPlayerOnline(challenge.Challenged.Id))
             {
-                outcome = ChallengeOutcome.PlayerNotAvailable;
+                challengePlayerResult = ChallengePlayerResult.PlayerNotAvailable;
             }
             else
             {
-                outcome = _challengeBoard.Post(challenge);
+                challengePlayerResult = _challengeBoard.Post(challenge);
             }
 
-            if (outcome == ChallengeOutcome.Done)
+            if (challengePlayerResult == ChallengePlayerResult.Done)
             {
                 _challengeAnnouncer.AnnounceChallengeReceived(challenge);
             }
 
-            return outcome;
+            return challengePlayerResult;
         }
     }
 }

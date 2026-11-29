@@ -1,4 +1,4 @@
-﻿namespace GinRummy.Application.UseCases.Gameplay
+﻿namespace GinRummy.Domain.Entities.Gameplay
 {
     public enum RoundMoveKind
     {
