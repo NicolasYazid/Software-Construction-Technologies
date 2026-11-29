@@ -8,6 +8,8 @@
         AlreadyChallenging,
         OpponentBusy,
         AccountSuspended,
-        ChallengeExpired
+        ChallengeExpired,
+        CannotChallengeSelf,
+        ConcurrentChallenge
     }
 }

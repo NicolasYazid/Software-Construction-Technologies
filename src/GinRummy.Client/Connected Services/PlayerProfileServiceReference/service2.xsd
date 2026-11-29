@@ -27,7 +27,9 @@
   </xs:element>
   <xs:element name="SaveProfileChangesResponse">
     <xs:complexType>
-      <xs:sequence />
+      <xs:sequence>
+        <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.PlayerCustomization" minOccurs="0" name="SaveProfileChangesResult" type="q2:ProfileEditStatus" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="GetProfilePicture">
@@ -55,7 +57,9 @@
   </xs:element>
   <xs:element name="ChangeProfilePictureResponse">
     <xs:complexType>
-      <xs:sequence />
+      <xs:sequence>
+        <xs:element xmlns:q3="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.PlayerCustomization" minOccurs="0" name="ChangeProfilePictureResult" type="q3:ProfileEditStatus" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="RemoveProfilePicture">
@@ -82,7 +86,7 @@
   <xs:element name="LinkSocialMediaResponse">
     <xs:complexType>
       <xs:sequence>
-        <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.PlayerCustomization" minOccurs="0" name="LinkSocialMediaResult" nillable="true" type="q2:SocialLinkDetails" />
+        <xs:element xmlns:q4="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.PlayerCustomization" minOccurs="0" name="LinkSocialMediaResult" nillable="true" type="q4:SocialLinkOutcome" />
       </xs:sequence>
     </xs:complexType>
   </xs:element>
@@ -109,7 +113,9 @@
   </xs:element>
   <xs:element name="ChangeLanguageResponse">
     <xs:complexType>
-      <xs:sequence />
+      <xs:sequence>
+        <xs:element xmlns:q5="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.PlayerCustomization" minOccurs="0" name="ChangeLanguageResult" type="q5:ProfileEditStatus" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
 </xs:schema>

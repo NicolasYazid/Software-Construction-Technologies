@@ -14,31 +14,31 @@ namespace GinRummy.Contracts.Services.Gameplay
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        void RejoinGame(string accessToken);
+        bool RejoinGame(string accessToken);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        void TakeFirstCard(string accessToken);
+        bool TakeFirstCard(string accessToken);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        void PassFirstCard(string accessToken);
+        bool PassFirstCard(string accessToken);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        void DrawFromStock(string accessToken);
+        bool DrawFromStock(string accessToken);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        void DrawFromDiscardPile(string accessToken);
+        bool DrawFromDiscardPile(string accessToken);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        void Discard(string accessToken, PlayingCard card);
+        bool Discard(string accessToken, PlayingCard card);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        void Knock(string accessToken, PlayingCard discardedCard);
+        bool Knock(string accessToken, PlayingCard discardedCard);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]

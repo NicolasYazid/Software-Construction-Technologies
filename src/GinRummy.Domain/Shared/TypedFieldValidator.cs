@@ -14,6 +14,11 @@ namespace GinRummy.Domain.Shared
             return fieldValues.Any(fieldValue => ForbiddenCharacterCommon.ContainsForbiddenCharacters(fieldValue)) ? true : false;
         }
 
+        public static bool IsLongerThan(string fieldValue, int maxLength)
+        {
+            return (fieldValue != null) && (fieldValue.Length > maxLength) ? true : false;
+        }
+
         public static void EnsureAreTyped(params string[] fieldValues)
         {
             if (!AreTyped(fieldValues))

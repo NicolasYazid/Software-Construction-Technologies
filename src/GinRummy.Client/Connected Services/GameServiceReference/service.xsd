@@ -13,6 +13,20 @@
       <xs:sequence />
     </xs:complexType>
   </xs:element>
+  <xs:element name="RejoinGame">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="accessToken" nillable="true" type="xs:string" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="RejoinGameResponse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" name="RejoinGameResult" type="xs:boolean" />
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="TakeFirstCard">
     <xs:complexType>
       <xs:sequence>
@@ -22,7 +36,9 @@
   </xs:element>
   <xs:element name="TakeFirstCardResponse">
     <xs:complexType>
-      <xs:sequence />
+      <xs:sequence>
+        <xs:element minOccurs="0" name="TakeFirstCardResult" type="xs:boolean" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="PassFirstCard">
@@ -34,7 +50,9 @@
   </xs:element>
   <xs:element name="PassFirstCardResponse">
     <xs:complexType>
-      <xs:sequence />
+      <xs:sequence>
+        <xs:element minOccurs="0" name="PassFirstCardResult" type="xs:boolean" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="DrawFromStock">
@@ -46,7 +64,9 @@
   </xs:element>
   <xs:element name="DrawFromStockResponse">
     <xs:complexType>
-      <xs:sequence />
+      <xs:sequence>
+        <xs:element minOccurs="0" name="DrawFromStockResult" type="xs:boolean" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="DrawFromDiscardPile">
@@ -58,7 +78,9 @@
   </xs:element>
   <xs:element name="DrawFromDiscardPileResponse">
     <xs:complexType>
-      <xs:sequence />
+      <xs:sequence>
+        <xs:element minOccurs="0" name="DrawFromDiscardPileResult" type="xs:boolean" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="Discard">
@@ -71,7 +93,9 @@
   </xs:element>
   <xs:element name="DiscardResponse">
     <xs:complexType>
-      <xs:sequence />
+      <xs:sequence>
+        <xs:element minOccurs="0" name="DiscardResult" type="xs:boolean" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="Knock">
@@ -84,7 +108,9 @@
   </xs:element>
   <xs:element name="KnockResponse">
     <xs:complexType>
-      <xs:sequence />
+      <xs:sequence>
+        <xs:element minOccurs="0" name="KnockResult" type="xs:boolean" />
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="ForfeitRound">
@@ -126,6 +152,16 @@
     </xs:complexType>
   </xs:element>
   <xs:element name="OnOpponentLeft">
+    <xs:complexType>
+      <xs:sequence />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="OnOpponentDisconnected">
+    <xs:complexType>
+      <xs:sequence />
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="OnOpponentReconnected">
     <xs:complexType>
       <xs:sequence />
     </xs:complexType>

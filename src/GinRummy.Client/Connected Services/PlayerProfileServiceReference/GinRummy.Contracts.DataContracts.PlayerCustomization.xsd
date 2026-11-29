@@ -27,4 +27,23 @@
     </xs:sequence>
   </xs:complexType>
   <xs:element name="SocialLinkDetails" nillable="true" type="tns:SocialLinkDetails" />
+  <xs:simpleType name="ProfileEditStatus">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Done" />
+      <xs:enumeration value="RequiredField" />
+      <xs:enumeration value="DisallowedCharacters" />
+      <xs:enumeration value="FieldTooLong" />
+      <xs:enumeration value="InvalidImage" />
+      <xs:enumeration value="InvalidUrl" />
+      <xs:enumeration value="UnsupportedLocale" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="ProfileEditStatus" nillable="true" type="tns:ProfileEditStatus" />
+  <xs:complexType name="SocialLinkOutcome">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Link" nillable="true" type="tns:SocialLinkDetails" />
+      <xs:element minOccurs="0" name="Status" type="tns:ProfileEditStatus" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="SocialLinkOutcome" nillable="true" type="tns:SocialLinkOutcome" />
 </xs:schema>

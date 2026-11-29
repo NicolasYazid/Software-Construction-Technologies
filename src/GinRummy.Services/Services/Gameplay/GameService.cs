@@ -38,41 +38,43 @@ namespace GinRummy.Services.Services.Gameplay
             RunAsPlayer(accessToken, SubscribePlayer);
         }
 
-        public void RejoinGame(string accessToken)
+        public bool RejoinGame(string accessToken)
         {
-            RunAsPlayer(accessToken, RejoinPlayer);
+            return RunAsPlayer(accessToken, RejoinPlayer);
         }
 
-        public void TakeFirstCard(string accessToken)
+        public bool TakeFirstCard(string accessToken)
         {
-            RunAsPlayer(accessToken, _playRoundUseCase.TakeFirstCard);
+            return RunAsPlayer(accessToken, _playRoundUseCase.TakeFirstCard);
         }
 
-        public void PassFirstCard(string accessToken)
+        public bool PassFirstCard(string accessToken)
         {
-            RunAsPlayer(accessToken, _playRoundUseCase.PassFirstCard);
+            return RunAsPlayer(accessToken, _playRoundUseCase.PassFirstCard);
         }
 
-        public void DrawFromStock(string accessToken)
+        public bool DrawFromStock(string accessToken)
         {
-            RunAsPlayer(accessToken, _playRoundUseCase.DrawFromStock);
+            return RunAsPlayer(accessToken, _playRoundUseCase.DrawFromStock);
         }
 
-        public void DrawFromDiscardPile(string accessToken)
+        public bool DrawFromDiscardPile(string accessToken)
         {
-            RunAsPlayer(accessToken, _playRoundUseCase.DrawFromDiscardPile);
+            return RunAsPlayer(accessToken, _playRoundUseCase.DrawFromDiscardPile);
         }
 
-        public void Discard(string accessToken, PlayingCard card)
+        public bool Discard(string accessToken, PlayingCard card)
         {
             Card discardedCard = GameMapper.MapToCard(card);
-            RunAsPlayer(accessToken, playerId => _playRoundUseCase.Discard(playerId, discardedCard));
+
+            return RunAsPlayer(accessToken, playerId => _playRoundUseCase.Discard(playerId, discardedCard));
         }
 
-        public void Knock(string accessToken, PlayingCard discardedCard)
+        public bool Knock(string accessToken, PlayingCard discardedCard)
         {
             Card knockCard = GameMapper.MapToCard(discardedCard);
-            RunAsPlayer(accessToken, playerId => _playRoundUseCase.Knock(playerId, knockCard));
+
+            return RunAsPlayer(accessToken, playerId => _playRoundUseCase.Knock(playerId, knockCard));
         }
 
         public void ForfeitRound(string accessToken)
@@ -87,18 +89,27 @@ namespace GinRummy.Services.Services.Gameplay
 
         private void RunAsPlayer(string accessToken, Action<int> action)
         {
+            RunAsPlayer(accessToken, playerId =>
+            {
+                action(playerId);
+
+                return true;
+            });
+        }
+
+        private bool RunAsPlayer(string accessToken, Func<int, bool> move)
+        {
+            bool isAccepted;
             try
             {
-                action(DuelPlayer.ToPlayerId(_accessPolicy.IdentifyByAccessToken(accessToken)));
+                isAccepted = move(DuelPlayer.ToPlayerId(_accessPolicy.IdentifyByAccessToken(accessToken)));
             }
             catch (InvalidAccessTokenException)
             {
                 throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.SessionExpired);
             }
-            catch (InvalidMoveException)
-            {
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.InvalidMove);
-            }
+
+            return isAccepted;
         }
 
         private void SubscribePlayer(int playerId)
@@ -112,14 +123,17 @@ namespace GinRummy.Services.Services.Gameplay
             context.Channel.Faulted += HandleChannelFaulted;
         }
 
-        private void RejoinPlayer(int playerId)
+        // A player who comes back after the match ended is not kept subscribed, because there is nothing left to show.
+        private bool RejoinPlayer(int playerId)
         {
             SubscribePlayer(playerId);
-            if (!_playRoundUseCase.Rejoin(playerId))
+            bool hasMatchToShow = _playRoundUseCase.Rejoin(playerId);
+            if (!hasMatchToShow)
             {
                 RemoveSubscription();
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.MatchFinished);
             }
+
+            return hasMatchToShow;
         }
 
         private void LeaveGame()

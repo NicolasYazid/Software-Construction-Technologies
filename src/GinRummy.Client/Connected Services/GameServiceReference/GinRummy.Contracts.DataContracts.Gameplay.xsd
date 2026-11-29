@@ -70,11 +70,14 @@
       <xs:element minOccurs="0" name="DefenderMelds" nillable="true" type="tns:ArrayOfArrayOfPlayingCard" />
       <xs:element minOccurs="0" name="DefenderUnmatchedCards" nillable="true" type="tns:ArrayOfPlayingCard" />
       <xs:element minOccurs="0" name="Ending" type="tns:RoundOutcome" />
+      <xs:element minOccurs="0" name="IsMatchOver" type="xs:boolean" />
       <xs:element minOccurs="0" name="IsWinner" type="xs:boolean" />
       <xs:element minOccurs="0" name="KnockerDeadwood" type="xs:int" />
       <xs:element minOccurs="0" name="KnockerMelds" nillable="true" type="tns:ArrayOfArrayOfPlayingCard" />
       <xs:element minOccurs="0" name="KnockerName" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="KnockerUnmatchedCards" nillable="true" type="tns:ArrayOfPlayingCard" />
+      <xs:element minOccurs="0" name="OpponentScore" type="xs:int" />
+      <xs:element minOccurs="0" name="PlayerScore" type="xs:int" />
       <xs:element minOccurs="0" name="Points" type="xs:int" />
       <xs:element minOccurs="0" name="WinnerName" nillable="true" type="xs:string" />
     </xs:sequence>

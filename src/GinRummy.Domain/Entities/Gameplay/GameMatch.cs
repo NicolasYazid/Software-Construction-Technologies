@@ -43,17 +43,18 @@ namespace GinRummy.Domain
             int score;
             if (!_scoresByPlayerId.TryGetValue(playerId, out score))
             {
-                throw new InvalidMoveException("The player does not take part in this match.");
+                throw new ArgumentException("The player does not take part in this match.", nameof(playerId));
             }
 
             return score;
         }
 
+        // The server scores and deals on its own after every round, so a call out of order is a defect and not a move of a player.
         public void ScoreFinishedRound()
         {
             if ((CurrentRound.Phase != TurnPhase.Finished) || _isCurrentRoundScored)
             {
-                throw new InvalidMoveException("Only a finished round that was not scored yet can be scored.");
+                throw new InvalidOperationException("Only a finished round that was not scored yet can be scored.");
             }
 
             _isCurrentRoundScored = true;
@@ -73,7 +74,7 @@ namespace GinRummy.Domain
         {
             if (!_isCurrentRoundScored || IsOver)
             {
-                throw new InvalidMoveException("A new round is dealt only after the last one was scored and while the match goes on.");
+                throw new InvalidOperationException("A new round is dealt only after the last one was scored and while the match goes on.");
             }
 
             CurrentRound = new GameRound(CurrentRound.NonDealerId, CurrentRound.DealerId, shuffledDeck);

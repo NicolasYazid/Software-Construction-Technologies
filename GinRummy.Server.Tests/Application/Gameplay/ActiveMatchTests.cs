@@ -28,14 +28,14 @@ namespace GinRummy.Server.Tests.Application.Gameplay
         }
 
         [Test]
-        public void Test_Knock_DeadwoodAboveThreshold_ThrowsInvalidMoveException()
+        public void Test_Knock_DeadwoodAboveThreshold_RejectsTheMove()
         {
             ActiveMatch activeMatch = StartRound(new Card(CardSuit.Diamonds, RankValues.Jack));
             activeMatch.TakeFirstCard(NonDealerId);
 
-            TestDelegate knock = () => activeMatch.Knock(NonDealerId, new Card(CardSuit.Hearts, Card.AceRank));
+            bool isAccepted = activeMatch.Knock(NonDealerId, new Card(CardSuit.Hearts, Card.AceRank));
 
-            Assert.Throws<InvalidMoveException>(knock);
+            Assert.IsFalse(isAccepted);
         }
 
         [Test]

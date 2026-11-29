@@ -154,9 +154,13 @@ namespace GinRummy.Client.ViewModels
             try
             {
                 PlayerProfileDetails details = playerProfileService.GetPlayerProfile(accessToken, _profile.PublicTag);
-                _profile.Picture = playerProfileService.GetProfilePicture(accessToken, _profile.PublicTag);
-                ShowDetails(details);
+                if (details != null)
+                {
+                    _profile.Picture = playerProfileService.GetProfilePicture(accessToken, _profile.PublicTag);
+                }
+
                 communicationObject.Close();
+                ShowProfile(details);
             }
             catch (FaultException<ServiceFault> ex)
             {
@@ -188,6 +192,21 @@ namespace GinRummy.Client.ViewModels
             }
         }
 
+        // The server sends no profile when no player has the public tag, because the account was removed.
+        private void ShowProfile(PlayerProfileDetails details)
+        {
+            if (details == null)
+            {
+                _logger.LogInformation("No player has the public tag {PublicTag} anymore.", _profile.PublicTag);
+                _profile.IsRemoved = true;
+                OnProfileUnavailable(ErrorDialogKind.DataNotFound);
+            }
+            else
+            {
+                ShowDetails(details);
+            }
+        }
+
         private void ShowDetails(PlayerProfileDetails details)
         {
             _profile.Username = details.Username;
@@ -204,19 +223,10 @@ namespace GinRummy.Client.ViewModels
 
         private void NotifyRefusal(ServiceFaultCode code)
         {
-            ErrorDialogKind kind;
-            switch (code)
+            ErrorDialogKind kind = ErrorDialogKind.ServiceUnavailable;
+            if (code == ServiceFaultCode.SessionExpired)
             {
-                case ServiceFaultCode.SessionExpired:
-                    kind = ErrorDialogKind.SessionExpired;
-                    break;
-                case ServiceFaultCode.PlayerNotFound:
-                    kind = ErrorDialogKind.DataNotFound;
-                    _profile.IsRemoved = true;
-                    break;
-                default:
-                    kind = ErrorDialogKind.ServiceUnavailable;
-                    break;
+                kind = ErrorDialogKind.SessionExpired;
             }
 
             OnProfileUnavailable(kind);

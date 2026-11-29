@@ -132,13 +132,16 @@ namespace GinRummy.Client.GameServiceReference {
         InvalidMove = 22,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        PlayerUnavailable = 23,
+        CannotChallengeSelf = 23,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        ChallengeNotFound = 24,
+        ConcurrentChallenge = 24,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        MatchFinished = 25,
+        GuestNotAllowed = 25,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        MatchFinished = 26,
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -780,52 +783,52 @@ namespace GinRummy.Client.GameServiceReference {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IGameService/RejoinGame", ReplyAction="http://tempuri.org/IGameService/RejoinGameResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.GameServiceReference.ServiceFault), Action="http://tempuri.org/IGameService/RejoinGameServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        void RejoinGame(string accessToken);
+        bool RejoinGame(string accessToken);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IGameService/RejoinGame", ReplyAction="http://tempuri.org/IGameService/RejoinGameResponse")]
-        System.Threading.Tasks.Task RejoinGameAsync(string accessToken);
+        System.Threading.Tasks.Task<bool> RejoinGameAsync(string accessToken);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IGameService/TakeFirstCard", ReplyAction="http://tempuri.org/IGameService/TakeFirstCardResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.GameServiceReference.ServiceFault), Action="http://tempuri.org/IGameService/TakeFirstCardServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        void TakeFirstCard(string accessToken);
+        bool TakeFirstCard(string accessToken);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IGameService/TakeFirstCard", ReplyAction="http://tempuri.org/IGameService/TakeFirstCardResponse")]
-        System.Threading.Tasks.Task TakeFirstCardAsync(string accessToken);
+        System.Threading.Tasks.Task<bool> TakeFirstCardAsync(string accessToken);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IGameService/PassFirstCard", ReplyAction="http://tempuri.org/IGameService/PassFirstCardResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.GameServiceReference.ServiceFault), Action="http://tempuri.org/IGameService/PassFirstCardServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        void PassFirstCard(string accessToken);
+        bool PassFirstCard(string accessToken);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IGameService/PassFirstCard", ReplyAction="http://tempuri.org/IGameService/PassFirstCardResponse")]
-        System.Threading.Tasks.Task PassFirstCardAsync(string accessToken);
+        System.Threading.Tasks.Task<bool> PassFirstCardAsync(string accessToken);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IGameService/DrawFromStock", ReplyAction="http://tempuri.org/IGameService/DrawFromStockResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.GameServiceReference.ServiceFault), Action="http://tempuri.org/IGameService/DrawFromStockServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        void DrawFromStock(string accessToken);
+        bool DrawFromStock(string accessToken);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IGameService/DrawFromStock", ReplyAction="http://tempuri.org/IGameService/DrawFromStockResponse")]
-        System.Threading.Tasks.Task DrawFromStockAsync(string accessToken);
+        System.Threading.Tasks.Task<bool> DrawFromStockAsync(string accessToken);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IGameService/DrawFromDiscardPile", ReplyAction="http://tempuri.org/IGameService/DrawFromDiscardPileResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.GameServiceReference.ServiceFault), Action="http://tempuri.org/IGameService/DrawFromDiscardPileServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        void DrawFromDiscardPile(string accessToken);
+        bool DrawFromDiscardPile(string accessToken);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IGameService/DrawFromDiscardPile", ReplyAction="http://tempuri.org/IGameService/DrawFromDiscardPileResponse")]
-        System.Threading.Tasks.Task DrawFromDiscardPileAsync(string accessToken);
+        System.Threading.Tasks.Task<bool> DrawFromDiscardPileAsync(string accessToken);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IGameService/Discard", ReplyAction="http://tempuri.org/IGameService/DiscardResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.GameServiceReference.ServiceFault), Action="http://tempuri.org/IGameService/DiscardServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        void Discard(string accessToken, GinRummy.Client.GameServiceReference.PlayingCard card);
+        bool Discard(string accessToken, GinRummy.Client.GameServiceReference.PlayingCard card);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IGameService/Discard", ReplyAction="http://tempuri.org/IGameService/DiscardResponse")]
-        System.Threading.Tasks.Task DiscardAsync(string accessToken, GinRummy.Client.GameServiceReference.PlayingCard card);
+        System.Threading.Tasks.Task<bool> DiscardAsync(string accessToken, GinRummy.Client.GameServiceReference.PlayingCard card);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IGameService/Knock", ReplyAction="http://tempuri.org/IGameService/KnockResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.GameServiceReference.ServiceFault), Action="http://tempuri.org/IGameService/KnockServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        void Knock(string accessToken, GinRummy.Client.GameServiceReference.PlayingCard discardedCard);
+        bool Knock(string accessToken, GinRummy.Client.GameServiceReference.PlayingCard discardedCard);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IGameService/Knock", ReplyAction="http://tempuri.org/IGameService/KnockResponse")]
-        System.Threading.Tasks.Task KnockAsync(string accessToken, GinRummy.Client.GameServiceReference.PlayingCard discardedCard);
+        System.Threading.Tasks.Task<bool> KnockAsync(string accessToken, GinRummy.Client.GameServiceReference.PlayingCard discardedCard);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IGameService/ForfeitRound", ReplyAction="http://tempuri.org/IGameService/ForfeitRoundResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.GameServiceReference.ServiceFault), Action="http://tempuri.org/IGameService/ForfeitRoundServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
@@ -899,59 +902,59 @@ namespace GinRummy.Client.GameServiceReference {
             return base.Channel.SubscribeToGameAsync(accessToken);
         }
         
-        public void RejoinGame(string accessToken) {
-            base.Channel.RejoinGame(accessToken);
+        public bool RejoinGame(string accessToken) {
+            return base.Channel.RejoinGame(accessToken);
         }
         
-        public System.Threading.Tasks.Task RejoinGameAsync(string accessToken) {
+        public System.Threading.Tasks.Task<bool> RejoinGameAsync(string accessToken) {
             return base.Channel.RejoinGameAsync(accessToken);
         }
         
-        public void TakeFirstCard(string accessToken) {
-            base.Channel.TakeFirstCard(accessToken);
+        public bool TakeFirstCard(string accessToken) {
+            return base.Channel.TakeFirstCard(accessToken);
         }
         
-        public System.Threading.Tasks.Task TakeFirstCardAsync(string accessToken) {
+        public System.Threading.Tasks.Task<bool> TakeFirstCardAsync(string accessToken) {
             return base.Channel.TakeFirstCardAsync(accessToken);
         }
         
-        public void PassFirstCard(string accessToken) {
-            base.Channel.PassFirstCard(accessToken);
+        public bool PassFirstCard(string accessToken) {
+            return base.Channel.PassFirstCard(accessToken);
         }
         
-        public System.Threading.Tasks.Task PassFirstCardAsync(string accessToken) {
+        public System.Threading.Tasks.Task<bool> PassFirstCardAsync(string accessToken) {
             return base.Channel.PassFirstCardAsync(accessToken);
         }
         
-        public void DrawFromStock(string accessToken) {
-            base.Channel.DrawFromStock(accessToken);
+        public bool DrawFromStock(string accessToken) {
+            return base.Channel.DrawFromStock(accessToken);
         }
         
-        public System.Threading.Tasks.Task DrawFromStockAsync(string accessToken) {
+        public System.Threading.Tasks.Task<bool> DrawFromStockAsync(string accessToken) {
             return base.Channel.DrawFromStockAsync(accessToken);
         }
         
-        public void DrawFromDiscardPile(string accessToken) {
-            base.Channel.DrawFromDiscardPile(accessToken);
+        public bool DrawFromDiscardPile(string accessToken) {
+            return base.Channel.DrawFromDiscardPile(accessToken);
         }
         
-        public System.Threading.Tasks.Task DrawFromDiscardPileAsync(string accessToken) {
+        public System.Threading.Tasks.Task<bool> DrawFromDiscardPileAsync(string accessToken) {
             return base.Channel.DrawFromDiscardPileAsync(accessToken);
         }
         
-        public void Discard(string accessToken, GinRummy.Client.GameServiceReference.PlayingCard card) {
-            base.Channel.Discard(accessToken, card);
+        public bool Discard(string accessToken, GinRummy.Client.GameServiceReference.PlayingCard card) {
+            return base.Channel.Discard(accessToken, card);
         }
         
-        public System.Threading.Tasks.Task DiscardAsync(string accessToken, GinRummy.Client.GameServiceReference.PlayingCard card) {
+        public System.Threading.Tasks.Task<bool> DiscardAsync(string accessToken, GinRummy.Client.GameServiceReference.PlayingCard card) {
             return base.Channel.DiscardAsync(accessToken, card);
         }
         
-        public void Knock(string accessToken, GinRummy.Client.GameServiceReference.PlayingCard discardedCard) {
-            base.Channel.Knock(accessToken, discardedCard);
+        public bool Knock(string accessToken, GinRummy.Client.GameServiceReference.PlayingCard discardedCard) {
+            return base.Channel.Knock(accessToken, discardedCard);
         }
         
-        public System.Threading.Tasks.Task KnockAsync(string accessToken, GinRummy.Client.GameServiceReference.PlayingCard discardedCard) {
+        public System.Threading.Tasks.Task<bool> KnockAsync(string accessToken, GinRummy.Client.GameServiceReference.PlayingCard discardedCard) {
             return base.Channel.KnockAsync(accessToken, discardedCard);
         }
         

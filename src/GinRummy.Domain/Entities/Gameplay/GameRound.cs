@@ -98,89 +98,108 @@ namespace GinRummy.Domain
             return FindHand(playerId).AsReadOnly();
         }
 
-        public void TakeFirstCard(int playerId)
+        public bool TakeFirstCard(int playerId)
         {
-            EnsureFirstCardOffer(playerId);
-            TakeTopOfDiscardPile(playerId);
+            bool isAccepted = IsFirstCardOfferedTo(playerId);
+            if (isAccepted)
+            {
+                TakeTopOfDiscardPile(playerId);
+            }
+
+            return isAccepted;
         }
 
-        public void PassFirstCard(int playerId)
+        public bool PassFirstCard(int playerId)
         {
-            EnsureFirstCardOffer(playerId);
-            if (Phase == TurnPhase.FirstCardOfferToNonDealer)
+            bool isAccepted = IsFirstCardOfferedTo(playerId);
+            if (isAccepted && (Phase == TurnPhase.FirstCardOfferToNonDealer))
             {
                 Phase = TurnPhase.FirstCardOfferToDealer;
                 CurrentPlayerId = _dealerId;
             }
-            else
+            else if (isAccepted)
             {
                 _isDiscardPileClosed = true;
                 Phase = TurnPhase.Draw;
                 CurrentPlayerId = _nonDealerId;
             }
+
+            return isAccepted;
         }
 
-        public void DrawFromStock(int playerId)
+        public bool DrawFromStock(int playerId)
         {
-            EnsureTurn(playerId, TurnPhase.Draw);
-            FindHand(playerId).Add(_stock.Pop());
-            CardTakenFromDiscardPile = null;
-            _isDiscardPileClosed = false;
-            Phase = TurnPhase.Discard;
-        }
-
-        public void DrawFromDiscardPile(int playerId)
-        {
-            EnsureTurn(playerId, TurnPhase.Draw);
-            if (_isDiscardPileClosed)
+            bool isAccepted = IsTurnOf(playerId, TurnPhase.Draw);
+            if (isAccepted)
             {
-                throw new InvalidMoveException("Both players passed the face-up card, so the hand starts from the stock.");
+                FindHand(playerId).Add(_stock.Pop());
+                CardTakenFromDiscardPile = null;
+                _isDiscardPileClosed = false;
+                Phase = TurnPhase.Discard;
             }
 
-            TakeTopOfDiscardPile(playerId);
+            return isAccepted;
         }
 
-        public void Discard(int playerId, Card card)
+        // When both players pass the face-up card, the hand starts from the stock.
+        public bool DrawFromDiscardPile(int playerId)
         {
-            EnsureTurn(playerId, TurnPhase.Discard);
-            List<Card> hand = FindHand(playerId);
-            EnsureCanDiscard(hand, card);
-            PutOnDiscardPile(hand, card);
-            if (_stock.Count <= RoundRules.StockCardsToVoid)
+            bool isAccepted = IsTurnOf(playerId, TurnPhase.Draw) && !_isDiscardPileClosed ? true : false;
+            if (isAccepted)
             {
-                Result = new RoundResult(null, 0, RoundOutcome.Void);
-                Phase = TurnPhase.Finished;
+                TakeTopOfDiscardPile(playerId);
             }
-            else
-            {
-                PassTurn();
-            }
+
+            return isAccepted;
         }
 
-        public void Knock(int playerId, Card discardedCard, IList<IList<Card>> melds)
+        public bool Discard(int playerId, Card card)
+        {
+            bool isAccepted = IsTurnOf(playerId, TurnPhase.Discard) && CanDiscard(FindHand(playerId), card) ? true : false;
+            if (isAccepted)
+            {
+                PutOnDiscardPile(FindHand(playerId), card);
+                if (_stock.Count <= RoundRules.StockCardsToVoid)
+                {
+                    Result = new RoundResult(null, 0, RoundOutcome.Void);
+                    Phase = TurnPhase.Finished;
+                }
+                else
+                {
+                    PassTurn();
+                }
+            }
+
+            return isAccepted;
+        }
+
+        public bool Knock(int playerId, Card discardedCard, IList<IList<Card>> melds)
         {
             if (melds == null)
             {
                 throw new ArgumentNullException(nameof(melds));
             }
 
-            EnsureTurn(playerId, TurnPhase.Discard);
-            List<Card> hand = FindHand(playerId);
-            EnsureCanDiscard(hand, discardedCard);
-            List<Card> remainingCards = hand.Where(card => !card.Equals(discardedCard)).ToList();
-            EnsureMeldsOfHand(remainingCards, melds);
-            int deadwood = CountUnmatchedPoints(FindUnmatchedCards(remainingCards, melds));
-            if (deadwood > RoundRules.KnockThreshold)
+            bool isAccepted = IsTurnOf(playerId, TurnPhase.Discard) && CanDiscard(FindHand(playerId), discardedCard) ? true : false;
+            if (isAccepted)
             {
-                throw new InvalidMoveException("The deadwood is above the knock threshold.");
+                List<Card> hand = FindHand(playerId);
+                List<Card> remainingCards = hand.Where(card => !card.Equals(discardedCard)).ToList();
+                int deadwood = CountUnmatchedPoints(FindUnmatchedCards(remainingCards, melds));
+                isAccepted = AreMeldsOfHand(remainingCards, melds) && (deadwood <= RoundRules.KnockThreshold) ? true : false;
+                if (isAccepted)
+                {
+                    PutOnDiscardPile(hand, discardedCard);
+                    _knockedHand = new KnockedHand(playerId, deadwood, melds);
+                    Phase = TurnPhase.DefenderLayDown;
+                    CurrentPlayerId = FindOpponentOf(playerId);
+                }
             }
 
-            PutOnDiscardPile(hand, discardedCard);
-            _knockedHand = new KnockedHand(playerId, deadwood, melds);
-            Phase = TurnPhase.DefenderLayDown;
-            CurrentPlayerId = FindOpponentOf(playerId);
+            return isAccepted;
         }
 
+        // The server lays down the defender hand right after the knock, so a wrong call is a defect and not a move of the player.
         public RoundResult LayDownDefenderHand(int playerId, IList<IList<Card>> melds)
         {
             if (melds == null)
@@ -188,9 +207,12 @@ namespace GinRummy.Domain
                 throw new ArgumentNullException(nameof(melds));
             }
 
-            EnsureTurn(playerId, TurnPhase.DefenderLayDown);
+            if (!IsTurnOf(playerId, TurnPhase.DefenderLayDown) || !AreMeldsOfHand(FindHand(playerId), melds))
+            {
+                throw new InvalidOperationException("Only the defender lays down, with melds made with the cards of the hand.");
+            }
+
             List<Card> hand = FindHand(playerId);
-            EnsureMeldsOfHand(hand, melds);
             Result = _knockedHand.ResolveDefense(playerId, FindUnmatchedCards(hand, melds));
             Phase = TurnPhase.Finished;
 
@@ -211,7 +233,7 @@ namespace GinRummy.Domain
             List<Card> hand;
             if (!_hands.TryGetValue(playerId, out hand))
             {
-                throw new InvalidMoveException("The player does not take part in this round.");
+                throw new ArgumentException("The player does not take part in this round.", nameof(playerId));
             }
 
             return hand;
@@ -228,37 +250,25 @@ namespace GinRummy.Domain
             return opponentId;
         }
 
-        private void EnsureTurn(int playerId, TurnPhase expectedPhase)
+        private bool IsTurnOf(int playerId, TurnPhase expectedPhase)
         {
-            if ((playerId != CurrentPlayerId) || (Phase != expectedPhase))
-            {
-                throw new InvalidMoveException("The move does not belong to this moment of the turn.");
-            }
+            return (playerId == CurrentPlayerId) && (Phase == expectedPhase) ? true : false;
         }
 
-        private void EnsureFirstCardOffer(int playerId)
+        private bool IsFirstCardOfferedTo(int playerId)
         {
             bool isOffering = (Phase == TurnPhase.FirstCardOfferToNonDealer) || (Phase == TurnPhase.FirstCardOfferToDealer) ? true : false;
-            if (!isOffering || (playerId != CurrentPlayerId))
-            {
-                throw new InvalidMoveException("The face-up card is not being offered to this player.");
-            }
+
+            return isOffering && (playerId == CurrentPlayerId) ? true : false;
         }
 
-        private void EnsureCanDiscard(List<Card> hand, Card card)
+        // The card just taken from the discard pile cannot go back to it in the same turn.
+        private bool CanDiscard(List<Card> hand, Card card)
         {
-            if (!hand.Contains(card))
-            {
-                throw new InvalidMoveException("The card is not in the hand of the player.");
-            }
-
-            if (card.Equals(CardTakenFromDiscardPile))
-            {
-                throw new InvalidMoveException("The card just taken from the discard pile cannot be discarded in the same turn.");
-            }
+            return hand.Contains(card) && !card.Equals(CardTakenFromDiscardPile) ? true : false;
         }
 
-        private static void EnsureMeldsOfHand(List<Card> hand, IList<IList<Card>> melds)
+        private static bool AreMeldsOfHand(List<Card> hand, IList<IList<Card>> melds)
         {
             bool isMeldSetValid = melds.All(meld => MeldRules.IsValidMeld(meld));
             if (isMeldSetValid)
@@ -268,10 +278,7 @@ namespace GinRummy.Domain
                 isMeldSetValid = isEachCardInOneMeld && meldedCards.All(card => hand.Contains(card)) ? true : false;
             }
 
-            if (!isMeldSetValid)
-            {
-                throw new InvalidMoveException("The melds are not melds made with the cards of the hand.");
-            }
+            return isMeldSetValid;
         }
 
         private void TakeTopOfDiscardPile(int playerId)

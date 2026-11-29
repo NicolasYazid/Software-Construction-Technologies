@@ -9,6 +9,8 @@
       <xs:enumeration value="OpponentBusy" />
       <xs:enumeration value="AccountSuspended" />
       <xs:enumeration value="ChallengeExpired" />
+      <xs:enumeration value="CannotChallengeSelf" />
+      <xs:enumeration value="ConcurrentChallenge" />
     </xs:restriction>
   </xs:simpleType>
   <xs:element name="ChallengeOutcome" nillable="true" type="tns:ChallengeOutcome" />

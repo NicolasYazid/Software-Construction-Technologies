@@ -311,7 +311,7 @@ namespace GinRummy.Client.ViewModels
         public bool Reconnect()
         {
             bool isReconnected = _gameConnection.Rejoin(_signedInPlayer.AccessToken);
-            if (!isReconnected && (_gameConnection.LastFaultCode == GameFaultCode.MatchFinished))
+            if (!isReconnected && _gameConnection.HasNoMatchToRejoin)
             {
                 MatchAlreadyOver?.Invoke(this, EventArgs.Empty);
             }

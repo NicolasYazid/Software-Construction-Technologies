@@ -22,34 +22,34 @@ namespace GinRummy.Application.UseCases.Gameplay
             _matchRegistry.MatchStarted += HandleMatchStarted;
         }
 
-        public void TakeFirstCard(int playerId)
+        public bool TakeFirstCard(int playerId)
         {
-            ApplyMove(playerId, activeMatch => activeMatch.TakeFirstCard(playerId));
+            return ApplyMove(playerId, activeMatch => activeMatch.TakeFirstCard(playerId));
         }
 
-        public void PassFirstCard(int playerId)
+        public bool PassFirstCard(int playerId)
         {
-            ApplyMove(playerId, activeMatch => activeMatch.PassFirstCard(playerId));
+            return ApplyMove(playerId, activeMatch => activeMatch.PassFirstCard(playerId));
         }
 
-        public void DrawFromStock(int playerId)
+        public bool DrawFromStock(int playerId)
         {
-            ApplyMove(playerId, activeMatch => activeMatch.DrawFromStock(playerId));
+            return ApplyMove(playerId, activeMatch => activeMatch.DrawFromStock(playerId));
         }
 
-        public void DrawFromDiscardPile(int playerId)
+        public bool DrawFromDiscardPile(int playerId)
         {
-            ApplyMove(playerId, activeMatch => activeMatch.DrawFromDiscardPile(playerId));
+            return ApplyMove(playerId, activeMatch => activeMatch.DrawFromDiscardPile(playerId));
         }
 
-        public void Discard(int playerId, Card card)
+        public bool Discard(int playerId, Card card)
         {
-            ApplyMove(playerId, activeMatch => activeMatch.Discard(playerId, card));
+            return ApplyMove(playerId, activeMatch => activeMatch.Discard(playerId, card));
         }
 
-        public void Knock(int playerId, Card discardedCard)
+        public bool Knock(int playerId, Card discardedCard)
         {
-            ApplyMove(playerId, activeMatch => activeMatch.Knock(playerId, discardedCard));
+            return ApplyMove(playerId, activeMatch => activeMatch.Knock(playerId, discardedCard));
         }
 
         public void ForfeitRound(int playerId)
@@ -131,30 +131,35 @@ namespace GinRummy.Application.UseCases.Gameplay
             }
         }
 
-        private void ApplyMove(int playerId, Action<ActiveMatch> play)
+        // The match is paused until the disconnected player comes back, so no move is accepted meanwhile.
+        private bool ApplyMove(int playerId, Func<ActiveMatch, bool> play)
         {
             ActiveMatch activeMatch = _matchRegistry.Find(playerId);
-            if (activeMatch == null)
+            bool isAccepted = false;
+            if (activeMatch != null)
             {
-                throw new InvalidMoveException("The player is not playing a round.");
+                lock (activeMatch.SyncRoot)
+                {
+                    isAccepted = !activeMatch.IsPaused && play(activeMatch) ? true : false;
+                    if (isAccepted)
+                    {
+                        AnnounceMove(activeMatch);
+                    }
+                }
             }
 
-            lock (activeMatch.SyncRoot)
-            {
-                if (activeMatch.IsPaused)
-                {
-                    throw new InvalidMoveException("The match is paused until the disconnected player comes back.");
-                }
+            return isAccepted;
+        }
 
-                play(activeMatch);
-                if (activeMatch.Round.Phase == TurnPhase.Finished)
-                {
-                    FinishRound(activeMatch);
-                }
-                else
-                {
-                    AnnounceToPlayers(activeMatch, _roundAnnouncer.AnnounceRoundChanged);
-                }
+        private void AnnounceMove(ActiveMatch activeMatch)
+        {
+            if (activeMatch.Round.Phase == TurnPhase.Finished)
+            {
+                FinishRound(activeMatch);
+            }
+            else
+            {
+                AnnounceToPlayers(activeMatch, _roundAnnouncer.AnnounceRoundChanged);
             }
         }
 

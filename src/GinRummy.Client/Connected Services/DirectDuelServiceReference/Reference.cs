@@ -167,7 +167,13 @@ namespace GinRummy.Client.DirectDuelServiceReference {
         AccountSuspended = 5,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        ChallengeExpired = 6
+        ChallengeExpired = 6,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        CannotChallengeSelf = 7,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        ConcurrentChallenge = 8,
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]

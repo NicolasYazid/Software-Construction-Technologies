@@ -81,14 +81,6 @@ namespace GinRummy.Services.Services.DirectDuel
             {
                 throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.SessionExpired);
             }
-            catch (SelfChallengeException)
-            {
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.CannotChallengeSelf);
-            }
-            catch (ConcurrentChallengeException)
-            {
-                throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.ConcurrentChallenge);
-            }
 
             return outcome;
         }

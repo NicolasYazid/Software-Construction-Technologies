@@ -26,20 +26,25 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
             _pictureStorage = pictureStorage ?? throw new ArgumentNullException(nameof(pictureStorage));
         }
 
-        public void SaveProfileChanges(string accessToken, string username, string bio)
+        // The bio is optional, so only the username has to be typed.
+        public ProfileEditStatus SaveProfileChanges(string accessToken, string username, string bio)
         {
             int playerAccountId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
             string typedUsername = (username ?? string.Empty).Trim();
-            TypedFieldValidator.EnsureAreTyped(typedUsername);
-            TypedFieldValidator.EnsureHaveNoForbiddenCharacters(typedUsername, bio);
-            TypedFieldValidator.EnsureIsNotLongerThan(typedUsername, PlayerProfile.UsernameMaxLength);
-            TypedFieldValidator.EnsureIsNotLongerThan(bio, PlayerProfile.BioMaxLength);
-            using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
+            bool isTooLong = TypedFieldValidator.IsLongerThan(typedUsername, PlayerProfile.UsernameMaxLength)
+                || TypedFieldValidator.IsLongerThan(bio, PlayerProfile.BioMaxLength) ? true : false;
+            ProfileEditStatus status = FindFieldRejection(TypedFieldValidator.AreTyped(typedUsername), isTooLong, typedUsername, bio);
+            if (status == ProfileEditStatus.Done)
             {
-                unitOfWork.PlayerAccounts.FindProfile(playerAccountId).ChangeUsername(typedUsername);
-                unitOfWork.PlayerAccounts.FindProfile(playerAccountId).ChangeBio(bio);
-                unitOfWork.Commit();
+                using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
+                {
+                    unitOfWork.PlayerAccounts.FindProfile(playerAccountId).ChangeUsername(typedUsername);
+                    unitOfWork.PlayerAccounts.FindProfile(playerAccountId).ChangeBio(bio);
+                    unitOfWork.Commit();
+                }
             }
+
+            return status;
         }
 
         public byte[] GetProfilePicture(string accessToken, int publicTag)
@@ -64,13 +69,14 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
             return picture;
         }
 
-        public bool ChangeProfilePicture(string accessToken, byte[] picture)
+        public ProfileEditStatus ChangeProfilePicture(string accessToken, byte[] picture)
         {
             int playerAccountId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
             string fileExtension = ProfilePictureCommon.FindFileExtension(picture);
-            bool isAccepted = fileExtension != null ? true : false;
-            if (isAccepted)
+            ProfileEditStatus status = ProfileEditStatus.InvalidImage;
+            if (fileExtension != null)
             {
+                status = ProfileEditStatus.Done;
                 string storedPath = _pictureStorage.Save(playerAccountId, picture, fileExtension);
                 string previousPath = UpdateProfilePicture(playerAccountId, profile => profile.ChangeProfilePicture(storedPath));
                 if (previousPath != storedPath)
@@ -79,7 +85,7 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
                 }
             }
 
-            return isAccepted;
+            return status;
         }
 
         public void RemoveProfilePicture(string accessToken)
@@ -89,17 +95,25 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
             DeleteStoredPicture(previousPath);
         }
 
-        public SocialMedia LinkSocialMedia(string accessToken, string platformName, string url)
+        public SocialMediaLinkResult LinkSocialMedia(string accessToken, string platformName, string url)
         {
             int playerAccountId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
             string typedPlatformName = (platformName ?? string.Empty).Trim();
             string typedUrl = (url ?? string.Empty).Trim();
-            TypedFieldValidator.EnsureAreTyped(typedPlatformName, typedUrl);
-            TypedFieldValidator.EnsureHaveNoForbiddenCharacters(typedPlatformName, typedUrl);
-            TypedFieldValidator.EnsureIsNotLongerThan(typedPlatformName, SocialMedia.PlatformNameMaxLength);
-            TypedFieldValidator.EnsureIsNotLongerThan(typedUrl, SocialMedia.UrlMaxLength);
+            bool isTooLong = TypedFieldValidator.IsLongerThan(typedPlatformName, SocialMedia.PlatformNameMaxLength)
+                || TypedFieldValidator.IsLongerThan(typedUrl, SocialMedia.UrlMaxLength) ? true : false;
+            ProfileEditStatus status = FindFieldRejection(
+                TypedFieldValidator.AreTyped(typedPlatformName, typedUrl),
+                isTooLong,
+                typedPlatformName,
+                typedUrl);
+            if ((status == ProfileEditStatus.Done) && !SocialMedia.IsWebAddress(typedUrl))
+            {
+                status = ProfileEditStatus.InvalidUrl;
+            }
+
             SocialMedia newLink = null;
-            if (SocialMedia.IsWebAddress(typedUrl))
+            if (status == ProfileEditStatus.Done)
             {
                 newLink = new SocialMedia(playerAccountId, typedPlatformName, typedUrl);
                 using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
@@ -109,7 +123,7 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
                 }
             }
 
-            return newLink;
+            return new SocialMediaLinkResult(status, newLink);
         }
 
         public void UnlinkSocialMedia(string accessToken, int socialMediaId)
@@ -127,22 +141,41 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
             }
         }
 
-        public bool ChangeLanguage(string accessToken, string localeCode)
+        public ProfileEditStatus ChangeLanguage(string accessToken, string localeCode)
         {
             int playerAccountId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
-            bool isSupported;
+            ProfileEditStatus status = ProfileEditStatus.UnsupportedLocale;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 Locale locale = unitOfWork.Locales.FindByCode(localeCode);
-                isSupported = locale != null ? true : false;
-                if (isSupported)
+                if (locale != null)
                 {
+                    status = ProfileEditStatus.Done;
                     unitOfWork.PlayerPreferences.FindById(playerAccountId).ChangeLocale(locale.LocaleId);
                     unitOfWork.Commit();
                 }
             }
 
-            return isSupported;
+            return status;
+        }
+
+        private static ProfileEditStatus FindFieldRejection(bool areRequiredTyped, bool isTooLong, params string[] fieldValues)
+        {
+            ProfileEditStatus status = ProfileEditStatus.Done;
+            if (!areRequiredTyped)
+            {
+                status = ProfileEditStatus.RequiredField;
+            }
+            else if (TypedFieldValidator.HaveForbiddenCharacters(fieldValues))
+            {
+                status = ProfileEditStatus.DisallowedCharacters;
+            }
+            else if (isTooLong)
+            {
+                status = ProfileEditStatus.FieldTooLong;
+            }
+
+            return status;
         }
 
         private string UpdateProfilePicture(int playerAccountId, Action<PlayerProfile> pictureChange)

@@ -1,4 +1,4 @@
-﻿using System.ServiceModel;
+using System.ServiceModel;
 
 using GinRummy.Contracts.DataContracts.PlayerCustomization;
 using GinRummy.Contracts.Faults.Shared;
@@ -14,7 +14,7 @@ namespace GinRummy.Contracts.Services.PlayerCustomization
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        void SaveProfileChanges(string accessToken, string username, string bio);
+        ProfileEditStatus SaveProfileChanges(string accessToken, string username, string bio);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
@@ -22,7 +22,7 @@ namespace GinRummy.Contracts.Services.PlayerCustomization
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        void ChangeProfilePicture(string accessToken, byte[] picture);
+        ProfileEditStatus ChangeProfilePicture(string accessToken, byte[] picture);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
@@ -30,7 +30,7 @@ namespace GinRummy.Contracts.Services.PlayerCustomization
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        SocialLinkDetails LinkSocialMedia(string accessToken, string platformName, string url);
+        SocialLinkOutcome LinkSocialMedia(string accessToken, string platformName, string url);
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
@@ -38,6 +38,6 @@ namespace GinRummy.Contracts.Services.PlayerCustomization
 
         [OperationContract]
         [FaultContract(typeof(ServiceFault))]
-        void ChangeLanguage(string accessToken, string localeCode);
+        ProfileEditStatus ChangeLanguage(string accessToken, string localeCode);
     }
 }

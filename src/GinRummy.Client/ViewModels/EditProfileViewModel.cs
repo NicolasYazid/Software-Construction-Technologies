@@ -20,6 +20,17 @@ namespace GinRummy.Client.ViewModels
         private const string InvalidUrlKey = "Error_ValInvalidUrl";
         private const string RequiredFieldKey = "Error_ValRequiredField";
         private const string DisallowedCharactersKey = "Error_ValDisallowedCharacters";
+        private const string FieldTooLongKey = "Error_ValFieldLength";
+
+        private static readonly Dictionary<ProfileEditStatus, string> s_rejectionMessageKeys =
+            new Dictionary<ProfileEditStatus, string>
+            {
+                { ProfileEditStatus.RequiredField, RequiredFieldKey },
+                { ProfileEditStatus.DisallowedCharacters, DisallowedCharactersKey },
+                { ProfileEditStatus.FieldTooLong, FieldTooLongKey },
+                { ProfileEditStatus.InvalidImage, UnsupportedImageKey },
+                { ProfileEditStatus.InvalidUrl, InvalidUrlKey }
+            };
 
         private readonly PlayerProfile _profile;
         private readonly Func<IPlayerProfileService> _playerProfileServiceFactory;
@@ -185,7 +196,7 @@ namespace GinRummy.Client.ViewModels
             {
                 ErrorMessageKey = UnsupportedImageKey;
             }
-            else if (CallProfileService(profileService => profileService.ChangeProfilePicture(accessToken, picture)))
+            else if (CallProfileEdit(profileService => profileService.ChangeProfilePicture(accessToken, picture)))
             {
                 Picture = picture;
                 _profile.Picture = picture;
@@ -213,7 +224,7 @@ namespace GinRummy.Client.ViewModels
             }
             else
             {
-                bool isSaved = CallProfileService(profileService => profileService.SaveProfileChanges(accessToken, Username, _bio));
+                bool isSaved = CallProfileEdit(profileService => profileService.SaveProfileChanges(accessToken, Username, _bio));
                 if (isSaved)
                 {
                     _profile.Username = Username.Trim();
@@ -263,8 +274,13 @@ namespace GinRummy.Client.ViewModels
         private bool LinkSocialMedia(string accessToken)
         {
             SocialLinkDetails newLink = null;
-            bool isLinked = CallProfileService(
-                profileService => newLink = profileService.LinkSocialMedia(accessToken, _socialPlatformName, _socialUrl));
+            bool isLinked = CallProfileEdit(profileService =>
+            {
+                SocialLinkOutcome outcome = profileService.LinkSocialMedia(accessToken, _socialPlatformName, _socialUrl);
+                newLink = outcome.Link;
+
+                return outcome.Status;
+            });
             if (isLinked)
             {
                 SocialLinks.Add(new SocialLink(newLink.SocialMediaId, newLink.PlatformName, newLink.Url));
@@ -297,6 +313,21 @@ namespace GinRummy.Client.ViewModels
             }
 
             return picture;
+        }
+
+        // A refused change is shown on the form, so the player can correct it without losing what was typed.
+        private bool CallProfileEdit(Func<IPlayerProfileService, ProfileEditStatus> profileEdit)
+        {
+            ProfileEditStatus status = ProfileEditStatus.Done;
+            bool isCalled = CallProfileService(profileService => status = profileEdit(profileService));
+            bool isDone = isCalled && (status == ProfileEditStatus.Done) ? true : false;
+            if (isCalled && !isDone)
+            {
+                _logger.LogInformation("The server refused a change of the own profile with the status {Status}.", status);
+                ErrorMessageKey = s_rejectionMessageKeys[status];
+            }
+
+            return isDone;
         }
 
         // The screen stays open after a failure, so the player can try again without losing what was typed.
@@ -341,27 +372,13 @@ namespace GinRummy.Client.ViewModels
 
         private void ShowRefusal(ServiceFaultCode code)
         {
-            switch (code)
+            ErrorDialogKind kind = ErrorDialogKind.ServiceUnavailable;
+            if (code == ServiceFaultCode.SessionExpired)
             {
-                case ServiceFaultCode.SessionExpired:
-                    OnErrorDialogRequested(ErrorDialogKind.SessionExpired);
-                    break;
-                case ServiceFaultCode.RequiredField:
-                    ErrorMessageKey = RequiredFieldKey;
-                    break;
-                case ServiceFaultCode.DisallowedCharacters:
-                    ErrorMessageKey = DisallowedCharactersKey;
-                    break;
-                case ServiceFaultCode.InvalidImage:
-                    ErrorMessageKey = UnsupportedImageKey;
-                    break;
-                case ServiceFaultCode.InvalidUrl:
-                    ErrorMessageKey = InvalidUrlKey;
-                    break;
-                default:
-                    OnErrorDialogRequested(ErrorDialogKind.ServiceUnavailable);
-                    break;
+                kind = ErrorDialogKind.SessionExpired;
             }
+
+            OnErrorDialogRequested(kind);
         }
 
         private void OnErrorDialogRequested(ErrorDialogKind kind)

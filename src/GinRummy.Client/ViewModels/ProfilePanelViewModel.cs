@@ -8,6 +8,7 @@ using GinRummy.Client.Mvvm;
 using Microsoft.Extensions.Logging;
 
 using IPlayerProfileService = GinRummy.Client.PlayerProfileServiceReference.IPlayerProfileService;
+using ProfileEditStatus = GinRummy.Client.PlayerProfileServiceReference.ProfileEditStatus;
 using ProfileServiceFault = GinRummy.Client.PlayerProfileServiceReference.ServiceFault;
 using ProfileServiceFaultCode = GinRummy.Client.PlayerProfileServiceReference.ServiceFaultCode;
 
@@ -254,8 +255,13 @@ namespace GinRummy.Client.ViewModels
             ICommunicationObject communicationObject = (ICommunicationObject)profileService;
             try
             {
-                profileService.ChangeLanguage(accessToken, localeCode);
+                ProfileEditStatus status = profileService.ChangeLanguage(accessToken, localeCode);
                 communicationObject.Close();
+                if (status != ProfileEditStatus.Done)
+                {
+                    _logger.LogWarning("The server refused to keep the language {LocaleCode} with the status {Status}.", localeCode, status);
+                    OnErrorDialogRequested(ErrorDialogKind.ServiceUnavailable);
+                }
             }
             catch (FaultException<ProfileServiceFault> ex)
             {

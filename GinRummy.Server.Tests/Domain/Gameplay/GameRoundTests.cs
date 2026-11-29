@@ -70,60 +70,60 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         }
 
         [Test]
-        public void Test_DrawFromDiscardPile_AfterBothPlayersPass_ThrowsInvalidMoveException()
+        public void Test_DrawFromDiscardPile_AfterBothPlayersPass_RejectsTheMove()
         {
             GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
             round.PassFirstCard(NonDealerId);
             round.PassFirstCard(DealerId);
 
-            TestDelegate drawFromDiscardPile = () => round.DrawFromDiscardPile(NonDealerId);
+            bool isAccepted = round.DrawFromDiscardPile(NonDealerId);
 
-            Assert.Throws<InvalidMoveException>(drawFromDiscardPile);
+            Assert.IsFalse(isAccepted);
         }
 
         [Test]
-        public void Test_DrawFromStock_DealerAtTheStart_ThrowsInvalidMoveException()
+        public void Test_DrawFromStock_DealerAtTheStart_RejectsTheMove()
         {
             GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
 
-            TestDelegate drawFromStock = () => round.DrawFromStock(DealerId);
+            bool isAccepted = round.DrawFromStock(DealerId);
 
-            Assert.Throws<InvalidMoveException>(drawFromStock);
+            Assert.IsFalse(isAccepted);
         }
 
         [Test]
-        public void Test_Discard_CardJustTakenFromDiscardPile_ThrowsInvalidMoveException()
+        public void Test_Discard_CardJustTakenFromDiscardPile_RejectsTheMove()
         {
             Card faceUpCard = new Card(CardSuit.Diamonds, RankValues.Two);
             GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHand(), faceUpCard);
             round.TakeFirstCard(NonDealerId);
 
-            TestDelegate discard = () => round.Discard(NonDealerId, faceUpCard);
+            bool isAccepted = round.Discard(NonDealerId, faceUpCard);
 
-            Assert.Throws<InvalidMoveException>(discard);
+            Assert.IsFalse(isAccepted);
         }
 
         [Test]
-        public void Test_Discard_CardOfTheOtherPlayer_ThrowsInvalidMoveException()
+        public void Test_Discard_CardOfTheOtherPlayer_RejectsTheMove()
         {
             GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
             round.TakeFirstCard(NonDealerId);
 
-            TestDelegate discard = () => round.Discard(NonDealerId, new Card(CardSuit.Spades, RankValues.Jack));
+            bool isAccepted = round.Discard(NonDealerId, new Card(CardSuit.Spades, RankValues.Jack));
 
-            Assert.Throws<InvalidMoveException>(discard);
+            Assert.IsFalse(isAccepted);
         }
 
         [Test]
-        public void Test_Discard_BeforeDrawing_ThrowsInvalidMoveException()
+        public void Test_Discard_BeforeDrawing_RejectsTheMove()
         {
             GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
             round.PassFirstCard(NonDealerId);
             round.PassFirstCard(DealerId);
 
-            TestDelegate discard = () => round.Discard(NonDealerId, new Card(CardSuit.Diamonds, Card.KingRank));
+            bool isAccepted = round.Discard(NonDealerId, new Card(CardSuit.Diamonds, Card.KingRank));
 
-            Assert.Throws<InvalidMoveException>(discard);
+            Assert.IsFalse(isAccepted);
         }
 
         [Test]
@@ -158,19 +158,19 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         }
 
         [Test]
-        public void Test_Knock_DeadwoodAboveThreshold_ThrowsInvalidMoveException()
+        public void Test_Knock_DeadwoodAboveThreshold_RejectsTheMove()
         {
             GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Jack));
             round.TakeFirstCard(NonDealerId);
             IList<IList<Card>> melds = new List<IList<Card>> { CreateSpadesRun(), CreateClubsRun() };
 
-            TestDelegate knock = () => round.Knock(NonDealerId, new Card(CardSuit.Hearts, Card.AceRank), melds);
+            bool isAccepted = round.Knock(NonDealerId, new Card(CardSuit.Hearts, Card.AceRank), melds);
 
-            Assert.Throws<InvalidMoveException>(knock);
+            Assert.IsFalse(isAccepted);
         }
 
         [Test]
-        public void Test_Knock_GroupThatIsNotAMeld_ThrowsInvalidMoveException()
+        public void Test_Knock_GroupThatIsNotAMeld_RejectsTheMove()
         {
             GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
             round.TakeFirstCard(NonDealerId);
@@ -182,9 +182,9 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
             };
             IList<IList<Card>> melds = new List<IList<Card>> { notAMeld };
 
-            TestDelegate knock = () => round.Knock(NonDealerId, new Card(CardSuit.Diamonds, Card.KingRank), melds);
+            bool isAccepted = round.Knock(NonDealerId, new Card(CardSuit.Diamonds, Card.KingRank), melds);
 
-            Assert.Throws<InvalidMoveException>(knock);
+            Assert.IsFalse(isAccepted);
         }
 
         [Test]

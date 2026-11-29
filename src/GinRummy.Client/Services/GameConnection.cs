@@ -32,6 +32,8 @@ namespace GinRummy.Client.Services
 
         public ServiceFaultCode? LastFaultCode { get; private set; }
 
+        public bool HasNoMatchToRejoin { get; private set; }
+
         public bool IsConnected
         {
             get
@@ -44,12 +46,22 @@ namespace GinRummy.Client.Services
 
         public bool Start(string accessToken)
         {
-            return Open("subscribe to the round", service => service.SubscribeToGame(accessToken));
+            return Open("subscribe to the round", service =>
+            {
+                service.SubscribeToGame(accessToken);
+
+                return true;
+            });
         }
 
+        // The server answers false when the match ended while the player was away, so there is no table to go back to.
         public bool Rejoin(string accessToken)
         {
-            return Open("rejoin the match", service => service.RejoinGame(accessToken));
+            bool hasMatchToShow = true;
+            bool isRejoined = Open("rejoin the match", service => hasMatchToShow = service.RejoinGame(accessToken));
+            HasNoMatchToRejoin = !hasMatchToShow;
+
+            return isRejoined;
         }
 
         public bool TakeFirstCard(string accessToken)
@@ -84,7 +96,12 @@ namespace GinRummy.Client.Services
 
         public bool Forfeit(string accessToken)
         {
-            return Call("forfeit the round", service => service.ForfeitRound(accessToken));
+            return Call("forfeit the round", service =>
+            {
+                service.ForfeitRound(accessToken);
+
+                return true;
+            });
         }
 
         public void Stop()
@@ -138,11 +155,12 @@ namespace GinRummy.Client.Services
             _screenContext.Post(state => OpponentReconnected?.Invoke(this, EventArgs.Empty), null);
         }
 
-        private bool Open(string operation, Action<IGameService> subscribe)
+        private bool Open(string operation, Func<IGameService, bool> subscribe)
         {
             IGameService service = _serviceFactory(new InstanceContext(this));
             ICommunicationObject channel = (ICommunicationObject)service;
-            bool isSubscribed = TryCall(operation, () => subscribe(service));
+            bool isSubscribed = false;
+            TryCall(operation, () => isSubscribed = subscribe(service));
             if (isSubscribed)
             {
                 channel.Faulted += HandleChannelFaulted;
@@ -156,11 +174,17 @@ namespace GinRummy.Client.Services
             return isSubscribed;
         }
 
-        private bool Call(string operation, Action<IGameService> call)
+        private bool Call(string operation, Func<IGameService, bool> move)
         {
             IGameService service = _service;
+            bool isAccepted = false;
+            bool isCalled = (service != null) && TryCall(operation, () => isAccepted = move(service)) ? true : false;
+            if (isCalled && !isAccepted)
+            {
+                _logger.LogInformation("The server did not accept the move to {Operation}.", operation);
+            }
 
-            return (service != null) && TryCall(operation, () => call(service)) ? true : false;
+            return isAccepted;
         }
 
         private void HandleChannelFaulted(object sender, EventArgs e)

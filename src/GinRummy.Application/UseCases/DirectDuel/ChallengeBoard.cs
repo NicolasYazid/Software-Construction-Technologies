@@ -1,10 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
 using GinRummy.Application.Ports.DirectDuel;
 using GinRummy.Application.UseCases.Gameplay;
-using GinRummy.Domain;
 using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.DirectDuel
@@ -32,18 +31,16 @@ namespace GinRummy.Application.UseCases.DirectDuel
             ChallengeOutcome outcome = ChallengeOutcome.AlreadyChallenging;
             lock (_syncRoot)
             {
+                RemoveExpired();
                 if (challenge.Challenger.Id == challenge.Challenged.Id)
                 {
-                    throw new SelfChallengeException("A player cannot challenge themselves.");
+                    outcome = ChallengeOutcome.CannotChallengeSelf;
                 }
-
-                RemoveExpired();
-                if (_pendingChallenges.Any(pending => IsReverseOf(pending, challenge)))
+                else if (_pendingChallenges.Any(pending => IsReverseOf(pending, challenge)))
                 {
-                    throw new ConcurrentChallengeException("The challenged player already challenged the challenger.");
+                    outcome = ChallengeOutcome.ConcurrentChallenge;
                 }
-
-                if (!_pendingChallenges.Any(pending => pending.Challenger.Id == challenge.Challenger.Id))
+                else if (!_pendingChallenges.Any(pending => pending.Challenger.Id == challenge.Challenger.Id))
                 {
                     outcome = CheckPlayersFree(challenge);
                 }

@@ -53,13 +53,13 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         }
 
         [Test]
-        public void Test_ScoreFinishedRound_RoundInProgress_ThrowsInvalidMoveException()
+        public void Test_ScoreFinishedRound_RoundInProgress_ThrowsInvalidOperationException()
         {
             GameMatch match = new GameMatch(new GameRound(DefenderId, KnockerId, StandardDeck.CreateOrdered()));
 
             TestDelegate scoreFinishedRound = () => match.ScoreFinishedRound();
 
-            Assert.Throws<InvalidMoveException>(scoreFinishedRound);
+            Assert.Throws<InvalidOperationException>(scoreFinishedRound);
         }
 
         [Test]
@@ -75,13 +75,13 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         }
 
         [Test]
-        public void Test_DealNextRound_RoundNotScored_ThrowsInvalidMoveException()
+        public void Test_DealNextRound_RoundNotScored_ThrowsInvalidOperationException()
         {
             GameMatch match = new GameMatch(new GameRound(DefenderId, KnockerId, StandardDeck.CreateOrdered()));
 
             TestDelegate dealNextRound = () => match.DealNextRound(StandardDeck.CreateOrdered());
 
-            Assert.Throws<InvalidMoveException>(dealNextRound);
+            Assert.Throws<InvalidOperationException>(dealNextRound);
         }
 
         [Test]

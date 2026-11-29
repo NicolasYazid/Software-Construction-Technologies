@@ -36,13 +36,9 @@ namespace GinRummy.Client.ViewModels
             { ChallengeOutcome.PlayerNotFound, PlayerNotFoundKey },
             { ChallengeOutcome.OpponentBusy, OpponentBusyKey },
             { ChallengeOutcome.AccountSuspended, AccountSuspendedKey },
-            { ChallengeOutcome.ChallengeExpired, ChallengeExpiredKey }
-        };
-
-        private static readonly Dictionary<DuelFaultCode, string> s_refusalNoticeKeys = new Dictionary<DuelFaultCode, string>
-        {
-            { DuelFaultCode.CannotChallengeSelf, CannotChallengeSelfKey },
-            { DuelFaultCode.ConcurrentChallenge, ConcurrentChallengeKey }
+            { ChallengeOutcome.ChallengeExpired, ChallengeExpiredKey },
+            { ChallengeOutcome.CannotChallengeSelf, CannotChallengeSelfKey },
+            { ChallengeOutcome.ConcurrentChallenge, ConcurrentChallengeKey }
         };
 
         private readonly DirectDuelConnection _duelConnection;
@@ -191,16 +187,11 @@ namespace GinRummy.Client.ViewModels
 
         private void ShowRefusal()
         {
-            DuelFaultCode? code = _duelConnection.LastFaultCode;
             string noticeKey = ChallengeUnavailableKey;
-            if (code == DuelFaultCode.SessionExpired)
+            if (_duelConnection.LastFaultCode == DuelFaultCode.SessionExpired)
             {
                 noticeKey = null;
                 SessionExpired?.Invoke(this, EventArgs.Empty);
-            }
-            else if (code.HasValue && s_refusalNoticeKeys.ContainsKey(code.Value))
-            {
-                noticeKey = s_refusalNoticeKeys[code.Value];
             }
 
             NoticeKey = noticeKey;

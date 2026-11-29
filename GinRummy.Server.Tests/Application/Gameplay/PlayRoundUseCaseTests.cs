@@ -29,23 +29,23 @@ namespace GinRummy.Server.Tests.Application.Gameplay
         }
 
         [Test]
-        public void Test_DrawFromStock_OutOfTurn_ThrowsInvalidMoveException()
+        public void Test_DrawFromStock_OutOfTurn_RejectsTheMove()
         {
             PlayRoundUseCase useCase = CreateUseCaseWithRound(new FakeRoundAnnouncer());
 
-            TestDelegate drawFromStock = () => useCase.DrawFromStock(DealerId);
+            bool isAccepted = useCase.DrawFromStock(DealerId);
 
-            Assert.Throws<InvalidMoveException>(drawFromStock);
+            Assert.IsFalse(isAccepted);
         }
 
         [Test]
-        public void Test_DrawFromStock_PlayerWithoutRound_ThrowsInvalidMoveException()
+        public void Test_DrawFromStock_PlayerWithoutRound_RejectsTheMove()
         {
             PlayRoundUseCase useCase = CreateUseCaseWithRound(new FakeRoundAnnouncer());
 
-            TestDelegate drawFromStock = () => useCase.DrawFromStock(PlayerWithoutRoundId);
+            bool isAccepted = useCase.DrawFromStock(PlayerWithoutRoundId);
 
-            Assert.Throws<InvalidMoveException>(drawFromStock);
+            Assert.IsFalse(isAccepted);
         }
 
         [Test]
@@ -82,14 +82,14 @@ namespace GinRummy.Server.Tests.Application.Gameplay
         }
 
         [Test]
-        public void Test_PassFirstCard_OpponentDisconnected_ThrowsInvalidMoveException()
+        public void Test_PassFirstCard_OpponentDisconnected_RejectsTheMove()
         {
             PlayRoundUseCase useCase = CreateUseCaseWithRound(new FakeRoundAnnouncer());
             useCase.WaitForReconnection(DealerId);
 
-            TestDelegate passFirstCard = () => useCase.PassFirstCard(NonDealerId);
+            bool isAccepted = useCase.PassFirstCard(NonDealerId);
 
-            Assert.Throws<InvalidMoveException>(passFirstCard);
+            Assert.IsFalse(isAccepted);
         }
 
         [Test]
@@ -118,7 +118,7 @@ namespace GinRummy.Server.Tests.Application.Gameplay
         }
 
         [Test]
-        public void Test_PassFirstCard_OpponentOfflineWhenTheMatchStarts_ThrowsInvalidMoveException()
+        public void Test_PassFirstCard_OpponentOfflineWhenTheMatchStarts_RejectsTheMove()
         {
             FakeRoundAnnouncer announcer = new FakeRoundAnnouncer();
             announcer.OfflinePlayerIds.Add(DealerId);
@@ -128,9 +128,9 @@ namespace GinRummy.Server.Tests.Application.Gameplay
                 new DuelPlayer(DealerId, "Dealer", DealerPublicTag),
                 new DuelPlayer(NonDealerId, "Non-dealer", NonDealerPublicTag));
 
-            TestDelegate passFirstCard = () => useCase.PassFirstCard(NonDealerId);
+            bool isAccepted = useCase.PassFirstCard(NonDealerId);
 
-            Assert.Throws<InvalidMoveException>(passFirstCard);
+            Assert.IsFalse(isAccepted);
         }
 
         [Test]

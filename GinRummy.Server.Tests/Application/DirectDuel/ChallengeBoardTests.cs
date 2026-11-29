@@ -20,14 +20,14 @@ namespace GinRummy.Server.Tests.Application.DirectDuel
         private static readonly DateTime s_startMoment = new DateTime(2026, 11, 28, 12, 0, 0, DateTimeKind.Utc);
 
         [Test]
-        public void Test_Post_ChallengeToOneself_ThrowsSelfChallengeException()
+        public void Test_Post_ChallengeToOneself_ReturnsCannotChallengeSelf()
         {
             ChallengeBoard board = CreateBoard(new MatchRegistry(StandardDeck.CreateOrdered), new FakeClock(s_startMoment));
             DuelPlayer player = CreatePlayer(ChallengerId);
 
-            TestDelegate post = () => board.Post(CreateChallenge(player, player));
+            ChallengeOutcome outcome = board.Post(CreateChallenge(player, player));
 
-            Assert.Throws<SelfChallengeException>(post);
+            Assert.AreEqual(ChallengeOutcome.CannotChallengeSelf, outcome);
         }
 
         [Test]
@@ -67,14 +67,14 @@ namespace GinRummy.Server.Tests.Application.DirectDuel
         }
 
         [Test]
-        public void Test_Post_CrossedChallenge_ThrowsConcurrentChallengeException()
+        public void Test_Post_CrossedChallenge_ReturnsConcurrentChallenge()
         {
             ChallengeBoard board = CreateBoard(new MatchRegistry(StandardDeck.CreateOrdered), new FakeClock(s_startMoment));
             board.Post(CreateChallenge(CreatePlayer(ChallengerId), CreatePlayer(ChallengedId)));
 
-            TestDelegate post = () => board.Post(CreateChallenge(CreatePlayer(ChallengedId), CreatePlayer(ChallengerId)));
+            ChallengeOutcome outcome = board.Post(CreateChallenge(CreatePlayer(ChallengedId), CreatePlayer(ChallengerId)));
 
-            Assert.Throws<ConcurrentChallengeException>(post);
+            Assert.AreEqual(ChallengeOutcome.ConcurrentChallenge, outcome);
         }
 
         [Test]

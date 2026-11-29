@@ -59,46 +59,47 @@ namespace GinRummy.Application.UseCases.Gameplay
             return _players.First(player => player.Id != playerId);
         }
 
-        public void TakeFirstCard(int playerId)
+        public bool TakeFirstCard(int playerId)
         {
             Card takenCard = Round.TopOfDiscardPile;
-            Round.TakeFirstCard(playerId);
-            Record(RoundMoveKind.DrewFromDiscardPile, playerId, takenCard);
+
+            return Record(Round.TakeFirstCard(playerId), RoundMoveKind.DrewFromDiscardPile, playerId, takenCard);
         }
 
-        public void PassFirstCard(int playerId)
+        public bool PassFirstCard(int playerId)
         {
-            Round.PassFirstCard(playerId);
-            Record(RoundMoveKind.PassedFirstCard, playerId, null);
+            return Record(Round.PassFirstCard(playerId), RoundMoveKind.PassedFirstCard, playerId, null);
         }
 
-        public void DrawFromStock(int playerId)
+        public bool DrawFromStock(int playerId)
         {
-            Round.DrawFromStock(playerId);
-            Record(RoundMoveKind.DrewFromStock, playerId, null);
+            return Record(Round.DrawFromStock(playerId), RoundMoveKind.DrewFromStock, playerId, null);
         }
 
-        public void DrawFromDiscardPile(int playerId)
+        public bool DrawFromDiscardPile(int playerId)
         {
             Card takenCard = Round.TopOfDiscardPile;
-            Round.DrawFromDiscardPile(playerId);
-            Record(RoundMoveKind.DrewFromDiscardPile, playerId, takenCard);
+
+            return Record(Round.DrawFromDiscardPile(playerId), RoundMoveKind.DrewFromDiscardPile, playerId, takenCard);
         }
 
-        public void Discard(int playerId, Card card)
+        public bool Discard(int playerId, Card card)
         {
-            Round.Discard(playerId, card);
-            Record(RoundMoveKind.Discarded, playerId, card);
+            return Record(Round.Discard(playerId, card), RoundMoveKind.Discarded, playerId, card);
         }
 
-        public void Knock(int playerId, Card discardedCard)
+        public bool Knock(int playerId, Card discardedCard)
         {
             List<Card> remainingCards = Round.GetHand(playerId).Where(card => !card.Equals(discardedCard)).ToList();
-            Round.Knock(playerId, discardedCard, MeldFinder.FindBestMelds(remainingCards));
-            KnockerId = playerId;
-            int defenderId = FindOpponent(playerId).Id;
-            Round.LayDownDefenderHand(defenderId, MeldFinder.FindBestMelds(Round.GetHand(defenderId).ToList()));
-            Record(RoundMoveKind.Discarded, playerId, discardedCard);
+            bool isAccepted = Round.Knock(playerId, discardedCard, MeldFinder.FindBestMelds(remainingCards));
+            if (isAccepted)
+            {
+                KnockerId = playerId;
+                int defenderId = FindOpponent(playerId).Id;
+                Round.LayDownDefenderHand(defenderId, MeldFinder.FindBestMelds(Round.GetHand(defenderId).ToList()));
+            }
+
+            return Record(isAccepted, RoundMoveKind.Discarded, playerId, discardedCard);
         }
 
         public bool IsWaitingForReconnection(int playerId)
@@ -164,6 +165,16 @@ namespace GinRummy.Application.UseCases.Gameplay
         private static int CountDeadwoodWithout(List<Card> hand, Card discardedCard)
         {
             return MeldFinder.CountDeadwood(hand.Where(card => !card.Equals(discardedCard)).ToList());
+        }
+
+        private bool Record(bool isAccepted, RoundMoveKind move, int playerId, Card card)
+        {
+            if (isAccepted)
+            {
+                Record(move, playerId, card);
+            }
+
+            return isAccepted;
         }
 
         private void Record(RoundMoveKind move, int playerId, Card card)

@@ -249,6 +249,95 @@ namespace GinRummy.Client.PlayerProfileServiceReference {
         }
     }
     
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ProfileEditStatus", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.PlayerCu" +
+        "stomization")]
+    public enum ProfileEditStatus : int {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Done = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        RequiredField = 1,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        DisallowedCharacters = 2,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        FieldTooLong = 3,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidImage = 4,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidUrl = 5,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        UnsupportedLocale = 6,
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="SocialLinkOutcome", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.PlayerCu" +
+        "stomization")]
+    [System.SerializableAttribute()]
+    public partial class SocialLinkOutcome : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+        
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private GinRummy.Client.PlayerProfileServiceReference.SocialLinkDetails LinkField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private GinRummy.Client.PlayerProfileServiceReference.ProfileEditStatus StatusField;
+        
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public GinRummy.Client.PlayerProfileServiceReference.SocialLinkDetails Link {
+            get {
+                return this.LinkField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.LinkField, value) != true)) {
+                    this.LinkField = value;
+                    this.RaisePropertyChanged("Link");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public GinRummy.Client.PlayerProfileServiceReference.ProfileEditStatus Status {
+            get {
+                return this.StatusField;
+            }
+            set {
+                if ((this.StatusField.Equals(value) != true)) {
+                    this.StatusField = value;
+                    this.RaisePropertyChanged("Status");
+                }
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+    
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
@@ -363,6 +452,21 @@ namespace GinRummy.Client.PlayerProfileServiceReference {
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
         SamePassword = 21,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        InvalidMove = 22,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        CannotChallengeSelf = 23,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        ConcurrentChallenge = 24,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        GuestNotAllowed = 25,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        MatchFinished = 26,
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -378,10 +482,10 @@ namespace GinRummy.Client.PlayerProfileServiceReference {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerProfileService/SaveProfileChanges", ReplyAction="http://tempuri.org/IPlayerProfileService/SaveProfileChangesResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.PlayerProfileServiceReference.ServiceFault), Action="http://tempuri.org/IPlayerProfileService/SaveProfileChangesServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        void SaveProfileChanges(string accessToken, string username, string bio);
+        GinRummy.Client.PlayerProfileServiceReference.ProfileEditStatus SaveProfileChanges(string accessToken, string username, string bio);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerProfileService/SaveProfileChanges", ReplyAction="http://tempuri.org/IPlayerProfileService/SaveProfileChangesResponse")]
-        System.Threading.Tasks.Task SaveProfileChangesAsync(string accessToken, string username, string bio);
+        System.Threading.Tasks.Task<GinRummy.Client.PlayerProfileServiceReference.ProfileEditStatus> SaveProfileChangesAsync(string accessToken, string username, string bio);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerProfileService/GetProfilePicture", ReplyAction="http://tempuri.org/IPlayerProfileService/GetProfilePictureResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.PlayerProfileServiceReference.ServiceFault), Action="http://tempuri.org/IPlayerProfileService/GetProfilePictureServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
@@ -392,10 +496,10 @@ namespace GinRummy.Client.PlayerProfileServiceReference {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerProfileService/ChangeProfilePicture", ReplyAction="http://tempuri.org/IPlayerProfileService/ChangeProfilePictureResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.PlayerProfileServiceReference.ServiceFault), Action="http://tempuri.org/IPlayerProfileService/ChangeProfilePictureServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        void ChangeProfilePicture(string accessToken, byte[] picture);
+        GinRummy.Client.PlayerProfileServiceReference.ProfileEditStatus ChangeProfilePicture(string accessToken, byte[] picture);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerProfileService/ChangeProfilePicture", ReplyAction="http://tempuri.org/IPlayerProfileService/ChangeProfilePictureResponse")]
-        System.Threading.Tasks.Task ChangeProfilePictureAsync(string accessToken, byte[] picture);
+        System.Threading.Tasks.Task<GinRummy.Client.PlayerProfileServiceReference.ProfileEditStatus> ChangeProfilePictureAsync(string accessToken, byte[] picture);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerProfileService/RemoveProfilePicture", ReplyAction="http://tempuri.org/IPlayerProfileService/RemoveProfilePictureResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.PlayerProfileServiceReference.ServiceFault), Action="http://tempuri.org/IPlayerProfileService/RemoveProfilePictureServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
@@ -406,10 +510,10 @@ namespace GinRummy.Client.PlayerProfileServiceReference {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerProfileService/LinkSocialMedia", ReplyAction="http://tempuri.org/IPlayerProfileService/LinkSocialMediaResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.PlayerProfileServiceReference.ServiceFault), Action="http://tempuri.org/IPlayerProfileService/LinkSocialMediaServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        GinRummy.Client.PlayerProfileServiceReference.SocialLinkDetails LinkSocialMedia(string accessToken, string platformName, string url);
+        GinRummy.Client.PlayerProfileServiceReference.SocialLinkOutcome LinkSocialMedia(string accessToken, string platformName, string url);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerProfileService/LinkSocialMedia", ReplyAction="http://tempuri.org/IPlayerProfileService/LinkSocialMediaResponse")]
-        System.Threading.Tasks.Task<GinRummy.Client.PlayerProfileServiceReference.SocialLinkDetails> LinkSocialMediaAsync(string accessToken, string platformName, string url);
+        System.Threading.Tasks.Task<GinRummy.Client.PlayerProfileServiceReference.SocialLinkOutcome> LinkSocialMediaAsync(string accessToken, string platformName, string url);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerProfileService/UnlinkSocialMedia", ReplyAction="http://tempuri.org/IPlayerProfileService/UnlinkSocialMediaResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.PlayerProfileServiceReference.ServiceFault), Action="http://tempuri.org/IPlayerProfileService/UnlinkSocialMediaServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
@@ -420,10 +524,10 @@ namespace GinRummy.Client.PlayerProfileServiceReference {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerProfileService/ChangeLanguage", ReplyAction="http://tempuri.org/IPlayerProfileService/ChangeLanguageResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.PlayerProfileServiceReference.ServiceFault), Action="http://tempuri.org/IPlayerProfileService/ChangeLanguageServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
-        void ChangeLanguage(string accessToken, string localeCode);
+        GinRummy.Client.PlayerProfileServiceReference.ProfileEditStatus ChangeLanguage(string accessToken, string localeCode);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerProfileService/ChangeLanguage", ReplyAction="http://tempuri.org/IPlayerProfileService/ChangeLanguageResponse")]
-        System.Threading.Tasks.Task ChangeLanguageAsync(string accessToken, string localeCode);
+        System.Threading.Tasks.Task<GinRummy.Client.PlayerProfileServiceReference.ProfileEditStatus> ChangeLanguageAsync(string accessToken, string localeCode);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -461,11 +565,11 @@ namespace GinRummy.Client.PlayerProfileServiceReference {
             return base.Channel.GetPlayerProfileAsync(accessToken, publicTag);
         }
         
-        public void SaveProfileChanges(string accessToken, string username, string bio) {
-            base.Channel.SaveProfileChanges(accessToken, username, bio);
+        public GinRummy.Client.PlayerProfileServiceReference.ProfileEditStatus SaveProfileChanges(string accessToken, string username, string bio) {
+            return base.Channel.SaveProfileChanges(accessToken, username, bio);
         }
         
-        public System.Threading.Tasks.Task SaveProfileChangesAsync(string accessToken, string username, string bio) {
+        public System.Threading.Tasks.Task<GinRummy.Client.PlayerProfileServiceReference.ProfileEditStatus> SaveProfileChangesAsync(string accessToken, string username, string bio) {
             return base.Channel.SaveProfileChangesAsync(accessToken, username, bio);
         }
         
@@ -477,11 +581,11 @@ namespace GinRummy.Client.PlayerProfileServiceReference {
             return base.Channel.GetProfilePictureAsync(accessToken, publicTag);
         }
         
-        public void ChangeProfilePicture(string accessToken, byte[] picture) {
-            base.Channel.ChangeProfilePicture(accessToken, picture);
+        public GinRummy.Client.PlayerProfileServiceReference.ProfileEditStatus ChangeProfilePicture(string accessToken, byte[] picture) {
+            return base.Channel.ChangeProfilePicture(accessToken, picture);
         }
         
-        public System.Threading.Tasks.Task ChangeProfilePictureAsync(string accessToken, byte[] picture) {
+        public System.Threading.Tasks.Task<GinRummy.Client.PlayerProfileServiceReference.ProfileEditStatus> ChangeProfilePictureAsync(string accessToken, byte[] picture) {
             return base.Channel.ChangeProfilePictureAsync(accessToken, picture);
         }
         
@@ -493,11 +597,11 @@ namespace GinRummy.Client.PlayerProfileServiceReference {
             return base.Channel.RemoveProfilePictureAsync(accessToken);
         }
         
-        public GinRummy.Client.PlayerProfileServiceReference.SocialLinkDetails LinkSocialMedia(string accessToken, string platformName, string url) {
+        public GinRummy.Client.PlayerProfileServiceReference.SocialLinkOutcome LinkSocialMedia(string accessToken, string platformName, string url) {
             return base.Channel.LinkSocialMedia(accessToken, platformName, url);
         }
         
-        public System.Threading.Tasks.Task<GinRummy.Client.PlayerProfileServiceReference.SocialLinkDetails> LinkSocialMediaAsync(string accessToken, string platformName, string url) {
+        public System.Threading.Tasks.Task<GinRummy.Client.PlayerProfileServiceReference.SocialLinkOutcome> LinkSocialMediaAsync(string accessToken, string platformName, string url) {
             return base.Channel.LinkSocialMediaAsync(accessToken, platformName, url);
         }
         
@@ -509,11 +613,11 @@ namespace GinRummy.Client.PlayerProfileServiceReference {
             return base.Channel.UnlinkSocialMediaAsync(accessToken, socialMediaId);
         }
         
-        public void ChangeLanguage(string accessToken, string localeCode) {
-            base.Channel.ChangeLanguage(accessToken, localeCode);
+        public GinRummy.Client.PlayerProfileServiceReference.ProfileEditStatus ChangeLanguage(string accessToken, string localeCode) {
+            return base.Channel.ChangeLanguage(accessToken, localeCode);
         }
         
-        public System.Threading.Tasks.Task ChangeLanguageAsync(string accessToken, string localeCode) {
+        public System.Threading.Tasks.Task<GinRummy.Client.PlayerProfileServiceReference.ProfileEditStatus> ChangeLanguageAsync(string accessToken, string localeCode) {
             return base.Channel.ChangeLanguageAsync(accessToken, localeCode);
         }
     }

@@ -86,6 +86,7 @@
     <Compile Include="Entities\Authentication\PlayerAccount.cs" />
     <Compile Include="Entities\PlayerPresence\PlayerPresenceStatus.cs" />
     <Compile Include="Entities\PlayerCustomization\PlayerProfile.cs" />
+    <Compile Include="Entities\PlayerCustomization\ProfileEditStatus.cs" />
     <Compile Include="Entities\PlayerCareer\PlayerStats.cs" />
     <Compile Include="Entities\PlayerModeration\ProhibitedWord.cs" />
     <Compile Include="Entities\PlayerModeration\ProhibitedWordLocale.cs" />
@@ -95,6 +96,7 @@
     <Compile Include="Entities\PlayerModeration\ReasonBanLocale.cs" />
     <Compile Include="Entities\PlayerModeration\RestrictionScope.cs" />
     <Compile Include="Entities\PlayerCustomization\SocialMedia.cs" />
+    <Compile Include="Entities\PlayerCustomization\SocialMediaLinkResult.cs" />
     <Compile Include="Entities\AccountProtection\VerificationCode.cs" />
     <Compile Include="Entities\AccountProtection\VerificationPurpose.cs" />
     <Compile Include="Entities\PlayerModeration\Report.cs" />

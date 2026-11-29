@@ -4,17 +4,17 @@ namespace GinRummy.Application.Ports.Gameplay
 {
     public interface IPlayRoundUseCase
     {
-        void TakeFirstCard(int playerId);
+        bool TakeFirstCard(int playerId);
 
-        void PassFirstCard(int playerId);
+        bool PassFirstCard(int playerId);
 
-        void DrawFromStock(int playerId);
+        bool DrawFromStock(int playerId);
 
-        void DrawFromDiscardPile(int playerId);
+        bool DrawFromDiscardPile(int playerId);
 
-        void Discard(int playerId, Card card);
+        bool Discard(int playerId, Card card);
 
-        void Knock(int playerId, Card discardedCard);
+        bool Knock(int playerId, Card discardedCard);
 
         void ForfeitRound(int playerId);
 
