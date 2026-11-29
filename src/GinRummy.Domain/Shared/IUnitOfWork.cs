@@ -24,7 +24,7 @@ namespace GinRummy.Domain.Shared
 
         IGuestSessionRepository GuestSessionRepository { get; }
 
-        IFriendRepository FriendshipRepository { get; }
+        IFriendshipRepository FriendshipRepository { get; }
 
         IModerationRepository ModerationRepository { get; }
 

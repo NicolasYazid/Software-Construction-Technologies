@@ -68,12 +68,12 @@ namespace GinRummy.Application.UseCases.Friendships
             return sendFriendRequestResult;
         }
 
-        private SendFriendRequestResult CheckRequestToAddressee(IFriendRepository friendRepository, int senderId, int addresseeId)
+        private SendFriendRequestResult CheckRequestToAddressee(IFriendshipRepository friendshipRepository, int senderId, int addresseeId)
         {
             SendFriendRequestResult sendFriendRequestResult = SendFriendRequestResult.WaitingTimeNotOver;
             if (_friendRequestTimeLimits.HasWaitingTimeEnded(senderId, addresseeId))
             {
-                sendFriendRequestResult = FriendRequestRules.CheckNewRequest(friendRepository, senderId, addresseeId);
+                sendFriendRequestResult = FriendRequestRules.CheckNewRequest(friendshipRepository, senderId, addresseeId);
             }
 
             return sendFriendRequestResult;

@@ -51,21 +51,21 @@ namespace GinRummy.Application.UseCases.Friendships
         }
 
         private static bool ApplyAcceptance(
-            IFriendRepository friendRepository,
+            IFriendshipRepository friendshipRepository,
             FriendRequest request,
             RespondFriendRequestResult respondFriendRequestResult)
         {
             bool isFriendshipCreated = false;
             int requesterId = request.RequesterPlayerAccountId;
-            Friendship existingFriendship = friendRepository.FindFriendship(requesterId, request.AddresseePlayerAccountId);
+            Friendship existingFriendship = friendshipRepository.FindFriendship(requesterId, request.AddresseePlayerAccountId);
             if (respondFriendRequestResult != RespondFriendRequestResult.AddresseeFriendLimitReached)
             {
-                friendRepository.RemoveRequest(request.FriendRequestId);
+                friendshipRepository.RemoveRequest(request.FriendRequestId);
             }
 
             if ((respondFriendRequestResult == RespondFriendRequestResult.Accepted) && (existingFriendship == null))
             {
-                friendRepository.AddFriendship(new Friendship(requesterId, request.AddresseePlayerAccountId));
+                friendshipRepository.AddFriendship(new Friendship(requesterId, request.AddresseePlayerAccountId));
                 isFriendshipCreated = true;
             }
 

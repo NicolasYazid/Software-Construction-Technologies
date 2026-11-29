@@ -4,7 +4,7 @@ using GinRummy.Domain.Entities.Friendships;
 
 namespace GinRummy.Domain.Ports.Friendships
 {
-    public interface IFriendRepository
+    public interface IFriendshipRepository
     {
         FriendRequest FindRequest(int requesterPlayerAccountId, int addresseePlayerAccountId);
 

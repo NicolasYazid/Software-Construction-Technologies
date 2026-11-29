@@ -23,7 +23,7 @@ namespace GinRummy.Persistence.Persistence
         private readonly IVerificationCodeRepository _verificationCodeRepository;
         private readonly ILocaleRepository _localeRepository;
         private readonly IGuestSessionRepository _guestSessionRepository;
-        private readonly IFriendRepository _friendshipRepository;
+        private readonly IFriendshipRepository _friendshipRepository;
         private readonly IModerationRepository _moderationRepository;
         private readonly IMessageRepository _messageRepository;
         private readonly IChallengeRepository _challengeRepository;
@@ -40,7 +40,7 @@ namespace GinRummy.Persistence.Persistence
             _verificationCodeRepository = new VerificationCodeRepository(_context);
             _localeRepository = new LocaleRepository(_context);
             _guestSessionRepository = new GuestSessionRepository(_context);
-            _friendshipRepository = new FriendRepository(_context);
+            _friendshipRepository = new FriendshipRepository(_context);
             _moderationRepository = new ModerationRepository(_context);
             _messageRepository = new MessageRepository(_context);
             _challengeRepository = new ChallengeRepository(_context);
@@ -73,7 +73,7 @@ namespace GinRummy.Persistence.Persistence
             get { return _guestSessionRepository; }
         }
 
-        public IFriendRepository FriendshipRepository
+        public IFriendshipRepository FriendshipRepository
         {
             get { return _friendshipRepository; }
         }

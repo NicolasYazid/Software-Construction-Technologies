@@ -10,11 +10,11 @@ using GinRummy.Persistence.Persistence;
 namespace GinRummy.Persistence.Repositories
 {
     /// <summary>
-    /// Fulfils IFriendRepository using Entity Framework against GinRummy_Dev. It always runs on
+    /// Fulfils IFriendshipRepository using Entity Framework against GinRummy_Dev. It always runs on
     /// the context of the unit of work that created it, so its changes share that unit's
     /// transaction.
     /// </summary>
-    public class FriendRepository : IFriendRepository
+    public class FriendshipRepository : IFriendshipRepository
     {
         private readonly GinRummyContext _context;
 
@@ -24,7 +24,7 @@ namespace GinRummy.Persistence.Repositories
         /// </summary>
         /// <param name="context">Context to run every operation on.</param>
         /// <exception cref="ArgumentNullException">Thrown when the context is null.</exception>
-        public FriendRepository(GinRummyContext context)
+        public FriendshipRepository(GinRummyContext context)
         {
             _context = context ?? throw new ArgumentNullException(nameof(context));
         }

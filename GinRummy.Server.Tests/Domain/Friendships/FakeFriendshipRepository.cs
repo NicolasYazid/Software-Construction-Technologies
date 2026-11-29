@@ -6,12 +6,12 @@ using GinRummy.Domain.Ports.Friendships;
 
 namespace GinRummy.Server.Tests.Domain.Friendships
 {
-    public class FakeFriendRepository : IFriendRepository
+    public class FakeFriendshipRepository : IFriendshipRepository
     {
         private readonly List<FriendRequest> _requests;
         private readonly List<Friendship> _friendships;
 
-        public FakeFriendRepository()
+        public FakeFriendshipRepository()
         {
             _requests = new List<FriendRequest>();
             _friendships = new List<Friendship>();
