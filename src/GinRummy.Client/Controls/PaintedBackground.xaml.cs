@@ -25,6 +25,7 @@ namespace GinRummy.Client.Controls
         private const double FramesPerSecond = 12.0;
         private const double FrameInterval = 1.0 / FramesPerSecond;
         private const double DefaultPatternScale = 1.0;
+        private const double PatternScaleTolerance = 0.0001;
         private const int MinimumSideInPixels = 2;
         internal const double BitmapDotsPerInch = 96.0;
         private const double DefaultAspectRatio = 1.0;
@@ -332,7 +333,7 @@ namespace GinRummy.Client.Controls
             }
 
             _lastFrameSeconds = elapsedSeconds;
-            if ((_geometry == null) || !_geometry.PatternScale.Equals(PatternScale))
+            if ((_geometry == null) || (Math.Abs(_geometry.PatternScale - PatternScale) > PatternScaleTolerance))
             {
                 _geometry = BuildGeometry(_pixelWidth, _pixelHeight, PatternScale);
             }

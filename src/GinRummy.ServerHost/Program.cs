@@ -87,7 +87,7 @@ namespace GinRummy.ServerHost
                     loggerFactory.CreateLogger<WcfCallbackDispatcher<IDirectDuelCallback>>());
                 OnlinePlayers<IGameCallback> gameOnlinePlayers = new OnlinePlayers<IGameCallback>(
                     loggerFactory.CreateLogger<WcfCallbackDispatcher<IGameCallback>>());
-                Random deckRandom = new Random();
+                Random deckRandom = new SecureRandom();
                 MatchRegistry matchRegistry = new MatchRegistry(() => StandardDeck.CreateShuffled(deckRandom));
                 RoundAnnouncer roundAnnouncer = new RoundAnnouncer(gameOnlinePlayers);
                 Func<IUnitOfWork> duelUnitOfWorkFactory = () => new EntityFrameworkUnitOfWork(ConnectionStringName);

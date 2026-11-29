@@ -141,6 +141,7 @@
     <Compile Include="Entities\PlayerCustomization\ProfilePictureCommon.cs" />
     <Compile Include="Entities\PlayerModeration\ProhibitedWordDetector.cs" />
     <Compile Include="Entities\PlayerCareer\RankResolver.cs" />
+    <Compile Include="Shared\SecureRandom.cs" />
     <Compile Include="Shared\TypedFieldValidator.cs" />
     <Compile Include="Shared\ValidityPeriod.cs" />
     <Compile Include="Entities\PlayerModeration\BanTerm.cs" />

@@ -51,7 +51,7 @@ namespace GinRummy.Application.UseCases.Authentication
         public GuestAccess LogInAsGuest()
         {
             string temporalDisplayName = GuestNamePrefix
-                + new Random().Next(FirstGuestNumber, GuestNumberLimit).ToString(CultureInfo.InvariantCulture);
+                + new SecureRandom().Next(FirstGuestNumber, GuestNumberLimit).ToString(CultureInfo.InvariantCulture);
             GuestSession guest = _accessPolicy.CreateGuestSession(temporalDisplayName);
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
