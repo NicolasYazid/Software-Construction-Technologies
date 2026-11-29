@@ -7,7 +7,7 @@ using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.Authentication
 {
-    public class SignUpUseCase : ISignUpPort
+    public class SignUpUseCase : ISignUpUseCase
     {
         private readonly Func<IUnitOfWork> _unitOfWorkFactory;
         private readonly AccountRegistrar _accountRegistrar;

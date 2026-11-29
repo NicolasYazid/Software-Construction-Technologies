@@ -2,7 +2,7 @@
 
 namespace GinRummy.Application.Ports.Authentication
 {
-    public interface IEmailVerificationPort
+    public interface IEmailVerificationUseCase
     {
         VerifyEmailResult VerifyEmail(string email, string verificationCode);
 

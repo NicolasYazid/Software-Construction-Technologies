@@ -9,7 +9,7 @@ using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.PlayerCustomization
 {
-    public class ViewPlayerProfileUseCase : IPlayerProfilePort
+    public class ViewPlayerProfileUseCase : IViewPlayerProfileUseCase
     {
         private readonly Func<IUnitOfWork> _unitOfWorkFactory;
         private readonly AccountAccessPolicy _accessPolicy;

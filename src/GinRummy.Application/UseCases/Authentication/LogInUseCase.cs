@@ -9,7 +9,7 @@ using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.Authentication
 {
-    public class LogInUseCase : ILogInPort
+    public class LogInUseCase : ILogInUseCase
     {
         private const string GuestNamePrefix = "Guest_";
         private const int FirstGuestNumber = 1000;

@@ -2,7 +2,7 @@ using GinRummy.Domain.Entities.PlayerCustomization;
 
 namespace GinRummy.Application.Ports.PlayerCustomization
 {
-    public interface IProfileEditPort
+    public interface IEditPlayerProfileUseCase
     {
         EditProfileResult SaveProfileChanges(string accessToken, string username, string bio);
 

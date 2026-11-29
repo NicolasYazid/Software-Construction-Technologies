@@ -2,7 +2,7 @@
 
 namespace GinRummy.Application.Ports.PlayerCustomization
 {
-    public interface IPlayerProfilePort
+    public interface IViewPlayerProfileUseCase
     {
         ViewedPlayerProfile GetPlayerProfile(string accessToken, int publicTag);
     }

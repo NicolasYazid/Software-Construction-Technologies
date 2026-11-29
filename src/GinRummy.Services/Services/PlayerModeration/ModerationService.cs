@@ -13,12 +13,12 @@ namespace GinRummy.Services.Services.PlayerModeration
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.PerCall)]
     public class ModerationService : IModerationService
     {
-        private readonly IMessageReportPort _messageReportPort;
+        private readonly IReportMessageUseCase _reportMessageUseCase;
         private readonly ILogger<ModerationService> _logger;
 
-        public ModerationService(IMessageReportPort messageReportPort, ILogger<ModerationService> logger)
+        public ModerationService(IReportMessageUseCase reportMessageUseCase, ILogger<ModerationService> logger)
         {
-            _messageReportPort = messageReportPort ?? throw new ArgumentNullException(nameof(messageReportPort));
+            _reportMessageUseCase = reportMessageUseCase ?? throw new ArgumentNullException(nameof(reportMessageUseCase));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
@@ -27,7 +27,7 @@ namespace GinRummy.Services.Services.PlayerModeration
             bool isReported;
             try
             {
-                isReported = _messageReportPort.ReportMessage(accessToken, chatMessageId);
+                isReported = _reportMessageUseCase.ReportMessage(accessToken, chatMessageId);
             }
             catch (InvalidAccessTokenException ex)
             {

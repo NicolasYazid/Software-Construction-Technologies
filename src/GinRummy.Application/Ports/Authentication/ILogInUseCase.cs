@@ -2,7 +2,7 @@
 
 namespace GinRummy.Application.Ports.Authentication
 {
-    public interface ILogInPort
+    public interface ILogInUseCase
     {
         LogInSummary LogIn(string email, string password);
 

@@ -18,24 +18,24 @@ namespace GinRummy.Services.Services.Authentication
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.PerCall)]
     public class SignUpService : ISignUpService
     {
-        private readonly ISignUpPort _signUpPort;
-        private readonly IEmailVerificationPort _emailVerificationPort;
+        private readonly ISignUpUseCase _signUpUseCase;
+        private readonly IEmailVerificationUseCase _emailVerificationUseCase;
         private readonly ILogger<SignUpService> _logger;
 
         public SignUpService(
-            ISignUpPort signUpPort,
-            IEmailVerificationPort emailVerificationPort,
+            ISignUpUseCase signUpUseCase,
+            IEmailVerificationUseCase emailVerificationUseCase,
             ILogger<SignUpService> logger)
         {
-            _signUpPort = signUpPort ?? throw new ArgumentNullException(nameof(signUpPort));
-            _emailVerificationPort = emailVerificationPort ?? throw new ArgumentNullException(nameof(emailVerificationPort));
+            _signUpUseCase = signUpUseCase ?? throw new ArgumentNullException(nameof(signUpUseCase));
+            _emailVerificationUseCase = emailVerificationUseCase ?? throw new ArgumentNullException(nameof(emailVerificationUseCase));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
         public SignUpOutcome SignUp(NewAccount newAccount)
         {
             SignUpForm form = SignUpFormMapper.MapToSignUpForm(newAccount);
-            SignUpSummary signUpSummary = _signUpPort.SignUp(form, newAccount?.LocaleCode);
+            SignUpSummary signUpSummary = _signUpUseCase.SignUp(form, newAccount?.LocaleCode);
             LogSignUpResult(signUpSummary);
 
             return SignUpOutcomeMapper.MapToSignUpOutcome(signUpSummary);
@@ -43,7 +43,7 @@ namespace GinRummy.Services.Services.Authentication
 
         public CodeVerificationStatus VerifyEmailByVerificationCode(string email, string verificationCode)
         {
-            VerifyEmailResult verifyEmailResult = _emailVerificationPort.VerifyEmail(email, verificationCode);
+            VerifyEmailResult verifyEmailResult = _emailVerificationUseCase.VerifyEmail(email, verificationCode);
             if (verifyEmailResult == VerifyEmailResult.Verified)
             {
                 _logger.LogInformation("The email {Email} was verified.", email);
@@ -64,7 +64,7 @@ namespace GinRummy.Services.Services.Authentication
             ResendVerificationCodeSummary resendVerificationCodeSummary;
             try
             {
-                resendVerificationCodeSummary = _emailVerificationPort.ResendVerificationCode(email);
+                resendVerificationCodeSummary = _emailVerificationUseCase.ResendVerificationCode(email);
             }
             catch (VerificationEmailNotSentException ex)
             {

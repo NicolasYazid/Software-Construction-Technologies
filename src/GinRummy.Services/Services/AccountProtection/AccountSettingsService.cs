@@ -18,23 +18,24 @@ namespace GinRummy.Services.Services.AccountProtection
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.PerCall)]
     public class AccountSettingsService : IAccountSettingsService
     {
-        private readonly IAccountSettingsPort _accountSettingsPort;
-        private readonly IAccountChangeConfirmationPort _confirmationPort;
+        private readonly IAccountSettingsUseCase _accountSettingsUseCase;
+        private readonly IConfirmAccountChangeUseCase _confirmAccountChangeUseCase;
         private readonly ILogger<AccountSettingsService> _logger;
 
         public AccountSettingsService(
-            IAccountSettingsPort accountSettingsPort,
-            IAccountChangeConfirmationPort confirmationPort,
+            IAccountSettingsUseCase accountSettingsUseCase,
+            IConfirmAccountChangeUseCase confirmAccountChangeUseCase,
             ILogger<AccountSettingsService> logger)
         {
-            _accountSettingsPort = accountSettingsPort ?? throw new ArgumentNullException(nameof(accountSettingsPort));
-            _confirmationPort = confirmationPort ?? throw new ArgumentNullException(nameof(confirmationPort));
+            _accountSettingsUseCase = accountSettingsUseCase ?? throw new ArgumentNullException(nameof(accountSettingsUseCase));
+            _confirmAccountChangeUseCase = confirmAccountChangeUseCase
+                ?? throw new ArgumentNullException(nameof(confirmAccountChangeUseCase));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
         public AccountSettingsDetails GetAccountSettings(string accessToken)
         {
-            PlayerAccount account = RunInSession(() => _accountSettingsPort.GetAccountSettings(accessToken));
+            PlayerAccount account = RunInSession(() => _accountSettingsUseCase.GetAccountSettings(accessToken));
 
             return new AccountSettingsDetails
             {
@@ -46,42 +47,42 @@ namespace GinRummy.Services.Services.AccountProtection
 
         public AccountChangeOutcome RequestTwoFactorActivation(string accessToken)
         {
-            return RunAccountChange(() => _accountSettingsPort.RequestTwoFactorActivation(accessToken));
+            return RunAccountChange(() => _accountSettingsUseCase.RequestTwoFactorActivation(accessToken));
         }
 
         public AccountChangeOutcome ConfirmTwoFactorActivation(string accessToken, string verificationCode)
         {
-            return RunAccountChange(() => _confirmationPort.ConfirmTwoFactorActivation(accessToken, verificationCode));
+            return RunAccountChange(() => _confirmAccountChangeUseCase.ConfirmTwoFactorActivation(accessToken, verificationCode));
         }
 
         public AccountChangeOutcome DisableTwoFactor(string accessToken, string password)
         {
-            return RunAccountChange(() => _accountSettingsPort.DisableTwoFactor(accessToken, password));
+            return RunAccountChange(() => _accountSettingsUseCase.DisableTwoFactor(accessToken, password));
         }
 
         public AccountChangeOutcome RequestPasswordChange(string accessToken, string currentPassword, string newPassword)
         {
-            return RunAccountChange(() => _accountSettingsPort.RequestPasswordChange(accessToken, currentPassword, newPassword));
+            return RunAccountChange(() => _accountSettingsUseCase.RequestPasswordChange(accessToken, currentPassword, newPassword));
         }
 
         public AccountChangeOutcome ConfirmPasswordChange(string accessToken, string newPassword, string verificationCode)
         {
-            return RunAccountChange(() => _confirmationPort.ConfirmPasswordChange(accessToken, newPassword, verificationCode));
+            return RunAccountChange(() => _confirmAccountChangeUseCase.ConfirmPasswordChange(accessToken, newPassword, verificationCode));
         }
 
         public AccountChangeOutcome RequestEmailChange(string accessToken, string newEmail)
         {
-            return RunAccountChange(() => _accountSettingsPort.RequestEmailChange(accessToken, newEmail));
+            return RunAccountChange(() => _accountSettingsUseCase.RequestEmailChange(accessToken, newEmail));
         }
 
         public AccountChangeOutcome ConfirmEmailChange(string accessToken, string newEmail, string verificationCode)
         {
-            return RunAccountChange(() => _confirmationPort.ConfirmEmailChange(accessToken, newEmail, verificationCode));
+            return RunAccountChange(() => _confirmAccountChangeUseCase.ConfirmEmailChange(accessToken, newEmail, verificationCode));
         }
 
         public void ChangeChatFilter(string accessToken, bool isChatFilterEnabled)
         {
-            RunInSession(() => _accountSettingsPort.ChangeChatFilter(accessToken, isChatFilterEnabled));
+            RunInSession(() => _accountSettingsUseCase.ChangeChatFilter(accessToken, isChatFilterEnabled));
         }
 
         private AccountChangeOutcome RunAccountChange(Func<ChangeAccountSummary> accountChange)

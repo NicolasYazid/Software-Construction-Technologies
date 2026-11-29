@@ -2,7 +2,7 @@
 
 namespace GinRummy.Application.Ports.Authentication
 {
-    public interface ISignUpPort
+    public interface ISignUpUseCase
     {
         SignUpSummary SignUp(SignUpForm form, string localeCode);
     }

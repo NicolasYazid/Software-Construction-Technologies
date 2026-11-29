@@ -16,14 +16,18 @@ namespace GinRummy.Services.Services.Authentication
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.PerCall)]
     public class LogInService : ILogInService
     {
-        private readonly ILogInPort _logInPort;
-        private readonly ITwoFactorLogInPort _twoFactorLogInPort;
+        private readonly ILogInUseCase _logInUseCase;
+        private readonly IVerifyTwoFactorLogInUseCase _verifyTwoFactorLogInUseCase;
         private readonly ILogger<LogInService> _logger;
 
-        public LogInService(ILogInPort logInPort, ITwoFactorLogInPort twoFactorLogInPort, ILogger<LogInService> logger)
+        public LogInService(
+            ILogInUseCase logInUseCase,
+            IVerifyTwoFactorLogInUseCase verifyTwoFactorLogInUseCase,
+            ILogger<LogInService> logger)
         {
-            _logInPort = logInPort ?? throw new ArgumentNullException(nameof(logInPort));
-            _twoFactorLogInPort = twoFactorLogInPort ?? throw new ArgumentNullException(nameof(twoFactorLogInPort));
+            _logInUseCase = logInUseCase ?? throw new ArgumentNullException(nameof(logInUseCase));
+            _verifyTwoFactorLogInUseCase = verifyTwoFactorLogInUseCase
+                ?? throw new ArgumentNullException(nameof(verifyTwoFactorLogInUseCase));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
@@ -32,7 +36,7 @@ namespace GinRummy.Services.Services.Authentication
             LogInOutcome outcome;
             try
             {
-                LogInSummary logInSummary = _logInPort.LogIn(email, password);
+                LogInSummary logInSummary = _logInUseCase.LogIn(email, password);
                 LogLogInResult(logInSummary, email);
                 outcome = LogInOutcomeMapper.MapToLogInOutcome(logInSummary);
             }
@@ -47,7 +51,7 @@ namespace GinRummy.Services.Services.Authentication
 
         public LogInOutcome LogInAsGuest()
         {
-            GuestAccess guestAccess = _logInPort.LogInAsGuest();
+            GuestAccess guestAccess = _logInUseCase.LogInAsGuest();
             _logger.LogInformation("Guest {GuestSessionId} entered the lobby.", guestAccess.Guest.GuestSessionId);
 
             return LogInOutcomeMapper.MapToGuestOutcome(guestAccess);
@@ -55,7 +59,7 @@ namespace GinRummy.Services.Services.Authentication
 
         public LogInOutcome VerifyLogInByTwoFactorAuthentication(string email, string verificationCode)
         {
-            LogInSummary logInSummary = _twoFactorLogInPort.VerifyTwoFactorLogIn(email, verificationCode);
+            LogInSummary logInSummary = _verifyTwoFactorLogInUseCase.VerifyTwoFactorLogIn(email, verificationCode);
             LogLogInResult(logInSummary, email);
 
             return LogInOutcomeMapper.MapToLogInOutcome(logInSummary);

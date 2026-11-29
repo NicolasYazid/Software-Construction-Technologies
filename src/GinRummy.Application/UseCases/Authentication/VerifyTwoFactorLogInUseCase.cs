@@ -9,7 +9,7 @@ using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.Authentication
 {
-    public class VerifyTwoFactorLogInUseCase : ITwoFactorLogInPort
+    public class VerifyTwoFactorLogInUseCase : IVerifyTwoFactorLogInUseCase
     {
         private readonly Func<IUnitOfWork> _unitOfWorkFactory;
         private readonly AccountAccessPolicy _accessPolicy;

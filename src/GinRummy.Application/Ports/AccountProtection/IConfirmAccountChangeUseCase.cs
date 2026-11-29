@@ -2,7 +2,7 @@
 
 namespace GinRummy.Application.Ports.AccountProtection
 {
-    public interface IAccountChangeConfirmationPort
+    public interface IConfirmAccountChangeUseCase
     {
         ChangeAccountSummary ConfirmTwoFactorActivation(string accessToken, string verificationCode);
 

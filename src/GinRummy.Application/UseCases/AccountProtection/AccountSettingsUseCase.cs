@@ -8,7 +8,7 @@ using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.AccountProtection
 {
-    public class AccountSettingsUseCase : IAccountSettingsPort
+    public class AccountSettingsUseCase : IAccountSettingsUseCase
     {
         private readonly Func<IUnitOfWork> _unitOfWorkFactory;
         private readonly AccountAccessPolicy _accessPolicy;

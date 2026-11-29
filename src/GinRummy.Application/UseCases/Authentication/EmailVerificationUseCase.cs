@@ -9,7 +9,7 @@ using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.Authentication
 {
-    public class EmailVerificationUseCase : IEmailVerificationPort
+    public class EmailVerificationUseCase : IEmailVerificationUseCase
     {
         private readonly Func<IUnitOfWork> _unitOfWorkFactory;
         private readonly VerificationCodeRedeemer _codeRedeemer;

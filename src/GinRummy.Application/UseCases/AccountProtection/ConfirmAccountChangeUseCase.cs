@@ -8,7 +8,7 @@ using GinRummy.Domain.Shared;
 namespace GinRummy.Application.UseCases.AccountProtection
 {
     // The attempts of a rejected code are saved too, so every confirmation commits whatever its code turned out to be.
-    public class ConfirmAccountChangeUseCase : IAccountChangeConfirmationPort
+    public class ConfirmAccountChangeUseCase : IConfirmAccountChangeUseCase
     {
         private readonly Func<IUnitOfWork> _unitOfWorkFactory;
         private readonly AccountAccessPolicy _accessPolicy;

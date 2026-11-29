@@ -3,7 +3,7 @@ using GinRummy.Domain.Entities.Authentication;
 
 namespace GinRummy.Application.Ports.AccountProtection
 {
-    public interface IAccountSettingsPort
+    public interface IAccountSettingsUseCase
     {
         PlayerAccount GetAccountSettings(string accessToken);
 

@@ -19,17 +19,17 @@ namespace GinRummy.Services.Services.PlayerCustomization
     [ServiceBehavior(InstanceContextMode = InstanceContextMode.PerCall)]
     public class PlayerProfileService : IPlayerProfileService
     {
-        private readonly IPlayerProfilePort _playerProfilePort;
-        private readonly IProfileEditPort _profileEditPort;
+        private readonly IViewPlayerProfileUseCase _viewPlayerProfileUseCase;
+        private readonly IEditPlayerProfileUseCase _editPlayerProfileUseCase;
         private readonly ILogger<PlayerProfileService> _logger;
 
         public PlayerProfileService(
-            IPlayerProfilePort playerProfilePort,
-            IProfileEditPort profileEditPort,
+            IViewPlayerProfileUseCase viewPlayerProfileUseCase,
+            IEditPlayerProfileUseCase editPlayerProfileUseCase,
             ILogger<PlayerProfileService> logger)
         {
-            _playerProfilePort = playerProfilePort ?? throw new ArgumentNullException(nameof(playerProfilePort));
-            _profileEditPort = profileEditPort ?? throw new ArgumentNullException(nameof(profileEditPort));
+            _viewPlayerProfileUseCase = viewPlayerProfileUseCase ?? throw new ArgumentNullException(nameof(viewPlayerProfileUseCase));
+            _editPlayerProfileUseCase = editPlayerProfileUseCase ?? throw new ArgumentNullException(nameof(editPlayerProfileUseCase));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
@@ -37,7 +37,7 @@ namespace GinRummy.Services.Services.PlayerCustomization
         public PlayerProfileDetails GetPlayerProfile(string accessToken, int publicTag)
         {
             ViewedPlayerProfile viewedProfile = null;
-            RunInSession(() => viewedProfile = _playerProfilePort.GetPlayerProfile(accessToken, publicTag));
+            RunInSession(() => viewedProfile = _viewPlayerProfileUseCase.GetPlayerProfile(accessToken, publicTag));
             PlayerProfileDetails details = null;
             if (viewedProfile == null)
             {
@@ -54,7 +54,7 @@ namespace GinRummy.Services.Services.PlayerCustomization
         public ProfileEditStatus SaveProfileChanges(string accessToken, string username, string bio)
         {
             EditProfileResult editProfileResult = EditProfileResult.Done;
-            RunInSession(() => editProfileResult = _profileEditPort.SaveProfileChanges(accessToken, username, bio));
+            RunInSession(() => editProfileResult = _editPlayerProfileUseCase.SaveProfileChanges(accessToken, username, bio));
 
             return MapStatus(editProfileResult);
         }
@@ -62,7 +62,7 @@ namespace GinRummy.Services.Services.PlayerCustomization
         public byte[] GetProfilePicture(string accessToken, int publicTag)
         {
             byte[] picture = Array.Empty<byte>();
-            RunInSession(() => picture = _profileEditPort.GetProfilePicture(accessToken, publicTag));
+            RunInSession(() => picture = _editPlayerProfileUseCase.GetProfilePicture(accessToken, publicTag));
 
             return picture;
         }
@@ -70,20 +70,20 @@ namespace GinRummy.Services.Services.PlayerCustomization
         public ProfileEditStatus ChangeProfilePicture(string accessToken, byte[] picture)
         {
             EditProfileResult editProfileResult = EditProfileResult.Done;
-            RunInSession(() => editProfileResult = _profileEditPort.ChangeProfilePicture(accessToken, picture));
+            RunInSession(() => editProfileResult = _editPlayerProfileUseCase.ChangeProfilePicture(accessToken, picture));
 
             return MapStatus(editProfileResult);
         }
 
         public void RemoveProfilePicture(string accessToken)
         {
-            RunInSession(() => _profileEditPort.RemoveProfilePicture(accessToken));
+            RunInSession(() => _editPlayerProfileUseCase.RemoveProfilePicture(accessToken));
         }
 
         public SocialLinkOutcome LinkSocialMedia(string accessToken, string platformName, string url)
         {
             LinkSocialMediaSummary linkSocialMediaSummary = null;
-            RunInSession(() => linkSocialMediaSummary = _profileEditPort.LinkSocialMedia(accessToken, platformName, url));
+            RunInSession(() => linkSocialMediaSummary = _editPlayerProfileUseCase.LinkSocialMedia(accessToken, platformName, url));
             SocialLinkOutcome outcome = new SocialLinkOutcome { Status = MapStatus(linkSocialMediaSummary.EditProfileResult) };
             if (linkSocialMediaSummary.Link != null)
             {
@@ -95,13 +95,13 @@ namespace GinRummy.Services.Services.PlayerCustomization
 
         public void UnlinkSocialMedia(string accessToken, int socialMediaId)
         {
-            RunInSession(() => _profileEditPort.UnlinkSocialMedia(accessToken, socialMediaId));
+            RunInSession(() => _editPlayerProfileUseCase.UnlinkSocialMedia(accessToken, socialMediaId));
         }
 
         public ProfileEditStatus ChangeLanguage(string accessToken, string localeCode)
         {
             EditProfileResult editProfileResult = EditProfileResult.Done;
-            RunInSession(() => editProfileResult = _profileEditPort.ChangeLanguage(accessToken, localeCode));
+            RunInSession(() => editProfileResult = _editPlayerProfileUseCase.ChangeLanguage(accessToken, localeCode));
 
             return MapStatus(editProfileResult);
         }

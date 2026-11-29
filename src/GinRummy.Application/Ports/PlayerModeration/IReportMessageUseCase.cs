@@ -1,6 +1,6 @@
 ﻿namespace GinRummy.Application.Ports.PlayerModeration
 {
-    public interface IMessageReportPort
+    public interface IReportMessageUseCase
     {
         bool ReportMessage(string accessToken, int chatMessageId);
     }

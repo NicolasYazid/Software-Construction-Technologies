@@ -2,7 +2,7 @@
 
 namespace GinRummy.Application.Ports.Authentication
 {
-    public interface ITwoFactorLogInPort
+    public interface IVerifyTwoFactorLogInUseCase
     {
         LogInSummary VerifyTwoFactorLogIn(string email, string verificationCode);
     }

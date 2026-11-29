@@ -10,7 +10,7 @@ using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.PlayerCustomization
 {
-    public class EditPlayerProfileUseCase : IProfileEditPort
+    public class EditPlayerProfileUseCase : IEditPlayerProfileUseCase
     {
         private readonly Func<IUnitOfWork> _unitOfWorkFactory;
         private readonly AccountAccessPolicy _accessPolicy;

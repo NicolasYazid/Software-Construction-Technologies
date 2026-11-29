@@ -8,7 +8,7 @@ using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.PlayerModeration
 {
-    public class ReportMessageUseCase : IMessageReportPort
+    public class ReportMessageUseCase : IReportMessageUseCase
     {
         private readonly Func<IUnitOfWork> _unitOfWorkFactory;
         private readonly AccountAccessPolicy _accessPolicy;
