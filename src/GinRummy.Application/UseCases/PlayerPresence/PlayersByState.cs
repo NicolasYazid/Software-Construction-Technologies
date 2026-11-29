@@ -4,9 +4,9 @@ using GinRummy.Domain.Entities.Authentication;
 
 namespace GinRummy.Application.UseCases.PlayerPresence
 {
-    public class PlayersByStatus
+    public class PlayersByState
     {
-        public PlayersByStatus(
+        public PlayersByState(
             IList<RankedPlayer> players,
             IList<AccessTokenOwner> onlineOwners,
             IList<int> friendPlayerAccountIds)

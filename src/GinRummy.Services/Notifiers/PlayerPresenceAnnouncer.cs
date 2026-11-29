@@ -58,7 +58,7 @@ namespace GinRummy.Services.Notifiers
             return onlinePlayers;
         }
 
-        public void SendCurrentPresenceStatusOfPlayers(AccessTokenOwner playerToNotify, PlayersByStatus lists)
+        public void SendCurrentPresenceStateOfPlayers(AccessTokenOwner playerToNotify, PlayersByState lists)
         {
             PlayerConnection playerConnection = FindPlayerConnection(playerToNotify);
 
@@ -67,7 +67,7 @@ namespace GinRummy.Services.Notifiers
                 return;
             }
 
-            playerConnection.SendCurrentStatus(PlayerPresenceMapper.MapToPlayerPresenceReport(lists));
+            playerConnection.SendCurrentState(PlayerPresenceMapper.MapToPlayerPresenceReport(lists));
         }
 
         public void SendPlayerPresenceChange(AccessTokenOwner playerToNotify, PlayerPresenceChange change)

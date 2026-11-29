@@ -5,7 +5,7 @@ namespace GinRummy.Application.Ports.PlayerPresence
 {
     public interface IPlayerPresenceAnnouncer
     {
-        void SendCurrentPresenceStatusOfPlayers(AccessTokenOwner playerToNotify, PlayersByStatus lists);
+        void SendCurrentPresenceStateOfPlayers(AccessTokenOwner playerToNotify, PlayersByState lists);
 
         void SendPlayerPresenceChange(AccessTokenOwner playerToNotify, PlayerPresenceChange change);
     }

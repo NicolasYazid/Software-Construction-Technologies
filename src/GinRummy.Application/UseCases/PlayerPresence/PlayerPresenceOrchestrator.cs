@@ -48,39 +48,39 @@ namespace GinRummy.Application.UseCases.PlayerPresence
             return owner;
         }
 
-        public void AnnouncePlayerStatus(
-            AccessTokenOwner playerWithNewStatus,
+        public void AnnouncePlayerState(
+            AccessTokenOwner playerWithNewState,
             PlayerPresenceState playerPresenceState,
             IList<OnlinePlayer> onlinePlayers)
         {
-            RankedPlayer rankedPlayerWithNewStatus;
+            RankedPlayer rankedPlayerWithNewState;
             IList<int> friendPlayerAccountIds;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                rankedPlayerWithNewStatus = FindRankedPlayer(unitOfWork, playerWithNewStatus);
-                friendPlayerAccountIds = GetFriendPlayerAccountIds(unitOfWork, playerWithNewStatus);
+                rankedPlayerWithNewState = FindRankedPlayer(unitOfWork, playerWithNewState);
+                friendPlayerAccountIds = GetFriendPlayerAccountIds(unitOfWork, playerWithNewState);
             }
 
-            if (rankedPlayerWithNewStatus == null)
+            if (rankedPlayerWithNewState == null)
             {
                 return;
             }
 
             foreach (OnlinePlayer onlinePlayer in onlinePlayers)
             {
-                if (!onlinePlayer.AccessTokenOwner.Equals(playerWithNewStatus))
+                if (!onlinePlayer.AccessTokenOwner.Equals(playerWithNewState))
                 {
                     bool isFriend = onlinePlayer.AccessTokenOwner.PlayerAccountId.HasValue
                         && friendPlayerAccountIds.Contains(onlinePlayer.AccessTokenOwner.PlayerAccountId.Value)
                         ? true
                         : false;
-                    PlayerPresenceChange change = new PlayerPresenceChange(rankedPlayerWithNewStatus, playerPresenceState, isFriend);
+                    PlayerPresenceChange change = new PlayerPresenceChange(rankedPlayerWithNewState, playerPresenceState, isFriend);
                     _announcer.SendPlayerPresenceChange(onlinePlayer.AccessTokenOwner, change);
                 }
             }
         }
 
-        public void ReportCurrentPresenceStatusOfPlayers(AccessTokenOwner subscriber, IList<OnlinePlayer> onlinePlayers)
+        public void ReportCurrentPresenceStateOfPlayers(AccessTokenOwner subscriber, IList<OnlinePlayer> onlinePlayers)
         {
             IList<PlayerProfile> registeredPlayers;
             IList<PlayerStats> allStats;
@@ -99,9 +99,9 @@ namespace GinRummy.Application.UseCases.PlayerPresence
             IList<PlayerProfile> otherPlayers = GetPlayersExcept(registeredPlayers, subscriber);
             IList<RankedPlayer> rankedPlayers = RankPlayers(otherPlayers, allStats, ranks).Concat(onlineGuests).ToList();
             IList<AccessTokenOwner> onlineOwners = GetOnlineOwners(onlinePlayers);
-            PlayersByStatus lists = new PlayersByStatus(rankedPlayers, onlineOwners, friendPlayerAccountIds);
+            PlayersByState lists = new PlayersByState(rankedPlayers, onlineOwners, friendPlayerAccountIds);
 
-            _announcer.SendCurrentPresenceStatusOfPlayers(subscriber, lists);
+            _announcer.SendCurrentPresenceStateOfPlayers(subscriber, lists);
         }
 
         private RankedPlayer FindRankedPlayer(IUnitOfWork unitOfWork, AccessTokenOwner owner)

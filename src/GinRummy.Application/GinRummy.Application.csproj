@@ -64,7 +64,7 @@
     <Compile Include="UseCases\PlayerPresence\OnlinePlayer.cs" />
     <Compile Include="UseCases\PlayerPresence\PlayerPresenceChange.cs" />
     <Compile Include="UseCases\PlayerPresence\PlayerPresenceOrchestrator.cs" />
-    <Compile Include="UseCases\PlayerPresence\PlayersByStatus.cs" />
+    <Compile Include="UseCases\PlayerPresence\PlayersByState.cs" />
     <Compile Include="UseCases\PlayerPresence\RankedPlayer.cs" />
     <Compile Include="Ports\Gameplay\IPlayRoundUseCase.cs" />
     <Compile Include="Ports\Gameplay\IMatchRecorder.cs" />

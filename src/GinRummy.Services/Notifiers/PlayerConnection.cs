@@ -34,7 +34,7 @@ namespace GinRummy.Services.Notifiers
 
         public PlayerPresenceState PlayerPresenceState { get; private set; }
 
-        public void SendCurrentStatus(PlayerPresenceReport report)
+        public void SendCurrentState(PlayerPresenceReport report)
         {
             AddNotice(() => _callback.OnCurrentStatusOfPlayersReported(report));
         }

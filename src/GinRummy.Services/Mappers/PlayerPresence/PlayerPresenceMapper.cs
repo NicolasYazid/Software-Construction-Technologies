@@ -9,7 +9,7 @@ namespace GinRummy.Services.Mappers.PlayerPresence
 {
     public static class PlayerPresenceMapper
     {
-        public static PlayerPresenceReport MapToPlayerPresenceReport(PlayersByStatus lists)
+        public static PlayerPresenceReport MapToPlayerPresenceReport(PlayersByState lists)
         {
             PlayerPresenceReport report = new PlayerPresenceReport
             {
