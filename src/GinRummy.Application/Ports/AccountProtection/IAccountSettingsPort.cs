@@ -7,13 +7,13 @@ namespace GinRummy.Application.Ports.AccountProtection
     {
         PlayerAccount GetAccountSettings(string accessToken);
 
-        AccountChangeResult RequestTwoFactorActivation(string accessToken);
+        ChangeAccountSummary RequestTwoFactorActivation(string accessToken);
 
-        AccountChangeResult DisableTwoFactor(string accessToken, string password);
+        ChangeAccountSummary DisableTwoFactor(string accessToken, string password);
 
-        AccountChangeResult RequestPasswordChange(string accessToken, string currentPassword, string newPassword);
+        ChangeAccountSummary RequestPasswordChange(string accessToken, string currentPassword, string newPassword);
 
-        AccountChangeResult RequestEmailChange(string accessToken, string newEmail);
+        ChangeAccountSummary RequestEmailChange(string accessToken, string newEmail);
 
         void ChangeChatFilter(string accessToken, bool isChatFilterEnabled);
     }

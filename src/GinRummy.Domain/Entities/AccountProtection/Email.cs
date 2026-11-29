@@ -19,12 +19,12 @@ namespace GinRummy.Domain.Entities.AccountProtection
 
             ValidateVerificationCodeId(verificationCodeId);
             ValidateDestinationAddress(destinationAddress);
-            ValidateDeliveryStatus(delivery.DeliveryStatus);
+            ValidateDeliveryStatus(delivery.SendEmailResult);
 
             VerificationCodeId = verificationCodeId;
             DestinationAddress = destinationAddress.Trim();
             SendAt = delivery.SendAt;
-            DeliveryStatusName = delivery.DeliveryStatus.ToString();
+            DeliveryStatusName = delivery.SendEmailResult.ToString();
         }
 
         protected Email()
@@ -41,9 +41,9 @@ namespace GinRummy.Domain.Entities.AccountProtection
 
         public string DeliveryStatusName { get; private set; }
 
-        public EmailDeliveryStatus DeliveryStatus
+        public SendEmailResult SendEmailResult
         {
-            get { return (EmailDeliveryStatus)Enum.Parse(typeof(EmailDeliveryStatus), DeliveryStatusName); }
+            get { return (SendEmailResult)Enum.Parse(typeof(SendEmailResult), DeliveryStatusName); }
         }
 
         private static void ValidateVerificationCodeId(int verificationCodeId)
@@ -67,11 +67,11 @@ namespace GinRummy.Domain.Entities.AccountProtection
             }
         }
 
-        private static void ValidateDeliveryStatus(EmailDeliveryStatus deliveryStatus)
+        private static void ValidateDeliveryStatus(SendEmailResult sendEmailResult)
         {
-            if (!Enum.IsDefined(typeof(EmailDeliveryStatus), deliveryStatus))
+            if (!Enum.IsDefined(typeof(SendEmailResult), sendEmailResult))
             {
-                throw new ArgumentOutOfRangeException(nameof(deliveryStatus), "Delivery status is not valid.");
+                throw new ArgumentOutOfRangeException(nameof(sendEmailResult), "Delivery status is not valid.");
             }
         }
     }

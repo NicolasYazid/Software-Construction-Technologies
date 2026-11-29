@@ -56,7 +56,7 @@ namespace GinRummy.Domain
 
         public int CurrentPlayerId { get; private set; }
         public TurnPhase Phase { get; private set; }
-        public RoundResult Result { get; private set; }
+        public RoundSummary RoundSummary { get; private set; }
         public Card CardTakenFromDiscardPile { get; private set; }
 
         public int DefenderDeadwood
@@ -161,7 +161,7 @@ namespace GinRummy.Domain
                 PutOnDiscardPile(FindHand(playerId), card);
                 if (_stock.Count <= RoundRules.StockCardsToVoid)
                 {
-                    Result = new RoundResult(null, 0, RoundOutcome.Void);
+                    RoundSummary = new RoundSummary(null, 0, RoundResult.Void);
                     Phase = TurnPhase.Finished;
                 }
                 else
@@ -200,7 +200,7 @@ namespace GinRummy.Domain
         }
 
         // The server lays down the defender hand right after the knock, so a wrong call is a defect and not a move of the player.
-        public RoundResult LayDownDefenderHand(int playerId, IList<IList<Card>> melds)
+        public RoundSummary LayDownDefenderHand(int playerId, IList<IList<Card>> melds)
         {
             if (melds == null)
             {
@@ -213,10 +213,10 @@ namespace GinRummy.Domain
             }
 
             List<Card> hand = FindHand(playerId);
-            Result = _knockedHand.ResolveDefense(playerId, FindUnmatchedCards(hand, melds));
+            RoundSummary = _knockedHand.ResolveDefense(playerId, FindUnmatchedCards(hand, melds));
             Phase = TurnPhase.Finished;
 
-            return Result;
+            return RoundSummary;
         }
 
         private void Deal(Queue<Card> deck)

@@ -12,9 +12,6 @@ using GinRummy.Services.Services.Shared;
 using Microsoft.Extensions.Logging;
 
 using CodeVerificationStatus = GinRummy.Contracts.DataContracts.Authentication.CodeVerificationStatus;
-using DomainCodeRequestStatus = GinRummy.Domain.Entities.Authentication.CodeRequestStatus;
-using DomainCodeVerificationStatus = GinRummy.Domain.Entities.Authentication.CodeVerificationStatus;
-using DomainSignUpStatus = GinRummy.Domain.Entities.Authentication.SignUpStatus;
 
 namespace GinRummy.Services.Services.Authentication
 {
@@ -38,33 +35,36 @@ namespace GinRummy.Services.Services.Authentication
         public SignUpOutcome SignUp(NewAccount newAccount)
         {
             SignUpForm form = SignUpFormMapper.MapToSignUpForm(newAccount);
-            SignUpResult result = _signUpPort.SignUp(form, newAccount?.LocaleCode);
-            LogSignUpResult(result);
+            SignUpSummary signUpSummary = _signUpPort.SignUp(form, newAccount?.LocaleCode);
+            LogSignUpResult(signUpSummary);
 
-            return SignUpOutcomeMapper.MapToSignUpOutcome(result);
+            return SignUpOutcomeMapper.MapToSignUpOutcome(signUpSummary);
         }
 
         public CodeVerificationStatus VerifyEmailByVerificationCode(string email, string verificationCode)
         {
-            DomainCodeVerificationStatus status = _emailVerificationPort.VerifyEmail(email, verificationCode);
-            if (status == DomainCodeVerificationStatus.Verified)
+            VerifyEmailResult verifyEmailResult = _emailVerificationPort.VerifyEmail(email, verificationCode);
+            if (verifyEmailResult == VerifyEmailResult.Verified)
             {
                 _logger.LogInformation("The email {Email} was verified.", email);
             }
             else
             {
-                _logger.LogInformation("The verification of the email {Email} was refused as {Status}.", email, status);
+                _logger.LogInformation(
+                    "The verification of the email {Email} was refused as {VerifyEmailResult}.",
+                    email,
+                    verifyEmailResult);
             }
 
-            return SignUpOutcomeMapper.MapToCodeVerificationStatus(status);
+            return SignUpOutcomeMapper.MapToCodeVerificationStatus(verifyEmailResult);
         }
 
         public CodeRequestOutcome ResendVerificationCode(string email)
         {
-            CodeRequestResult result;
+            ResendVerificationCodeSummary resendVerificationCodeSummary;
             try
             {
-                result = _emailVerificationPort.ResendVerificationCode(email);
+                resendVerificationCodeSummary = _emailVerificationPort.ResendVerificationCode(email);
             }
             catch (VerificationEmailNotSentException ex)
             {
@@ -72,38 +72,41 @@ namespace GinRummy.Services.Services.Authentication
                 throw ServiceFaultCommon.CreateServiceFault(ServiceFaultCode.CodeNotSent);
             }
 
-            if (result.Status == DomainCodeRequestStatus.Sent)
+            if (resendVerificationCodeSummary.ResendVerificationCodeResult == ResendVerificationCodeResult.Sent)
             {
                 _logger.LogInformation("A new code that verifies the email {Email} was requested.", email);
             }
             else
             {
-                _logger.LogInformation("A new code for the email {Email} was refused as {Status}.", email, result.Status);
+                _logger.LogInformation(
+                    "A new code for the email {Email} was refused as {ResendVerificationCodeResult}.",
+                    email,
+                    resendVerificationCodeSummary.ResendVerificationCodeResult);
             }
 
-            return SignUpOutcomeMapper.MapToCodeRequestOutcome(result);
+            return SignUpOutcomeMapper.MapToCodeRequestOutcome(resendVerificationCodeSummary);
         }
 
-        private void LogSignUpResult(SignUpResult result)
+        private void LogSignUpResult(SignUpSummary signUpSummary)
         {
-            if (result.Status != DomainSignUpStatus.Created)
+            if (signUpSummary.SignUpResult != SignUpResult.Created)
             {
                 _logger.LogInformation(
-                    "A sign-up from {Caller} was refused as {Status}.",
+                    "A sign-up from {Caller} was refused as {SignUpResult}.",
                     CallerAddressCommon.DescribeCaller(),
-                    result.Status);
+                    signUpSummary.SignUpResult);
             }
-            else if (result.IsVerificationCodeSent)
+            else if (signUpSummary.IsVerificationCodeSent)
             {
                 _logger.LogInformation(
                     "Player {PlayerAccountId} created an account and was emailed its code.",
-                    result.Account.PlayerAccountId);
+                    signUpSummary.Account.PlayerAccountId);
             }
             else
             {
                 _logger.LogError(
                     "Player {PlayerAccountId} created an account, but its code could not be emailed.",
-                    result.Account.PlayerAccountId);
+                    signUpSummary.Account.PlayerAccountId);
             }
         }
     }

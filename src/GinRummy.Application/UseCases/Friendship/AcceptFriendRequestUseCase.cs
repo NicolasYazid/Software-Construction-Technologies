@@ -20,9 +20,9 @@ namespace GinRummy.Application.UseCases.Friendship
             _friendshipAnnouncer = friendshipAnnouncer ?? throw new ArgumentNullException(nameof(friendshipAnnouncer));
         }
 
-        public FriendRequestResponseResult AcceptFriendRequest(int addresseeId, int friendRequestId)
+        public RespondFriendRequestResult AcceptFriendRequest(int addresseeId, int friendRequestId)
         {
-            FriendRequestResponseResult result = FriendRequestResponseResult.RequestNotFound;
+            RespondFriendRequestResult respondFriendRequestResult = RespondFriendRequestResult.RequestNotFound;
             bool isFriendShipCreated = false;
             PlayerProfile requesterProfile = null;
             PlayerProfile addresseeProfile;
@@ -32,8 +32,11 @@ namespace GinRummy.Application.UseCases.Friendship
                 FriendRequest request = unitOfWork.Friends.FindRequestById(friendRequestId);
                 if ((request != null) && (request.AddresseePlayerAccountId == addresseeId))
                 {
-                    result = FriendRequestRules.CheckAcceptance(unitOfWork.Friends, request.RequesterPlayerAccountId, addresseeId);
-                    isFriendShipCreated = ApplyAcceptance(unitOfWork.Friends, request, result);
+                    respondFriendRequestResult = FriendRequestRules.CheckAcceptance(
+                        unitOfWork.Friends,
+                        request.RequesterPlayerAccountId,
+                        addresseeId);
+                    isFriendShipCreated = ApplyAcceptance(unitOfWork.Friends, request, respondFriendRequestResult);
                     requesterProfile = unitOfWork.PlayerAccounts.FindProfileByPlayerAccountId(request.RequesterPlayerAccountId);
                     unitOfWork.Commit();
                 }
@@ -44,20 +47,23 @@ namespace GinRummy.Application.UseCases.Friendship
                 _friendshipAnnouncer.AnnounceFriendshipCreated(requesterProfile, addresseeProfile);
             }
 
-            return result;
+            return respondFriendRequestResult;
         }
 
-        private static bool ApplyAcceptance(IFriendRepository friendRepository, FriendRequest request, FriendRequestResponseResult result)
+        private static bool ApplyAcceptance(
+            IFriendRepository friendRepository,
+            FriendRequest request,
+            RespondFriendRequestResult respondFriendRequestResult)
         {
             bool isFriendShipCreated = false;
             int requesterId = request.RequesterPlayerAccountId;
             FriendShip existingFriendShip = friendRepository.FindFriendShip(requesterId, request.AddresseePlayerAccountId);
-            if (result != FriendRequestResponseResult.AddresseeFriendLimitReached)
+            if (respondFriendRequestResult != RespondFriendRequestResult.AddresseeFriendLimitReached)
             {
                 friendRepository.RemoveRequest(request.FriendRequestId);
             }
 
-            if ((result == FriendRequestResponseResult.Accepted) && (existingFriendShip == null))
+            if ((respondFriendRequestResult == RespondFriendRequestResult.Accepted) && (existingFriendShip == null))
             {
                 friendRepository.AddFriendShip(new FriendShip(requesterId, request.AddresseePlayerAccountId));
                 isFriendShipCreated = true;

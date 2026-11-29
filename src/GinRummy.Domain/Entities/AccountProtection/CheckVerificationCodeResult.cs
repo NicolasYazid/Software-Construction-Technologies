@@ -1,6 +1,6 @@
 ﻿namespace GinRummy.Domain.Entities.AccountProtection
 {
-    public enum VerificationCodeCheckResult
+    public enum CheckVerificationCodeResult
     {
         Valid,
 

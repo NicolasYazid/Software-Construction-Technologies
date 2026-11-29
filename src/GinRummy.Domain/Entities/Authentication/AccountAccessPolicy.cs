@@ -35,12 +35,12 @@ namespace GinRummy.Domain.Entities.Authentication
         /// <param name="account">The account that is signing in.</param>
         /// <param name="bans">The bans of the account.</param>
         /// <returns>The rejection of the sign-in, or null when the account can enter.</returns>
-        public LogInResult FindAccessRejection(PlayerAccount account, IEnumerable<Ban> bans)
+        public LogInSummary FindAccessRejection(PlayerAccount account, IEnumerable<Ban> bans)
         {
-            LogInResult rejection = null;
+            LogInSummary logInSummary = null;
             if (!account.IsEmailVerified)
             {
-                rejection = LogInResult.ForRejected(LogInStatus.EmailNotVerified);
+                logInSummary = LogInSummary.ForRejected(LogInResult.EmailNotVerified);
             }
             else
             {
@@ -48,11 +48,11 @@ namespace GinRummy.Domain.Entities.Authentication
                 if (blockingBan != null)
                 {
                     string reasonName = blockingBan.ReasonBan.GetNameFor(account.PlayerPreferences.LocaleId);
-                    rejection = LogInResult.ForBanned(reasonName, blockingBan.ExpiresAt);
+                    logInSummary = LogInSummary.ForBanned(reasonName, blockingBan.ExpiresAt);
                 }
             }
 
-            return rejection;
+            return logInSummary;
         }
 
         public AccessToken GrantAccess(PlayerAccount account)
@@ -64,19 +64,19 @@ namespace GinRummy.Domain.Entities.Authentication
             return _tokenSigner.Sign(AccessTokenOwner.OfPlayerAccount(account.PlayerAccountId), signedInAt, expiresAt);
         }
 
-        public AccountChangeStatus FindNewPasswordRejection(PlayerAccount account, string newPassword)
+        public ChangeAccountResult FindNewPasswordRejection(PlayerAccount account, string newPassword)
         {
-            AccountChangeStatus status = AccountChangeStatus.Done;
+            ChangeAccountResult changeAccountResult = ChangeAccountResult.Done;
             if (Password.GetUnmetRequirements(newPassword).Count > 0)
             {
-                status = AccountChangeStatus.WeakPassword;
+                changeAccountResult = ChangeAccountResult.WeakPassword;
             }
             else if (_passwordHasher.VerifyPassword(newPassword, account.PasswordHash))
             {
-                status = AccountChangeStatus.SamePassword;
+                changeAccountResult = ChangeAccountResult.SamePassword;
             }
 
-            return status;
+            return changeAccountResult;
         }
 
         public void ReplacePassword(PlayerAccount account, string newPassword)

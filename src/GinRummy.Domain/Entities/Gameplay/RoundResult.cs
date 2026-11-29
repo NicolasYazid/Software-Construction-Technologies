@@ -1,16 +1,10 @@
 ﻿namespace GinRummy.Domain
 {
-    public sealed class RoundResult
+    public enum RoundResult
     {
-        public RoundResult(int? winnerId, int points, RoundOutcome outcome)
-        {
-            WinnerId = winnerId;
-            Points = points;
-            Outcome = outcome;
-        }
-
-        public int? WinnerId { get; private set; }
-        public int Points { get; private set; }
-        public RoundOutcome Outcome { get; private set; }
+        Knock,
+        Gin,
+        Undercut,
+        Void
     }
 }

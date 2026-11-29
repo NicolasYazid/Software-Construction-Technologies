@@ -12,65 +12,65 @@ namespace GinRummy.Domain.Entities.Friendship
         public static readonly TimeSpan RequestCountingPeriod = TimeSpan.FromMinutes(1);
         public static readonly TimeSpan WaitingTimeAfterRejectionOrRemoval = TimeSpan.FromMinutes(2);
 
-        public static FriendRequestResult CheckNewRequest(IFriendRepository friendRepository, int senderId, int addresseeId)
+        public static SendFriendRequestResult CheckNewRequest(IFriendRepository friendRepository, int senderId, int addresseeId)
         {
             if (friendRepository == null)
             {
                 throw new ArgumentNullException(nameof(friendRepository));
             }
 
-            FriendRequestResult result = FriendRequestResult.Sent;
+            SendFriendRequestResult sendFriendRequestResult = SendFriendRequestResult.Sent;
             if (senderId == addresseeId)
             {
-                result = FriendRequestResult.SelfRequest;
+                sendFriendRequestResult = SendFriendRequestResult.SelfRequest;
             }
             else if (friendRepository.FindFriendShip(senderId, addresseeId) != null)
             {
-                result = FriendRequestResult.AlreadyFriends;
+                sendFriendRequestResult = SendFriendRequestResult.AlreadyFriends;
             }
             else if (friendRepository.FindRequest(senderId, addresseeId) != null)
             {
-                result = FriendRequestResult.RequestAlreadySent;
+                sendFriendRequestResult = SendFriendRequestResult.RequestAlreadySent;
             }
             else if (friendRepository.FindRequest(addresseeId, senderId) != null)
             {
-                result = FriendRequestResult.IncomingRequestExists;
+                sendFriendRequestResult = SendFriendRequestResult.IncomingRequestExists;
             }
             else if (friendRepository.CountFriendShipsOf(senderId) >= MaxFriendsPerPlayer)
             {
-                result = FriendRequestResult.SenderFriendLimitReached;
+                sendFriendRequestResult = SendFriendRequestResult.SenderFriendLimitReached;
             }
             else if (friendRepository.CountFriendShipsOf(addresseeId) >= MaxFriendsPerPlayer)
             {
-                result = FriendRequestResult.AddresseeFriendLimitReached;
+                sendFriendRequestResult = SendFriendRequestResult.AddresseeFriendLimitReached;
             }
             else if (friendRepository.CountRequestsReceivedBy(addresseeId) >= MaxPendingRequestsPerPlayer)
             {
-                result = FriendRequestResult.AddresseeHasTooManyRequests;
+                sendFriendRequestResult = SendFriendRequestResult.AddresseeHasTooManyRequests;
             }
 
-            return result;
+            return sendFriendRequestResult;
         }
 
-        public static FriendRequestResponseResult CheckAcceptance(IFriendRepository friendRepository, int requesterId, int addresseeId)
+        public static RespondFriendRequestResult CheckAcceptance(IFriendRepository friendRepository, int requesterId, int addresseeId)
         {
             if (friendRepository == null)
             {
                 throw new ArgumentNullException(nameof(friendRepository));
             }
 
-            FriendRequestResponseResult result = FriendRequestResponseResult.Accepted;
+            RespondFriendRequestResult respondFriendRequestResult = RespondFriendRequestResult.Accepted;
             bool hasFriendship = friendRepository.FindFriendShip(requesterId, addresseeId) != null ? true : false;
             if (!hasFriendship && (friendRepository.CountFriendShipsOf(requesterId) >= MaxFriendsPerPlayer))
             {
-                result = FriendRequestResponseResult.RequesterFriendLimitReached;
+                respondFriendRequestResult = RespondFriendRequestResult.RequesterFriendLimitReached;
             }
             else if (!hasFriendship && (friendRepository.CountFriendShipsOf(addresseeId) >= MaxFriendsPerPlayer))
             {
-                result = FriendRequestResponseResult.AddresseeFriendLimitReached;
+                respondFriendRequestResult = RespondFriendRequestResult.AddresseeFriendLimitReached;
             }
 
-            return result;
+            return respondFriendRequestResult;
         }
     }
 }

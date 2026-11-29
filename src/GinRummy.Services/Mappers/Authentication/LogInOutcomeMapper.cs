@@ -1,33 +1,63 @@
 ﻿using System;
 
 using GinRummy.Contracts.DataContracts.Authentication;
+using GinRummy.Domain.Entities.AccountProtection;
 using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Shared;
 using ContractLogInStatus = GinRummy.Contracts.DataContracts.Authentication.LogInStatus;
-using DomainLogInStatus = GinRummy.Domain.Entities.Authentication.LogInStatus;
 
 namespace GinRummy.Services.Mappers.Authentication
 {
     public static class LogInOutcomeMapper
     {
-        public static LogInOutcome MapToLogInOutcome(LogInResult result)
+        public static LogInOutcome MapToLogInOutcome(LogInSummary logInSummary)
         {
             LogInOutcome outcome = new LogInOutcome
             {
-                Status = (ContractLogInStatus)Enum.Parse(typeof(ContractLogInStatus), result.Status.ToString()),
-                IsTwoFactorRequired = result.IsTwoFactorRequired,
+                Status = MapToLogInStatus(logInSummary),
+                IsTwoFactorRequired = logInSummary.IsTwoFactorRequired,
                 AccessToken = string.Empty,
                 Username = string.Empty,
                 LocaleCode = string.Empty,
-                SanctionReasonName = result.SanctionReasonName ?? string.Empty,
-                SanctionExpiresAt = result.SanctionExpiresAt
+                SanctionReasonName = logInSummary.SanctionReasonName ?? string.Empty,
+                SanctionExpiresAt = logInSummary.SanctionExpiresAt
             };
-            bool isSignedIn = (result.Status == DomainLogInStatus.Accepted) && !result.IsTwoFactorRequired ? true : false;
+            bool isSignedIn = (logInSummary.LogInResult == LogInResult.Accepted) && !logInSummary.IsTwoFactorRequired ? true : false;
             if (isSignedIn)
             {
-                outcome = MapToSignedInOutcome(result);
+                outcome = MapToSignedInOutcome(logInSummary);
             }
 
             return outcome;
+        }
+
+        // The client receives a single status, so it is the result of the step that stopped the sign-in, if one did.
+        public static ContractLogInStatus MapToLogInStatus(LogInSummary logInSummary)
+        {
+            ContractLogInStatus logInStatus;
+            if (logInSummary.ValidateFieldsResult != ValidateFieldsResult.Valid)
+            {
+                logInStatus = MapByName(logInSummary.ValidateFieldsResult);
+            }
+            else if (logInSummary.CheckCredentialsResult == CheckCredentialsResult.InvalidCredentials)
+            {
+                logInStatus = ContractLogInStatus.InvalidCredentials;
+            }
+            else if (logInSummary.CheckVerificationCodeResult.HasValue
+                && (logInSummary.CheckVerificationCodeResult != CheckVerificationCodeResult.Valid))
+            {
+                logInStatus = MapToRejectedCodeStatus(logInSummary.CheckVerificationCodeResult.Value);
+            }
+            else if (logInSummary.CheckSendLimitResult == CheckSendLimitResult.ResendLimitReached)
+            {
+                logInStatus = ContractLogInStatus.ResendLimitReached;
+            }
+            else
+            {
+                logInStatus = MapByName(logInSummary.LogInResult.Value);
+            }
+
+            return logInStatus;
         }
 
         public static LogInOutcome MapToGuestOutcome(GuestAccess guestAccess)
@@ -45,14 +75,14 @@ namespace GinRummy.Services.Mappers.Authentication
             return outcome;
         }
 
-        private static LogInOutcome MapToSignedInOutcome(LogInResult result)
+        private static LogInOutcome MapToSignedInOutcome(LogInSummary logInSummary)
         {
-            PlayerAccount account = result.Account;
+            PlayerAccount account = logInSummary.Account;
             LogInOutcome outcome = new LogInOutcome
             {
                 IsTwoFactorRequired = false,
-                AccessToken = result.AccessToken.Value,
-                AccessTokenExpiresAt = result.AccessToken.ExpiresAt,
+                AccessToken = logInSummary.AccessToken.Value,
+                AccessTokenExpiresAt = logInSummary.AccessToken.ExpiresAt,
                 PlayerAccountId = account.PlayerAccountId,
                 Username = account.PlayerProfile.Username,
                 PublicTag = account.PlayerProfile.PublicTag,
@@ -61,6 +91,36 @@ namespace GinRummy.Services.Mappers.Authentication
             };
 
             return outcome;
+        }
+
+        private static ContractLogInStatus MapByName(Enum result)
+        {
+            return (ContractLogInStatus)Enum.Parse(typeof(ContractLogInStatus), result.ToString());
+        }
+
+        private static ContractLogInStatus MapToRejectedCodeStatus(CheckVerificationCodeResult checkVerificationCodeResult)
+        {
+            ContractLogInStatus logInStatus;
+            switch (checkVerificationCodeResult)
+            {
+                case CheckVerificationCodeResult.InvalidFormat:
+                    logInStatus = ContractLogInStatus.CodeInvalidFormat;
+                    break;
+                case CheckVerificationCodeResult.AlreadyUsed:
+                    logInStatus = ContractLogInStatus.CodeAlreadyUsed;
+                    break;
+                case CheckVerificationCodeResult.Expired:
+                    logInStatus = ContractLogInStatus.CodeExpired;
+                    break;
+                case CheckVerificationCodeResult.TooManyAttempts:
+                    logInStatus = ContractLogInStatus.CodeTooManyAttempts;
+                    break;
+                default:
+                    logInStatus = ContractLogInStatus.CodeIncorrect;
+                    break;
+            }
+
+            return logInStatus;
         }
     }
 }

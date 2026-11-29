@@ -4,6 +4,7 @@ using System.Linq;
 
 using GinRummy.Application.Ports.DirectDuel;
 using GinRummy.Application.UseCases.Gameplay;
+using GinRummy.Domain.Entities.DirectDuel;
 using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.DirectDuel
@@ -26,33 +27,33 @@ namespace GinRummy.Application.UseCases.DirectDuel
             _pendingChallenges = new List<PendingChallenge>();
         }
 
-        public ChallengeOutcome Post(PendingChallenge challenge)
+        public ChallengePlayerResult Post(PendingChallenge challenge)
         {
-            ChallengeOutcome outcome = ChallengeOutcome.AlreadyChallenging;
+            ChallengePlayerResult challengePlayerResult = ChallengePlayerResult.AlreadyChallenging;
             lock (_syncRoot)
             {
                 RemoveExpired();
                 if (challenge.Challenger.Id == challenge.Challenged.Id)
                 {
-                    outcome = ChallengeOutcome.CannotChallengeSelf;
+                    challengePlayerResult = ChallengePlayerResult.CannotChallengeSelf;
                 }
                 else if (_pendingChallenges.Any(pending => IsReverseOf(pending, challenge)))
                 {
-                    outcome = ChallengeOutcome.ConcurrentChallenge;
+                    challengePlayerResult = ChallengePlayerResult.ConcurrentChallenge;
                 }
                 else if (!_pendingChallenges.Any(pending => pending.Challenger.Id == challenge.Challenger.Id))
                 {
-                    outcome = CheckPlayersFree(challenge);
+                    challengePlayerResult = CheckPlayersFree(challenge);
                 }
 
-                if (outcome == ChallengeOutcome.Done)
+                if (challengePlayerResult == ChallengePlayerResult.Done)
                 {
                     _challengeRecorder.RecordSent(challenge);
                     _pendingChallenges.Add(challenge);
                 }
             }
 
-            return outcome;
+            return challengePlayerResult;
         }
 
         public PendingChallenge Cancel(int challengerId)
@@ -86,13 +87,13 @@ namespace GinRummy.Application.UseCases.DirectDuel
             return declinedChallenge;
         }
 
-        public ChallengeOutcome Accept(
+        public ChallengePlayerResult Accept(
             int challengedId,
             int? challengerPublicTag,
             int? challengerGuestSessionId,
             out ActiveMatch startedMatch)
         {
-            ChallengeOutcome outcome = ChallengeOutcome.ChallengeExpired;
+            ChallengePlayerResult challengePlayerResult = ChallengePlayerResult.ChallengeExpired;
             startedMatch = null;
             lock (_syncRoot)
             {
@@ -103,21 +104,21 @@ namespace GinRummy.Application.UseCases.DirectDuel
                 }
                 else if (foundChallenge != null)
                 {
-                    outcome = CheckPlayersFree(foundChallenge);
+                    challengePlayerResult = CheckPlayersFree(foundChallenge);
                 }
 
-                if (outcome == ChallengeOutcome.OpponentBusy)
+                if (challengePlayerResult == ChallengePlayerResult.OpponentBusy)
                 {
                     _challengeRecorder.RecordExpired(foundChallenge);
                 }
-                else if (outcome == ChallengeOutcome.Done)
+                else if (challengePlayerResult == ChallengePlayerResult.Done)
                 {
                     _challengeRecorder.RecordAccepted(foundChallenge);
                     startedMatch = _matchRegistry.Start(foundChallenge.Challenger, foundChallenge.Challenged);
                 }
             }
 
-            return outcome;
+            return challengePlayerResult;
         }
 
         // A challenge nobody answered in time would keep its challenger from sending another one.
@@ -146,15 +147,15 @@ namespace GinRummy.Application.UseCases.DirectDuel
             return (pending.Challenger.Id == challenge.Challenged.Id) && (pending.Challenged.Id == challenge.Challenger.Id) ? true : false;
         }
 
-        private ChallengeOutcome CheckPlayersFree(PendingChallenge challenge)
+        private ChallengePlayerResult CheckPlayersFree(PendingChallenge challenge)
         {
-            ChallengeOutcome outcome = ChallengeOutcome.Done;
+            ChallengePlayerResult challengePlayerResult = ChallengePlayerResult.Done;
             if (_matchRegistry.IsPlaying(challenge.Challenger.Id) || _matchRegistry.IsPlaying(challenge.Challenged.Id))
             {
-                outcome = ChallengeOutcome.OpponentBusy;
+                challengePlayerResult = ChallengePlayerResult.OpponentBusy;
             }
 
-            return outcome;
+            return challengePlayerResult;
         }
     }
 }

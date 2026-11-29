@@ -25,20 +25,20 @@ namespace GinRummy.Application.UseCases.Friendship
             _friendRequestTimeLimits = friendRequestTimeLimits ?? throw new ArgumentNullException(nameof(friendRequestTimeLimits));
         }
 
-        public FriendRequestResult SendFriendRequest(int senderId, int addresseePublicTag)
+        public SendFriendRequestResult SendFriendRequest(int senderId, int addresseePublicTag)
         {
-            FriendRequestResult result = FriendRequestResult.TooManyRequestsPerMinute;
+            SendFriendRequestResult sendFriendRequestResult = SendFriendRequestResult.TooManyRequestsPerMinute;
             if (_friendRequestTimeLimits.CanSendAnotherRequest(senderId))
             {
-                result = StoreFriendRequest(senderId, addresseePublicTag);
+                sendFriendRequestResult = StoreFriendRequest(senderId, addresseePublicTag);
             }
 
-            return result;
+            return sendFriendRequestResult;
         }
 
-        private FriendRequestResult StoreFriendRequest(int senderId, int addresseePublicTag)
+        private SendFriendRequestResult StoreFriendRequest(int senderId, int addresseePublicTag)
         {
-            FriendRequestResult result = FriendRequestResult.PlayerNotFound;
+            SendFriendRequestResult sendFriendRequestResult = SendFriendRequestResult.PlayerNotFound;
             PlayerProfile senderProfile;
             FriendRequest newRequest = null;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
@@ -47,10 +47,10 @@ namespace GinRummy.Application.UseCases.Friendship
                 PlayerProfile addresseeProfile = unitOfWork.PlayerAccounts.FindByPublicTag(addresseePublicTag);
                 if (addresseeProfile != null)
                 {
-                    result = CheckRequestToAddressee(unitOfWork.Friends, senderId, addresseeProfile.PlayerAccountId);
+                    sendFriendRequestResult = CheckRequestToAddressee(unitOfWork.Friends, senderId, addresseeProfile.PlayerAccountId);
                 }
 
-                if (result == FriendRequestResult.Sent)
+                if (sendFriendRequestResult == SendFriendRequestResult.Sent)
                 {
                     DateTime sentAt = _friendRequestTimeLimits.RegisterSentRequest(senderId);
                     newRequest = new FriendRequest(senderId, addresseeProfile.PlayerAccountId, sentAt);
@@ -59,23 +59,23 @@ namespace GinRummy.Application.UseCases.Friendship
                 }
             }
 
-            if (result == FriendRequestResult.Sent)
+            if (sendFriendRequestResult == SendFriendRequestResult.Sent)
             {
                 _friendshipAnnouncer.AnnounceFriendRequestReceived(newRequest, senderProfile);
             }
 
-            return result;
+            return sendFriendRequestResult;
         }
 
-        private FriendRequestResult CheckRequestToAddressee(IFriendRepository friendRepository, int senderId, int addresseeId)
+        private SendFriendRequestResult CheckRequestToAddressee(IFriendRepository friendRepository, int senderId, int addresseeId)
         {
-            FriendRequestResult result = FriendRequestResult.WaitingTimeNotOver;
+            SendFriendRequestResult sendFriendRequestResult = SendFriendRequestResult.WaitingTimeNotOver;
             if (_friendRequestTimeLimits.HasWaitingTimeEnded(senderId, addresseeId))
             {
-                result = FriendRequestRules.CheckNewRequest(friendRepository, senderId, addresseeId);
+                sendFriendRequestResult = FriendRequestRules.CheckNewRequest(friendRepository, senderId, addresseeId);
             }
 
-            return result;
+            return sendFriendRequestResult;
         }
 
         private static PlayerProfile FindSenderProfile(IUnitOfWork unitOfWork, int senderId)

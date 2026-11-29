@@ -1,6 +1,6 @@
 ﻿namespace GinRummy.Domain.Entities.AccountProtection
 {
-    public enum EmailDeliveryStatus
+    public enum SendEmailResult
     {
         Sent,
         Failed

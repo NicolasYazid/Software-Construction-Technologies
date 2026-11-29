@@ -3,6 +3,7 @@
 using GinRummy.Application.UseCases.DirectDuel;
 using GinRummy.Application.UseCases.Gameplay;
 using GinRummy.Domain;
+using GinRummy.Domain.Entities.DirectDuel;
 using GinRummy.Server.Tests.Application.Friendship;
 using NUnit.Framework;
 
@@ -25,9 +26,9 @@ namespace GinRummy.Server.Tests.Application.DirectDuel
             ChallengeBoard board = CreateBoard(new MatchRegistry(StandardDeck.CreateOrdered), new FakeClock(s_startMoment));
             DuelPlayer player = CreatePlayer(ChallengerId);
 
-            ChallengeOutcome outcome = board.Post(CreateChallenge(player, player));
+            ChallengePlayerResult challengePlayerResult = board.Post(CreateChallenge(player, player));
 
-            Assert.AreEqual(ChallengeOutcome.CannotChallengeSelf, outcome);
+            Assert.AreEqual(ChallengePlayerResult.CannotChallengeSelf, challengePlayerResult);
         }
 
         [Test]
@@ -36,9 +37,10 @@ namespace GinRummy.Server.Tests.Application.DirectDuel
             ChallengeBoard board = CreateBoard(new MatchRegistry(StandardDeck.CreateOrdered), new FakeClock(s_startMoment));
             board.Post(CreateChallenge(CreatePlayer(ChallengerId), CreatePlayer(ChallengedId)));
 
-            ChallengeOutcome outcome = board.Post(CreateChallenge(CreatePlayer(ChallengerId), CreatePlayer(ThirdPlayerId)));
+            ChallengePlayerResult challengePlayerResult = board.Post(
+                CreateChallenge(CreatePlayer(ChallengerId), CreatePlayer(ThirdPlayerId)));
 
-            Assert.AreEqual(ChallengeOutcome.AlreadyChallenging, outcome);
+            Assert.AreEqual(ChallengePlayerResult.AlreadyChallenging, challengePlayerResult);
         }
 
         [Test]
@@ -49,9 +51,10 @@ namespace GinRummy.Server.Tests.Application.DirectDuel
             board.Post(CreateChallenge(CreatePlayer(ChallengerId), CreatePlayer(ChallengedId)));
             clock.MoveForward(TimeSpan.FromMinutes(PendingChallenge.LifetimeMinutes));
 
-            ChallengeOutcome outcome = board.Post(new PendingChallenge(CreatePlayer(ChallengerId), CreatePlayer(ThirdPlayerId), clock.UtcNow));
+            ChallengePlayerResult challengePlayerResult = board.Post(
+                new PendingChallenge(CreatePlayer(ChallengerId), CreatePlayer(ThirdPlayerId), clock.UtcNow));
 
-            Assert.AreEqual(ChallengeOutcome.Done, outcome);
+            Assert.AreEqual(ChallengePlayerResult.Done, challengePlayerResult);
         }
 
         [Test]
@@ -61,9 +64,10 @@ namespace GinRummy.Server.Tests.Application.DirectDuel
             matchRegistry.Start(CreatePlayer(ChallengedId), CreatePlayer(ThirdPlayerId));
             ChallengeBoard board = CreateBoard(matchRegistry, new FakeClock(s_startMoment));
 
-            ChallengeOutcome outcome = board.Post(CreateChallenge(CreatePlayer(ChallengerId), CreatePlayer(ChallengedId)));
+            ChallengePlayerResult challengePlayerResult = board.Post(
+                CreateChallenge(CreatePlayer(ChallengerId), CreatePlayer(ChallengedId)));
 
-            Assert.AreEqual(ChallengeOutcome.OpponentBusy, outcome);
+            Assert.AreEqual(ChallengePlayerResult.OpponentBusy, challengePlayerResult);
         }
 
         [Test]
@@ -72,9 +76,10 @@ namespace GinRummy.Server.Tests.Application.DirectDuel
             ChallengeBoard board = CreateBoard(new MatchRegistry(StandardDeck.CreateOrdered), new FakeClock(s_startMoment));
             board.Post(CreateChallenge(CreatePlayer(ChallengerId), CreatePlayer(ChallengedId)));
 
-            ChallengeOutcome outcome = board.Post(CreateChallenge(CreatePlayer(ChallengedId), CreatePlayer(ChallengerId)));
+            ChallengePlayerResult challengePlayerResult = board.Post(
+                CreateChallenge(CreatePlayer(ChallengedId), CreatePlayer(ChallengerId)));
 
-            Assert.AreEqual(ChallengeOutcome.ConcurrentChallenge, outcome);
+            Assert.AreEqual(ChallengePlayerResult.ConcurrentChallenge, challengePlayerResult);
         }
 
         [Test]
@@ -123,9 +128,13 @@ namespace GinRummy.Server.Tests.Application.DirectDuel
             board.Post(CreateChallenge(challenger, CreatePlayer(ChallengedId)));
             board.Cancel(ChallengerId);
 
-            ChallengeOutcome outcome = board.Accept(ChallengedId, challenger.PublicTag, null, out ActiveMatch startedMatch);
+            ChallengePlayerResult challengePlayerResult = board.Accept(
+                ChallengedId,
+                challenger.PublicTag,
+                null,
+                out ActiveMatch startedMatch);
 
-            Assert.AreEqual(ChallengeOutcome.ChallengeExpired, outcome);
+            Assert.AreEqual(ChallengePlayerResult.ChallengeExpired, challengePlayerResult);
         }
 
         [Test]
@@ -137,9 +146,13 @@ namespace GinRummy.Server.Tests.Application.DirectDuel
             board.Post(CreateChallenge(challenger, CreatePlayer(ChallengedId)));
             matchRegistry.Start(challenger, CreatePlayer(ThirdPlayerId));
 
-            ChallengeOutcome outcome = board.Accept(ChallengedId, challenger.PublicTag, null, out ActiveMatch startedMatch);
+            ChallengePlayerResult challengePlayerResult = board.Accept(
+                ChallengedId,
+                challenger.PublicTag,
+                null,
+                out ActiveMatch startedMatch);
 
-            Assert.AreEqual(ChallengeOutcome.OpponentBusy, outcome);
+            Assert.AreEqual(ChallengePlayerResult.OpponentBusy, challengePlayerResult);
         }
 
         [Test]
@@ -151,9 +164,13 @@ namespace GinRummy.Server.Tests.Application.DirectDuel
             board.Post(CreateChallenge(challenger, CreatePlayer(ChallengedId)));
             clock.MoveForward(TimeSpan.FromMinutes(PendingChallenge.LifetimeMinutes));
 
-            ChallengeOutcome outcome = board.Accept(ChallengedId, challenger.PublicTag, null, out ActiveMatch startedMatch);
+            ChallengePlayerResult challengePlayerResult = board.Accept(
+                ChallengedId,
+                challenger.PublicTag,
+                null,
+                out ActiveMatch startedMatch);
 
-            Assert.AreEqual(ChallengeOutcome.ChallengeExpired, outcome);
+            Assert.AreEqual(ChallengePlayerResult.ChallengeExpired, challengePlayerResult);
         }
 
         private static ChallengeBoard CreateBoard(MatchRegistry matchRegistry, FakeClock clock)

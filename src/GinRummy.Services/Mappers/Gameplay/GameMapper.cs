@@ -9,7 +9,9 @@ using GinRummy.Domain;
 using ContractCardSuit = GinRummy.Contracts.DataContracts.Gameplay.CardSuit;
 using ContractRoundMoveKind = GinRummy.Contracts.DataContracts.Gameplay.RoundMoveKind;
 using ContractRoundOutcome = GinRummy.Contracts.DataContracts.Gameplay.RoundOutcome;
+using ContractRoundSummary = GinRummy.Contracts.DataContracts.Gameplay.RoundSummary;
 using DomainCardSuit = GinRummy.Domain.CardSuit;
+using DomainRoundSummary = GinRummy.Domain.RoundSummary;
 
 namespace GinRummy.Services.Mappers.Gameplay
 {
@@ -45,18 +47,18 @@ namespace GinRummy.Services.Mappers.Gameplay
             return details;
         }
 
-        public static RoundSummary MapToRoundSummary(ActiveMatch activeMatch, int viewerId)
+        public static ContractRoundSummary MapToRoundSummary(ActiveMatch activeMatch, int viewerId)
         {
-            RoundResult result = activeMatch.Round.Result;
-            RoundSummary summary = new RoundSummary
+            DomainRoundSummary roundSummary = activeMatch.Round.RoundSummary;
+            ContractRoundSummary summary = new ContractRoundSummary
             {
-                Ending = MapByName<ContractRoundOutcome>(result.Outcome),
-                Points = result.Points,
+                Ending = MapByName<ContractRoundOutcome>(roundSummary.RoundResult),
+                Points = roundSummary.Points,
                 PlayerScore = activeMatch.Match.GetScore(viewerId),
                 OpponentScore = activeMatch.Match.GetScore(activeMatch.FindOpponent(viewerId).Id),
                 IsMatchOver = activeMatch.Match.IsOver,
-                IsWinner = result.WinnerId == viewerId,
-                WinnerName = FindPlayerName(activeMatch, result.WinnerId),
+                IsWinner = roundSummary.WinnerId == viewerId,
+                WinnerName = FindPlayerName(activeMatch, roundSummary.WinnerId),
                 KnockerName = FindPlayerName(activeMatch, activeMatch.KnockerId),
                 KnockerMelds = new List<List<PlayingCard>>(),
                 KnockerUnmatchedCards = new List<PlayingCard>(),
@@ -71,7 +73,7 @@ namespace GinRummy.Services.Mappers.Gameplay
             return summary;
         }
 
-        private static void AddHandsToSummary(RoundSummary summary, ActiveMatch activeMatch)
+        private static void AddHandsToSummary(ContractRoundSummary summary, ActiveMatch activeMatch)
         {
             GameRound round = activeMatch.Round;
             int knockerId = activeMatch.KnockerId.Value;

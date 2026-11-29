@@ -1,20 +1,14 @@
 ﻿namespace GinRummy.Domain.Entities.Authentication
 {
-    public enum LogInStatus
+    public enum VerifyEmailResult
     {
-        Accepted,
+        Verified,
 
         RequiredField,
 
         DisallowedCharacters,
 
-        InvalidCredentials,
-
-        EmailNotVerified,
-
-        AccountBanned,
-
-        ResendLimitReached,
+        EmailAlreadyVerified,
 
         CodeInvalidFormat,
 

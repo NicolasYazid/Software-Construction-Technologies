@@ -27,34 +27,34 @@ namespace GinRummy.Domain.Entities.Authentication
         /// </summary>
         /// <param name="unitOfWork">The unit of work that looks for an account with the same email.</param>
         /// <param name="form">The form that was sent.</param>
-        /// <returns>The rejection of the form, or <see cref="SignUpStatus.Created"/> when it can create the account.</returns>
-        public SignUpStatus FindRejection(IUnitOfWork unitOfWork, SignUpForm form)
+        /// <returns>The rejection of the form, or <see cref="SignUpResult.Created"/> when it can create the account.</returns>
+        public SignUpResult FindRejection(IUnitOfWork unitOfWork, SignUpForm form)
         {
             if (form == null)
             {
                 throw new ArgumentNullException(nameof(form));
             }
 
-            SignUpStatus status;
+            SignUpResult signUpResult;
             if (!TypedFieldValidator.AreTyped(form.Email, form.Username, form.Password))
             {
-                status = SignUpStatus.RequiredField;
+                signUpResult = SignUpResult.RequiredField;
             }
             else if (TypedFieldValidator.HaveForbiddenCharacters(form.Email, form.Username, form.Password))
             {
-                status = SignUpStatus.DisallowedCharacters;
+                signUpResult = SignUpResult.DisallowedCharacters;
             }
             else
             {
-                status = FindFieldRejection(form);
+                signUpResult = FindFieldRejection(form);
             }
 
-            bool isEmailTaken = (status == SignUpStatus.Created)
+            bool isEmailTaken = (signUpResult == SignUpResult.Created)
                 && (unitOfWork.PlayerAccounts.FindByEmail(PlayerAccount.NormalizeEmail(form.Email)) != null)
                 ? true
                 : false;
 
-            return isEmailTaken ? SignUpStatus.EmailAlreadyRegistered : status;
+            return isEmailTaken ? SignUpResult.EmailAlreadyRegistered : signUpResult;
         }
 
         public PlayerAccount Register(IUnitOfWork unitOfWork, SignUpForm form, string localeCode)
@@ -79,30 +79,30 @@ namespace GinRummy.Domain.Entities.Authentication
         }
 
         // A field made only of blanks passes the check of typed fields, so its own requirements report it as missing.
-        private static SignUpStatus FindFieldRejection(SignUpForm form)
+        private static SignUpResult FindFieldRejection(SignUpForm form)
         {
             IList<EmailRequirement> unmetEmailRequirements = PlayerAccount.GetUnmetEmailRequirements(form.Email);
             IList<UsernameRequirement> unmetUsernameRequirements = PlayerProfile.GetUnmetUsernameRequirements(form.Username);
-            SignUpStatus status = SignUpStatus.Created;
+            SignUpResult signUpResult = SignUpResult.Created;
             if (unmetEmailRequirements.Contains(EmailRequirement.Required)
                 || unmetUsernameRequirements.Contains(UsernameRequirement.Required))
             {
-                status = SignUpStatus.RequiredField;
+                signUpResult = SignUpResult.RequiredField;
             }
             else if (unmetEmailRequirements.Count > 0)
             {
-                status = SignUpStatus.InvalidEmailFormat;
+                signUpResult = SignUpResult.InvalidEmailFormat;
             }
             else if (unmetUsernameRequirements.Contains(UsernameRequirement.MaximumLength))
             {
-                status = SignUpStatus.FieldTooLong;
+                signUpResult = SignUpResult.FieldTooLong;
             }
             else if (Password.GetUnmetRequirements(form.Password).Count > 0)
             {
-                status = SignUpStatus.WeakPassword;
+                signUpResult = SignUpResult.WeakPassword;
             }
 
-            return status;
+            return signUpResult;
         }
 
         private static Locale ResolveLocale(ILocaleRepository locales, string localeCode)

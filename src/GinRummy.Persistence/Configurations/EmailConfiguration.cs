@@ -29,7 +29,7 @@ namespace GinRummy.Persistence.Configurations
                 .IsRequired()
                 .IsUnicode(false)
                 .HasMaxLength(Email.DeliveryStatusNameMaxLength);
-            Ignore(email => email.DeliveryStatus);
+            Ignore(email => email.SendEmailResult);
         }
     }
 }

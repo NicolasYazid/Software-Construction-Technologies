@@ -1,6 +1,6 @@
-﻿namespace GinRummy.Application.UseCases.DirectDuel
+﻿namespace GinRummy.Domain.Entities.DirectDuel
 {
-    public enum ChallengeOutcome
+    public enum ChallengePlayerResult
     {
         Done,
         PlayerNotAvailable,

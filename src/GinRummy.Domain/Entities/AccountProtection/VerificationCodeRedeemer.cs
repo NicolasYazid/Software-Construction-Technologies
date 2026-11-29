@@ -17,37 +17,37 @@ namespace GinRummy.Domain.Entities.AccountProtection
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         }
 
-        public VerificationCodeCheckResult Redeem(IVerificationCodeRepository codes, VerificationCode storedCode, string typedCode)
+        public CheckVerificationCodeResult Redeem(IVerificationCodeRepository codes, VerificationCode storedCode, string typedCode)
         {
-            VerificationCodeCheckResult result = _codeChecker.Check(storedCode, typedCode);
-            switch (result)
+            CheckVerificationCodeResult checkVerificationCodeResult = _codeChecker.Check(storedCode, typedCode);
+            switch (checkVerificationCodeResult)
             {
-                case VerificationCodeCheckResult.Valid:
-                case VerificationCodeCheckResult.Expired:
-                case VerificationCodeCheckResult.TooManyAttempts:
+                case CheckVerificationCodeResult.Valid:
+                case CheckVerificationCodeResult.Expired:
+                case CheckVerificationCodeResult.TooManyAttempts:
                     codes.MarkAsUsed(storedCode.VerificationCodeId, _clock.UtcNow);
                     break;
-                case VerificationCodeCheckResult.Incorrect:
-                    result = RegisterFailedAttempt(codes, storedCode);
+                case CheckVerificationCodeResult.Incorrect:
+                    checkVerificationCodeResult = RegisterFailedAttempt(codes, storedCode);
                     break;
                 default:
                     break;
             }
 
-            return result;
+            return checkVerificationCodeResult;
         }
 
-        private VerificationCodeCheckResult RegisterFailedAttempt(IVerificationCodeRepository codes, VerificationCode storedCode)
+        private CheckVerificationCodeResult RegisterFailedAttempt(IVerificationCodeRepository codes, VerificationCode storedCode)
         {
-            VerificationCodeCheckResult result = VerificationCodeCheckResult.Incorrect;
+            CheckVerificationCodeResult checkVerificationCodeResult = CheckVerificationCodeResult.Incorrect;
             codes.RegisterFailedAttempt(storedCode.VerificationCodeId);
             if ((storedCode.Attempts + AttemptJustRegistered) >= VerificationCodeChecker.MaxAttempts)
             {
                 codes.MarkAsUsed(storedCode.VerificationCodeId, _clock.UtcNow);
-                result = VerificationCodeCheckResult.TooManyAttempts;
+                checkVerificationCodeResult = CheckVerificationCodeResult.TooManyAttempts;
             }
 
-            return result;
+            return checkVerificationCodeResult;
         }
     }
 }

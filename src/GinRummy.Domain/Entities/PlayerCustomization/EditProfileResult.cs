@@ -1,6 +1,6 @@
 namespace GinRummy.Domain.Entities.PlayerCustomization
 {
-    public enum ProfileEditStatus
+    public enum EditProfileResult
     {
         Done,
         RequiredField,

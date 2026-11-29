@@ -12,7 +12,6 @@ using GinRummy.Services.Mappers.PlayerCustomization;
 using GinRummy.Services.Services.Shared;
 using Microsoft.Extensions.Logging;
 
-using DomainProfileEditStatus = GinRummy.Domain.Entities.PlayerCustomization.ProfileEditStatus;
 using ProfileEditStatus = GinRummy.Contracts.DataContracts.PlayerCustomization.ProfileEditStatus;
 
 namespace GinRummy.Services.Services.PlayerCustomization
@@ -54,10 +53,10 @@ namespace GinRummy.Services.Services.PlayerCustomization
 
         public ProfileEditStatus SaveProfileChanges(string accessToken, string username, string bio)
         {
-            DomainProfileEditStatus status = DomainProfileEditStatus.Done;
-            RunInSession(() => status = _profileEditPort.SaveProfileChanges(accessToken, username, bio));
+            EditProfileResult editProfileResult = EditProfileResult.Done;
+            RunInSession(() => editProfileResult = _profileEditPort.SaveProfileChanges(accessToken, username, bio));
 
-            return MapStatus(status);
+            return MapStatus(editProfileResult);
         }
 
         public byte[] GetProfilePicture(string accessToken, int publicTag)
@@ -70,10 +69,10 @@ namespace GinRummy.Services.Services.PlayerCustomization
 
         public ProfileEditStatus ChangeProfilePicture(string accessToken, byte[] picture)
         {
-            DomainProfileEditStatus status = DomainProfileEditStatus.Done;
-            RunInSession(() => status = _profileEditPort.ChangeProfilePicture(accessToken, picture));
+            EditProfileResult editProfileResult = EditProfileResult.Done;
+            RunInSession(() => editProfileResult = _profileEditPort.ChangeProfilePicture(accessToken, picture));
 
-            return MapStatus(status);
+            return MapStatus(editProfileResult);
         }
 
         public void RemoveProfilePicture(string accessToken)
@@ -83,12 +82,12 @@ namespace GinRummy.Services.Services.PlayerCustomization
 
         public SocialLinkOutcome LinkSocialMedia(string accessToken, string platformName, string url)
         {
-            SocialMediaLinkResult result = null;
-            RunInSession(() => result = _profileEditPort.LinkSocialMedia(accessToken, platformName, url));
-            SocialLinkOutcome outcome = new SocialLinkOutcome { Status = MapStatus(result.Status) };
-            if (result.Link != null)
+            LinkSocialMediaSummary linkSocialMediaSummary = null;
+            RunInSession(() => linkSocialMediaSummary = _profileEditPort.LinkSocialMedia(accessToken, platformName, url));
+            SocialLinkOutcome outcome = new SocialLinkOutcome { Status = MapStatus(linkSocialMediaSummary.EditProfileResult) };
+            if (linkSocialMediaSummary.Link != null)
             {
-                outcome.Link = PlayerProfileMapper.MapToSocialLinkDetails(result.Link);
+                outcome.Link = PlayerProfileMapper.MapToSocialLinkDetails(linkSocialMediaSummary.Link);
             }
 
             return outcome;
@@ -101,20 +100,20 @@ namespace GinRummy.Services.Services.PlayerCustomization
 
         public ProfileEditStatus ChangeLanguage(string accessToken, string localeCode)
         {
-            DomainProfileEditStatus status = DomainProfileEditStatus.Done;
-            RunInSession(() => status = _profileEditPort.ChangeLanguage(accessToken, localeCode));
+            EditProfileResult editProfileResult = EditProfileResult.Done;
+            RunInSession(() => editProfileResult = _profileEditPort.ChangeLanguage(accessToken, localeCode));
 
-            return MapStatus(status);
+            return MapStatus(editProfileResult);
         }
 
-        private ProfileEditStatus MapStatus(DomainProfileEditStatus status)
+        private ProfileEditStatus MapStatus(EditProfileResult editProfileResult)
         {
-            if (status != DomainProfileEditStatus.Done)
+            if (editProfileResult != EditProfileResult.Done)
             {
-                _logger.LogInformation("A profile change was refused with the status {Status}.", status);
+                _logger.LogInformation("A profile change was refused with the result {EditProfileResult}.", editProfileResult);
             }
 
-            return (ProfileEditStatus)Enum.Parse(typeof(ProfileEditStatus), status.ToString());
+            return (ProfileEditStatus)Enum.Parse(typeof(ProfileEditStatus), editProfileResult.ToString());
         }
 
         private void RunInSession(Action profileCall)

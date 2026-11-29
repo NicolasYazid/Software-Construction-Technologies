@@ -7,11 +7,11 @@ using GinRummy.Contracts.Faults.Shared;
 using GinRummy.Contracts.Services.DirectDuel;
 using GinRummy.Domain;
 using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.DirectDuel;
 using GinRummy.Services.Notifiers;
 using GinRummy.Services.Services.Shared;
 
 using DuelPlayer = GinRummy.Application.UseCases.DirectDuel.DuelPlayer;
-using RequestOutcome = GinRummy.Application.UseCases.DirectDuel.ChallengeOutcome;
 
 namespace GinRummy.Services.Services.DirectDuel
 {
@@ -70,7 +70,7 @@ namespace GinRummy.Services.Services.DirectDuel
             LeaveChallenges();
         }
 
-        private static ChallengeOutcome Answer(Func<RequestOutcome> request)
+        private static ChallengeOutcome Answer(Func<ChallengePlayerResult> request)
         {
             ChallengeOutcome outcome;
             try

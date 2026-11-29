@@ -34,22 +34,22 @@ namespace GinRummy.Infrastructure
         /// <param name="subject">Subject line, already translated.</param>
         /// <param name="body">Message text, already translated.</param>
         /// <returns>Sent when the mail service accepted the message; Failed otherwise.</returns>
-        public EmailDeliveryStatus Send(string destinationAddress, string subject, string body)
+        public SendEmailResult Send(string destinationAddress, string subject, string body)
         {
-            EmailDeliveryStatus deliveryStatus = EmailDeliveryStatus.Failed;
+            SendEmailResult sendEmailResult = SendEmailResult.Failed;
             if (_settings.IsComplete)
             {
-                deliveryStatus = Deliver(destinationAddress, subject, body);
+                sendEmailResult = Deliver(destinationAddress, subject, body);
             }
 
-            return deliveryStatus;
+            return sendEmailResult;
         }
 
         // A delivery that does not go through is an expected outcome, so each exception becomes the Failed status instead of propagating.
         // The use case keeps the verification code, so the player can ask for the code again (CU-01 EX-06, CU-08 EX-07).
-        private EmailDeliveryStatus Deliver(string destinationAddress, string subject, string body)
+        private SendEmailResult Deliver(string destinationAddress, string subject, string body)
         {
-            EmailDeliveryStatus deliveryStatus;
+            SendEmailResult sendEmailResult;
             try
             {
                 MailAddress senderAddress = new MailAddress(_settings.SenderAddress, _settings.SenderName, Encoding.UTF8);
@@ -63,27 +63,27 @@ namespace GinRummy.Infrastructure
                     message.BodyEncoding = Encoding.UTF8;
                     message.IsBodyHtml = false;
                     bool isDelivered = DeliverWithinTimeout(message);
-                    deliveryStatus = isDelivered ? EmailDeliveryStatus.Sent : EmailDeliveryStatus.Failed;
+                    sendEmailResult = isDelivered ? SendEmailResult.Sent : SendEmailResult.Failed;
                 }
             }
             catch (AggregateException)
             {
-                deliveryStatus = EmailDeliveryStatus.Failed;
+                sendEmailResult = SendEmailResult.Failed;
             }
             catch (SmtpException)
             {
-                deliveryStatus = EmailDeliveryStatus.Failed;
+                sendEmailResult = SendEmailResult.Failed;
             }
             catch (FormatException)
             {
-                deliveryStatus = EmailDeliveryStatus.Failed;
+                sendEmailResult = SendEmailResult.Failed;
             }
             catch (ArgumentException)
             {
-                deliveryStatus = EmailDeliveryStatus.Failed;
+                sendEmailResult = SendEmailResult.Failed;
             }
 
-            return deliveryStatus;
+            return sendEmailResult;
         }
 
         // SmtpClient.Timeout does not cover opening the connection.

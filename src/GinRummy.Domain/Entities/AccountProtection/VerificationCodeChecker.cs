@@ -21,41 +21,41 @@ namespace GinRummy.Domain.Entities.AccountProtection
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         }
 
-        public VerificationCodeCheckResult Check(VerificationCode stored, string typedCode)
+        public CheckVerificationCodeResult Check(VerificationCode stored, string typedCode)
         {
             if (stored == null)
             {
                 throw new ArgumentNullException(nameof(stored));
             }
 
-            VerificationCodeCheckResult result;
+            CheckVerificationCodeResult checkVerificationCodeResult;
 
             if (!HasValidFormat(typedCode))
             {
-                result = VerificationCodeCheckResult.InvalidFormat;
+                checkVerificationCodeResult = CheckVerificationCodeResult.InvalidFormat;
             }
             else if (stored.UsedAt.HasValue)
             {
-                result = VerificationCodeCheckResult.AlreadyUsed;
+                checkVerificationCodeResult = CheckVerificationCodeResult.AlreadyUsed;
             }
             else if (stored.ExpiresAt <= _clock.UtcNow)
             {
-                result = VerificationCodeCheckResult.Expired;
+                checkVerificationCodeResult = CheckVerificationCodeResult.Expired;
             }
             else if (stored.Attempts >= MaxAttempts)
             {
-                result = VerificationCodeCheckResult.TooManyAttempts;
+                checkVerificationCodeResult = CheckVerificationCodeResult.TooManyAttempts;
             }
             else if (_codeHasher.VerifyCode(typedCode, stored.CodeHash))
             {
-                result = VerificationCodeCheckResult.Valid;
+                checkVerificationCodeResult = CheckVerificationCodeResult.Valid;
             }
             else
             {
-                result = VerificationCodeCheckResult.Incorrect;
+                checkVerificationCodeResult = CheckVerificationCodeResult.Incorrect;
             }
 
-            return result;
+            return checkVerificationCodeResult;
         }
 
         private static bool HasValidFormat(string typedCode)

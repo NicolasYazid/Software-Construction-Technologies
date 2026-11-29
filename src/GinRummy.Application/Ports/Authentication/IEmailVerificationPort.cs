@@ -4,8 +4,8 @@ namespace GinRummy.Application.Ports.Authentication
 {
     public interface IEmailVerificationPort
     {
-        CodeVerificationStatus VerifyEmail(string email, string verificationCode);
+        VerifyEmailResult VerifyEmail(string email, string verificationCode);
 
-        CodeRequestResult ResendVerificationCode(string email);
+        ResendVerificationCodeSummary ResendVerificationCode(string email);
     }
 }

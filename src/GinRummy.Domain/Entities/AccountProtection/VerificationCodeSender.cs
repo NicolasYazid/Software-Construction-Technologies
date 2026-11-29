@@ -34,17 +34,17 @@ namespace GinRummy.Domain.Entities.AccountProtection
             return _codeIssuer.FindIssueWait(unitOfWork.VerificationCodes, account.PlayerAccountId, purpose);
         }
 
-        public EmailDeliveryStatus Send(IUnitOfWork unitOfWork, PlayerAccount account, VerificationPurpose purpose)
+        public SendEmailResult Send(IUnitOfWork unitOfWork, PlayerAccount account, VerificationPurpose purpose)
         {
             IssuedVerificationCode issuedCode = _codeIssuer.Issue(unitOfWork.VerificationCodes, account.PlayerAccountId, purpose);
             string localeCode = FindLocaleCode(unitOfWork.Locales, account.PlayerPreferences.LocaleId);
             Email sentEmail = Deliver(issuedCode, account.Email, localeCode);
             unitOfWork.VerificationCodes.AddEmail(sentEmail);
 
-            return sentEmail.DeliveryStatus;
+            return sentEmail.SendEmailResult;
         }
 
-        public EmailDeliveryStatus SendToNewEmail(IUnitOfWork unitOfWork, PlayerAccount account, string newEmail)
+        public SendEmailResult SendToNewEmail(IUnitOfWork unitOfWork, PlayerAccount account, string newEmail)
         {
             IssuedVerificationCode issuedCode = _codeIssuer.Issue(
                 unitOfWork.VerificationCodes,
@@ -54,7 +54,7 @@ namespace GinRummy.Domain.Entities.AccountProtection
             Email sentEmail = Deliver(issuedCode, newEmail, localeCode);
             unitOfWork.VerificationCodes.AddEmail(sentEmail);
 
-            return sentEmail.DeliveryStatus;
+            return sentEmail.SendEmailResult;
         }
 
         private Email Deliver(IssuedVerificationCode issuedCode, string destinationAddress, string localeCode)
@@ -62,9 +62,9 @@ namespace GinRummy.Domain.Entities.AccountProtection
             VerificationCode storedCode = issuedCode.StoredCode;
             string subject = _emailComposer.ComposeSubject(storedCode.Purpose, localeCode);
             string body = _emailComposer.ComposeBody(storedCode.Purpose, issuedCode.PlainCode, localeCode);
-            EmailDeliveryStatus deliveryStatus = _emailSender.Send(destinationAddress, subject, body);
+            SendEmailResult sendEmailResult = _emailSender.Send(destinationAddress, subject, body);
 
-            return new Email(storedCode.VerificationCodeId, destinationAddress, new EmailDelivery(storedCode.CreatedAt, deliveryStatus));
+            return new Email(storedCode.VerificationCodeId, destinationAddress, new EmailDelivery(storedCode.CreatedAt, sendEmailResult));
         }
 
         private static string FindLocaleCode(ILocaleRepository locales, int localeId)

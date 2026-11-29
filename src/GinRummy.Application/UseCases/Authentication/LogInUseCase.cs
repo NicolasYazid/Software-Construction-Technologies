@@ -29,23 +29,23 @@ namespace GinRummy.Application.UseCases.Authentication
             _codeSender = codeSender ?? throw new ArgumentNullException(nameof(codeSender));
         }
 
-        public LogInResult LogIn(string email, string password)
+        public LogInSummary LogIn(string email, string password)
         {
-            LogInResult result;
+            LogInSummary logInSummary;
             if (!TypedFieldValidator.AreTyped(email, password))
             {
-                result = LogInResult.ForRejected(LogInStatus.RequiredField);
+                logInSummary = LogInSummary.ForRejected(ValidateFieldsResult.RequiredField);
             }
             else if (TypedFieldValidator.HaveForbiddenCharacters(email, password))
             {
-                result = LogInResult.ForRejected(LogInStatus.DisallowedCharacters);
+                logInSummary = LogInSummary.ForRejected(ValidateFieldsResult.DisallowedCharacters);
             }
             else
             {
-                result = LogInWithCredentials(email, password);
+                logInSummary = LogInWithCredentials(email, password);
             }
 
-            return result;
+            return logInSummary;
         }
 
         public GuestAccess LogInAsGuest()
@@ -62,57 +62,58 @@ namespace GinRummy.Application.UseCases.Authentication
             return new GuestAccess(guest, _accessPolicy.GrantGuestAccess(guest));
         }
 
-        private LogInResult LogInWithCredentials(string email, string password)
+        private LogInSummary LogInWithCredentials(string email, string password)
         {
-            LogInResult result;
+            LogInSummary logInSummary;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 PlayerAccount account = unitOfWork.PlayerAccounts.FindByEmail(PlayerAccount.NormalizeEmail(email));
                 if (!_accessPolicy.AreCredentialsValid(account, password))
                 {
-                    result = LogInResult.ForRejected(LogInStatus.InvalidCredentials);
+                    logInSummary = LogInSummary.ForRejected(CheckCredentialsResult.InvalidCredentials);
                 }
                 else
                 {
-                    result = _accessPolicy.FindAccessRejection(account, unitOfWork.Moderation.GetBansOf(account.PlayerAccountId))
+                    logInSummary = _accessPolicy.FindAccessRejection(account, unitOfWork.Moderation.GetBansOf(account.PlayerAccountId))
                         ?? AdmitAccount(unitOfWork, account);
+                    logInSummary.RegisterValidCredentials();
                 }
             }
 
-            return result;
+            return logInSummary;
         }
 
-        private LogInResult AdmitAccount(IUnitOfWork unitOfWork, PlayerAccount account)
+        private LogInSummary AdmitAccount(IUnitOfWork unitOfWork, PlayerAccount account)
         {
-            LogInResult result;
+            LogInSummary logInSummary;
             if (!account.IsTwoFactorEnabled)
             {
                 AccessToken accessToken = _accessPolicy.GrantAccess(account);
                 unitOfWork.Commit();
-                result = LogInResult.ForSignedIn(account, accessToken);
+                logInSummary = LogInSummary.ForSignedIn(account, accessToken);
             }
             else if (!_codeSender.CanSend(unitOfWork, account, VerificationPurpose.TwoFactorLogin))
             {
-                result = LogInResult.ForRejected(LogInStatus.ResendLimitReached);
+                logInSummary = LogInSummary.ForRejected(CheckSendLimitResult.ResendLimitReached);
             }
             else
             {
-                result = StartTwoFactor(unitOfWork, account);
+                logInSummary = StartTwoFactor(unitOfWork, account);
             }
 
-            return result;
+            return logInSummary;
         }
 
-        private LogInResult StartTwoFactor(IUnitOfWork unitOfWork, PlayerAccount account)
+        private LogInSummary StartTwoFactor(IUnitOfWork unitOfWork, PlayerAccount account)
         {
-            EmailDeliveryStatus deliveryStatus = _codeSender.Send(unitOfWork, account, VerificationPurpose.TwoFactorLogin);
+            SendEmailResult sendEmailResult = _codeSender.Send(unitOfWork, account, VerificationPurpose.TwoFactorLogin);
             unitOfWork.Commit();
-            if (deliveryStatus == EmailDeliveryStatus.Failed)
+            if (sendEmailResult == SendEmailResult.Failed)
             {
                 throw new VerificationEmailNotSentException("The code of the second factor could not be emailed.");
             }
 
-            return LogInResult.ForPendingTwoFactor(account);
+            return LogInSummary.ForPendingTwoFactor(account);
         }
     }
 }
