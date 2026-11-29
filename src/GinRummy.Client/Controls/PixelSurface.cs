@@ -127,9 +127,9 @@ namespace GinRummy.Client.Controls
 
         // The shape is measured from the size the layout grants and not from a fixed picture.
         // It must therefore be drawn again whenever that size changes.
-        protected override void OnRenderSizeChanged(SizeChangedInfo info)
+        protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
         {
-            base.OnRenderSizeChanged(info);
+            base.OnRenderSizeChanged(sizeInfo);
             InvalidateVisual();
         }
 

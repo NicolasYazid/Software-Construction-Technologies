@@ -79,7 +79,7 @@ namespace GinRummy.Services.Mappers.Gameplay
             int knockerId = activeMatch.KnockerId.Value;
             List<Card> knockerHand = round.GetHand(knockerId).ToList();
             List<Card> defenderHand = round.GetHand(activeMatch.FindOpponent(knockerId).Id).ToList();
-            IList<IList<Card>> knockerMelds = round.KnockerMelds;
+            IList<IList<Card>> knockerMelds = round.CopyKnockerMelds();
             summary.KnockerDeadwood = MeldFinder.CountDeadwood(knockerHand);
             summary.DefenderDeadwood = round.DefenderDeadwood;
             summary.KnockerMelds = MapToMelds(knockerMelds);

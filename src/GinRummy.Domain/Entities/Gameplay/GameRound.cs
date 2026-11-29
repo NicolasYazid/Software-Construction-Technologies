@@ -64,11 +64,6 @@ namespace GinRummy.Domain.Entities.Gameplay
             get { return _knockedHand.DefenderDeadwood; }
         }
 
-        public IList<IList<Card>> KnockerMelds
-        {
-            get { return _knockedHand.Melds; }
-        }
-
         public IReadOnlyList<Card> DefenderUnmatchedCards
         {
             get { return _knockedHand.DefenderUnmatchedCards; }
@@ -96,6 +91,11 @@ namespace GinRummy.Domain.Entities.Gameplay
         public IReadOnlyList<Card> GetHand(int playerId)
         {
             return FindHand(playerId).AsReadOnly();
+        }
+
+        public IList<IList<Card>> CopyKnockerMelds()
+        {
+            return _knockedHand.CopySortedMelds();
         }
 
         public bool TakeFirstCard(int playerId)

@@ -21,14 +21,14 @@ namespace GinRummy.Domain.Entities.Gameplay
         public int Deadwood { get; private set; }
         public int DefenderDeadwood { get; private set; }
 
-        public IList<IList<Card>> Melds
-        {
-            get { return _melds.Select(meld => (IList<Card>)meld.OrderBy(card => card.Rank).ToList()).ToList(); }
-        }
-
         public IReadOnlyList<Card> DefenderUnmatchedCards
         {
             get { return _defenderUnmatchedCards.AsReadOnly(); }
+        }
+
+        public IList<IList<Card>> CopySortedMelds()
+        {
+            return _melds.Select(meld => (IList<Card>)meld.OrderBy(card => card.Rank).ToList()).ToList();
         }
 
         public RoundSummary ResolveDefense(int defenderId, List<Card> unmatchedCards)
