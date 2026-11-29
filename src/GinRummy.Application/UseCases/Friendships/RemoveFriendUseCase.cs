@@ -31,7 +31,7 @@ namespace GinRummy.Application.UseCases.Friendships
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 playerProfile = FindPlayerProfile(unitOfWork, playerId);
-                friendProfile = unitOfWork.PlayerAccounts.FindByPublicTag(friendPublicTag);
+                friendProfile = unitOfWork.PlayerAccountRepository.FindByPublicTag(friendPublicTag);
                 if (friendProfile != null)
                 {
                     isFriendshipRemoved = RemoveExistingFriendship(unitOfWork, playerId, friendProfile.PlayerAccountId);
@@ -48,9 +48,9 @@ namespace GinRummy.Application.UseCases.Friendships
         private static bool RemoveExistingFriendship(IUnitOfWork unitOfWork, int playerId, int friendId)
         {
             bool isFriendshipRemoved = false;
-            if (unitOfWork.Friends.FindFriendship(playerId, friendId) != null)
+            if (unitOfWork.FriendshipRepository.FindFriendship(playerId, friendId) != null)
             {
-                unitOfWork.Friends.RemoveFriendship(playerId, friendId);
+                unitOfWork.FriendshipRepository.RemoveFriendship(playerId, friendId);
                 unitOfWork.Commit();
                 isFriendshipRemoved = true;
             }
@@ -60,7 +60,7 @@ namespace GinRummy.Application.UseCases.Friendships
 
         private static PlayerProfile FindPlayerProfile(IUnitOfWork unitOfWork, int playerId)
         {
-            PlayerProfile playerProfile = unitOfWork.PlayerAccounts.FindProfileByPlayerAccountId(playerId);
+            PlayerProfile playerProfile = unitOfWork.PlayerAccountRepository.FindProfileByPlayerAccountId(playerId);
             if (playerProfile == null)
             {
                 throw new InvalidAccessTokenException("The access token does not belong to a registered player.");

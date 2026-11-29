@@ -42,8 +42,8 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
             {
                 using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
                 {
-                    unitOfWork.PlayerAccounts.FindProfile(playerAccountId).ChangeUsername(typedUsername);
-                    unitOfWork.PlayerAccounts.FindProfile(playerAccountId).ChangeBio(bio);
+                    unitOfWork.PlayerAccountRepository.FindProfile(playerAccountId).ChangeUsername(typedUsername);
+                    unitOfWork.PlayerAccountRepository.FindProfile(playerAccountId).ChangeBio(bio);
                     unitOfWork.Commit();
                 }
             }
@@ -57,10 +57,10 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
             string storedPath = null;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                PlayerProfile player = unitOfWork.PlayerAccounts.FindByPublicTag(publicTag);
+                PlayerProfile player = unitOfWork.PlayerAccountRepository.FindByPublicTag(publicTag);
                 if (player != null)
                 {
-                    storedPath = unitOfWork.PlayerAccounts.FindProfile(player.PlayerAccountId).ProfilePicture;
+                    storedPath = unitOfWork.PlayerAccountRepository.FindProfile(player.PlayerAccountId).ProfilePicture;
                 }
             }
 
@@ -122,7 +122,7 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
                 newLink = new SocialMedia(playerAccountId, typedPlatformName, typedUrl);
                 using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
                 {
-                    unitOfWork.PlayerAccounts.AddSocialMedia(newLink);
+                    unitOfWork.PlayerAccountRepository.AddSocialMedia(newLink);
                     unitOfWork.Commit();
                 }
             }
@@ -135,11 +135,11 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
             int playerAccountId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                SocialMedia link = unitOfWork.PlayerAccounts.FindProfile(playerAccountId).SocialMediaLinks
+                SocialMedia link = unitOfWork.PlayerAccountRepository.FindProfile(playerAccountId).SocialMediaLinks
                     .FirstOrDefault(found => found.SocialMediaId == socialMediaId);
                 if (link != null)
                 {
-                    unitOfWork.PlayerAccounts.RemoveSocialMedia(link);
+                    unitOfWork.PlayerAccountRepository.RemoveSocialMedia(link);
                     unitOfWork.Commit();
                 }
             }
@@ -151,11 +151,11 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
             EditProfileResult editProfileResult = EditProfileResult.UnsupportedLocale;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                Locale locale = unitOfWork.Locales.FindByCode(localeCode);
+                Locale locale = unitOfWork.LocaleRepository.FindByCode(localeCode);
                 if (locale != null)
                 {
                     editProfileResult = EditProfileResult.Done;
-                    unitOfWork.PlayerPreferences.FindById(playerAccountId).ChangeLocale(locale.LocaleId);
+                    unitOfWork.PlayerPreferencesRepository.FindById(playerAccountId).ChangeLocale(locale.LocaleId);
                     unitOfWork.Commit();
                 }
             }
@@ -187,7 +187,7 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
             string previousPath;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                PlayerProfile profile = unitOfWork.PlayerAccounts.FindProfile(playerAccountId);
+                PlayerProfile profile = unitOfWork.PlayerAccountRepository.FindProfile(playerAccountId);
                 previousPath = profile.ProfilePicture;
                 pictureChange(profile);
                 unitOfWork.Commit();

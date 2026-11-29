@@ -32,11 +32,11 @@ namespace GinRummy.Application.UseCases.Friendships
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 addresseeProfile = FindAddresseeProfile(unitOfWork, addresseeId);
-                FriendRequest request = unitOfWork.Friends.FindRequestById(friendRequestId);
+                FriendRequest request = unitOfWork.FriendshipRepository.FindRequestById(friendRequestId);
                 if ((request != null) && (request.AddresseePlayerAccountId == addresseeId))
                 {
                     requesterId = request.RequesterPlayerAccountId;
-                    unitOfWork.Friends.RemoveRequest(friendRequestId);
+                    unitOfWork.FriendshipRepository.RemoveRequest(friendRequestId);
                     unitOfWork.Commit();
                     respondFriendRequestResult = RespondFriendRequestResult.Declined;
                 }
@@ -53,7 +53,7 @@ namespace GinRummy.Application.UseCases.Friendships
 
         private static PlayerProfile FindAddresseeProfile(IUnitOfWork unitOfWork, int addresseeId)
         {
-            PlayerProfile addresseeProfile = unitOfWork.PlayerAccounts.FindProfileByPlayerAccountId(addresseeId);
+            PlayerProfile addresseeProfile = unitOfWork.PlayerAccountRepository.FindProfileByPlayerAccountId(addresseeId);
             if (addresseeProfile == null)
             {
                 throw new InvalidAccessTokenException("The access token does not belong to a registered player.");

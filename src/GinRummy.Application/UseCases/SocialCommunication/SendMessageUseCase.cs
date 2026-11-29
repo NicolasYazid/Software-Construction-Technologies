@@ -53,10 +53,10 @@ namespace GinRummy.Application.UseCases.SocialCommunication
             ChatAccess access = ChatAccess.ForAllowed();
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                Ban restriction = _accessPolicy.FindChatRestriction(unitOfWork.Moderation.GetBansOf(playerId));
+                Ban restriction = _accessPolicy.FindChatRestriction(unitOfWork.ModerationRepository.GetBansOf(playerId));
                 if (restriction != null)
                 {
-                    int localeId = unitOfWork.PlayerPreferences.FindById(playerId).LocaleId;
+                    int localeId = unitOfWork.PlayerPreferencesRepository.FindById(playerId).LocaleId;
                     access = ChatAccess.ForRestricted(restriction.ReasonBan.GetNameFor(localeId), restriction.ExpiresAt);
                 }
             }
@@ -107,7 +107,7 @@ namespace GinRummy.Application.UseCases.SocialCommunication
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 authorProfile = FindAuthorProfile(unitOfWork, authorId);
-                gameSessionInProgress = unitOfWork.Games.FindGameSessionInProgressByPlayerAccountId(authorId);
+                gameSessionInProgress = unitOfWork.GameRepository.FindGameSessionInProgressByPlayerAccountId(authorId);
             }
 
             if (gameSessionInProgress == null)
@@ -129,10 +129,12 @@ namespace GinRummy.Application.UseCases.SocialCommunication
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 authorProfile = FindAuthorProfile(unitOfWork, authorId);
-                friendProfile = unitOfWork.PlayerAccounts.FindByPublicTag(friendPublicTag);
+                friendProfile = unitOfWork.PlayerAccountRepository.FindByPublicTag(friendPublicTag);
                 if (friendProfile != null)
                 {
-                    hasFriendship = unitOfWork.Friends.FindFriendship(authorId, friendProfile.PlayerAccountId) != null ? true : false;
+                    hasFriendship = unitOfWork.FriendshipRepository.FindFriendship(authorId, friendProfile.PlayerAccountId) != null
+                        ? true
+                        : false;
                 }
             }
 
@@ -154,7 +156,7 @@ namespace GinRummy.Application.UseCases.SocialCommunication
 
         private static PlayerProfile FindAuthorProfile(IUnitOfWork unitOfWork, int authorId)
         {
-            PlayerProfile authorProfile = unitOfWork.PlayerAccounts.FindProfileByPlayerAccountId(authorId);
+            PlayerProfile authorProfile = unitOfWork.PlayerAccountRepository.FindProfileByPlayerAccountId(authorId);
             if (authorProfile == null)
             {
                 throw new InvalidAccessTokenException("The access token does not belong to a registered player.");

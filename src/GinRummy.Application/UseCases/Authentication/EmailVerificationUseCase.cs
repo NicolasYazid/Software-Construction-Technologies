@@ -70,14 +70,15 @@ namespace GinRummy.Application.UseCases.Authentication
             VerifyEmailResult verifyEmailResult = VerifyEmailResult.EmailAlreadyVerified;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                PlayerAccount account = unitOfWork.PlayerAccounts.FindByEmail(PlayerAccount.NormalizeEmail(email));
+                PlayerAccount account = unitOfWork.PlayerAccountRepository.FindByEmail(PlayerAccount.NormalizeEmail(email));
                 if ((account == null) || !account.IsEmailVerified)
                 {
-                    VerificationCode storedCode = FindStoredCode(unitOfWork.VerificationCodes, account);
+                    VerificationCode storedCode = FindStoredCode(unitOfWork.VerificationCodeRepository, account);
                     CheckVerificationCodeResult checkVerificationCodeResult = CheckVerificationCodeResult.Expired;
                     if (storedCode != null)
                     {
-                        checkVerificationCodeResult = _codeRedeemer.Redeem(unitOfWork.VerificationCodes, storedCode, verificationCode);
+                        checkVerificationCodeResult = _codeRedeemer.Redeem(unitOfWork.VerificationCodeRepository, storedCode,
+                            verificationCode);
                     }
 
                     if (checkVerificationCodeResult == CheckVerificationCodeResult.Valid)
@@ -99,7 +100,7 @@ namespace GinRummy.Application.UseCases.Authentication
             ResendVerificationCodeSummary resendVerificationCodeSummary = ResendVerificationCodeSummary.ForSent();
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                PlayerAccount account = unitOfWork.PlayerAccounts.FindByEmail(PlayerAccount.NormalizeEmail(email));
+                PlayerAccount account = unitOfWork.PlayerAccountRepository.FindByEmail(PlayerAccount.NormalizeEmail(email));
                 if ((account != null) && account.IsEmailVerified)
                 {
                     resendVerificationCodeSummary = ResendVerificationCodeSummary.ForRejected(
@@ -135,12 +136,12 @@ namespace GinRummy.Application.UseCases.Authentication
             return resendVerificationCodeSummary;
         }
 
-        private static VerificationCode FindStoredCode(IVerificationCodeRepository codes, PlayerAccount account)
+        private static VerificationCode FindStoredCode(IVerificationCodeRepository verificationCodeRepository, PlayerAccount account)
         {
             VerificationCode storedCode = null;
             if (account != null)
             {
-                storedCode = codes.FindMostRecent(account.PlayerAccountId, VerificationPurpose.CreateAccount);
+                storedCode = verificationCodeRepository.FindMostRecent(account.PlayerAccountId, VerificationPurpose.CreateAccount);
             }
 
             return storedCode;

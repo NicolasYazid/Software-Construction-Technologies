@@ -26,20 +26,20 @@ namespace GinRummy.Domain.Entities.AccountProtection
 
         public bool CanSend(IUnitOfWork unitOfWork, PlayerAccount account, VerificationPurpose purpose)
         {
-            return _codeIssuer.CanIssue(unitOfWork.VerificationCodes, account.PlayerAccountId, purpose);
+            return _codeIssuer.CanIssue(unitOfWork.VerificationCodeRepository, account.PlayerAccountId, purpose);
         }
 
         public TimeSpan FindSendWait(IUnitOfWork unitOfWork, PlayerAccount account, VerificationPurpose purpose)
         {
-            return _codeIssuer.FindIssueWait(unitOfWork.VerificationCodes, account.PlayerAccountId, purpose);
+            return _codeIssuer.FindIssueWait(unitOfWork.VerificationCodeRepository, account.PlayerAccountId, purpose);
         }
 
         public SendEmailResult Send(IUnitOfWork unitOfWork, PlayerAccount account, VerificationPurpose purpose)
         {
-            IssuedVerificationCode issuedCode = _codeIssuer.Issue(unitOfWork.VerificationCodes, account.PlayerAccountId, purpose);
-            string localeCode = FindLocaleCode(unitOfWork.Locales, account.PlayerPreferences.LocaleId);
+            IssuedVerificationCode issuedCode = _codeIssuer.Issue(unitOfWork.VerificationCodeRepository, account.PlayerAccountId, purpose);
+            string localeCode = FindLocaleCode(unitOfWork.LocaleRepository, account.PlayerPreferences.LocaleId);
             Email sentEmail = Deliver(issuedCode, account.Email, localeCode);
-            unitOfWork.VerificationCodes.AddEmail(sentEmail);
+            unitOfWork.VerificationCodeRepository.AddEmail(sentEmail);
 
             return sentEmail.SendEmailResult;
         }
@@ -47,12 +47,12 @@ namespace GinRummy.Domain.Entities.AccountProtection
         public SendEmailResult SendToNewEmail(IUnitOfWork unitOfWork, PlayerAccount account, string newEmail)
         {
             IssuedVerificationCode issuedCode = _codeIssuer.Issue(
-                unitOfWork.VerificationCodes,
+                unitOfWork.VerificationCodeRepository,
                 account.PlayerAccountId,
                 VerificationPurpose.EmailChange);
-            string localeCode = FindLocaleCode(unitOfWork.Locales, account.PlayerPreferences.LocaleId);
+            string localeCode = FindLocaleCode(unitOfWork.LocaleRepository, account.PlayerPreferences.LocaleId);
             Email sentEmail = Deliver(issuedCode, newEmail, localeCode);
-            unitOfWork.VerificationCodes.AddEmail(sentEmail);
+            unitOfWork.VerificationCodeRepository.AddEmail(sentEmail);
 
             return sentEmail.SendEmailResult;
         }
@@ -67,10 +67,10 @@ namespace GinRummy.Domain.Entities.AccountProtection
             return new Email(storedCode.VerificationCodeId, destinationAddress, new EmailDelivery(storedCode.CreatedAt, sendEmailResult));
         }
 
-        private static string FindLocaleCode(ILocaleRepository locales, int localeId)
+        private static string FindLocaleCode(ILocaleRepository localeRepository, int localeId)
         {
             string localeCode = string.Empty;
-            Locale locale = locales.FindById(localeId);
+            Locale locale = localeRepository.FindById(localeId);
             if (locale != null)
             {
                 localeCode = locale.LocaleCode;

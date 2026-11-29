@@ -23,30 +23,37 @@ namespace GinRummy.Domain.Entities.AccountProtection
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         }
 
-        public bool CanIssue(IVerificationCodeRepository codes, int playerAccountId, VerificationPurpose purpose)
+        public bool CanIssue(IVerificationCodeRepository verificationCodeRepository, int playerAccountId, VerificationPurpose purpose)
         {
-            return FindIssueWait(codes, playerAccountId, purpose) == TimeSpan.Zero ? true : false;
+            return FindIssueWait(verificationCodeRepository, playerAccountId, purpose) == TimeSpan.Zero ? true : false;
         }
 
         // A new code needs both the cooldown and the window to allow it, so the longer of the two waits is the one that counts.
-        public TimeSpan FindIssueWait(IVerificationCodeRepository codes, int playerAccountId, VerificationPurpose purpose)
+        public TimeSpan FindIssueWait(
+            IVerificationCodeRepository verificationCodeRepository,
+            int playerAccountId,
+            VerificationPurpose purpose)
         {
             DateTime moment = _clock.UtcNow;
-            TimeSpan cooldownWait = FindCooldownWait(codes.FindMostRecent(playerAccountId, purpose), moment);
+            TimeSpan cooldownWait = FindCooldownWait(verificationCodeRepository.FindMostRecent(playerAccountId, purpose), moment);
             DateTime windowStart = moment.AddMinutes(-LimitWindowMinutes);
-            TimeSpan windowWait = FindWindowWait(codes.FindCreatedSince(playerAccountId, purpose, windowStart), moment);
+            TimeSpan windowWait = FindWindowWait(verificationCodeRepository.FindCreatedSince(playerAccountId, purpose, windowStart),
+                moment);
 
             return (cooldownWait > windowWait) ? cooldownWait : windowWait;
         }
 
         // The callers ask for the wait first, so the limits are not checked again here.
-        public IssuedVerificationCode Issue(IVerificationCodeRepository codes, int playerAccountId, VerificationPurpose purpose)
+        public IssuedVerificationCode Issue(
+            IVerificationCodeRepository verificationCodeRepository,
+            int playerAccountId,
+            VerificationPurpose purpose)
         {
             DateTime issuedAt = _clock.UtcNow;
-            VerificationCode previousCode = codes.FindMostRecent(playerAccountId, purpose);
+            VerificationCode previousCode = verificationCodeRepository.FindMostRecent(playerAccountId, purpose);
             if ((previousCode != null) && IsPending(previousCode, issuedAt))
             {
-                codes.MarkAsUsed(previousCode.VerificationCodeId, issuedAt);
+                verificationCodeRepository.MarkAsUsed(previousCode.VerificationCodeId, issuedAt);
             }
 
             string plainCode = _codeGenerator.GenerateCode();
@@ -55,7 +62,7 @@ namespace GinRummy.Domain.Entities.AccountProtection
                 new VerificationRequest(playerAccountId, purpose),
                 _codeHasher.ComputeHash(plainCode),
                 new ValidityPeriod(issuedAt, expiresAt));
-            codes.Add(storedCode);
+            verificationCodeRepository.Add(storedCode);
 
             return new IssuedVerificationCode(storedCode, plainCode);
         }

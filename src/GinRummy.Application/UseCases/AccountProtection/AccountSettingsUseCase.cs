@@ -30,7 +30,7 @@ namespace GinRummy.Application.UseCases.AccountProtection
             PlayerAccount account;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                account = unitOfWork.PlayerAccounts.FindByPlayerAccountId(playerAccountId);
+                account = unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(playerAccountId);
             }
 
             return account;
@@ -42,7 +42,7 @@ namespace GinRummy.Application.UseCases.AccountProtection
             ChangeAccountSummary changeAccountSummary;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                PlayerAccount account = unitOfWork.PlayerAccounts.FindByPlayerAccountId(playerAccountId);
+                PlayerAccount account = unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(playerAccountId);
                 changeAccountSummary = SendCode(unitOfWork, account, VerificationPurpose.TwoFactorSetup, account.Email);
             }
 
@@ -57,7 +57,7 @@ namespace GinRummy.Application.UseCases.AccountProtection
             {
                 using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
                 {
-                    PlayerAccount account = unitOfWork.PlayerAccounts.FindByPlayerAccountId(playerAccountId);
+                    PlayerAccount account = unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(playerAccountId);
                     changeAccountSummary = DisableTwoFactor(unitOfWork, account, password);
                 }
             }
@@ -73,7 +73,7 @@ namespace GinRummy.Application.UseCases.AccountProtection
             {
                 using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
                 {
-                    PlayerAccount account = unitOfWork.PlayerAccounts.FindByPlayerAccountId(playerAccountId);
+                    PlayerAccount account = unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(playerAccountId);
                     changeAccountSummary = RequestPasswordChange(unitOfWork, account, currentPassword, newPassword);
                 }
             }
@@ -110,7 +110,7 @@ namespace GinRummy.Application.UseCases.AccountProtection
             int playerAccountId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                unitOfWork.PlayerPreferences.FindById(playerAccountId).ChangeChatFilter(isChatFilterEnabled);
+                unitOfWork.PlayerPreferencesRepository.FindById(playerAccountId).ChangeChatFilter(isChatFilterEnabled);
                 unitOfWork.Commit();
             }
         }
@@ -158,9 +158,9 @@ namespace GinRummy.Application.UseCases.AccountProtection
             ChangeAccountSummary changeAccountSummary = ChangeAccountSummary.ForRejected(ChangeAccountResult.EmailAlreadyRegistered);
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                if (unitOfWork.PlayerAccounts.FindByEmail(normalizedEmail) == null)
+                if (unitOfWork.PlayerAccountRepository.FindByEmail(normalizedEmail) == null)
                 {
-                    PlayerAccount account = unitOfWork.PlayerAccounts.FindByPlayerAccountId(playerAccountId);
+                    PlayerAccount account = unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(playerAccountId);
                     changeAccountSummary = SendCode(unitOfWork, account, VerificationPurpose.EmailChange, normalizedEmail);
                 }
             }

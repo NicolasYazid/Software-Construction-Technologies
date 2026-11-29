@@ -52,7 +52,7 @@ namespace GinRummy.Application.UseCases.PlayerCareer
             playerAccountIds.Add(playerId);
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                foreach (Friendship friendship in unitOfWork.Friends.GetFriendshipsOf(playerId))
+                foreach (Friendship friendship in unitOfWork.FriendshipRepository.GetFriendshipsOf(playerId))
                 {
                     playerAccountIds.Add(friendship.GetFriendIdOf(playerId));
                 }

@@ -55,7 +55,7 @@ namespace GinRummy.Application.UseCases.Authentication
             GuestSession guest = _accessPolicy.CreateGuestSession(temporalDisplayName);
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                unitOfWork.GuestSessions.Add(guest);
+                unitOfWork.GuestSessionRepository.Add(guest);
                 unitOfWork.Commit();
             }
 
@@ -67,14 +67,15 @@ namespace GinRummy.Application.UseCases.Authentication
             LogInSummary logInSummary;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                PlayerAccount account = unitOfWork.PlayerAccounts.FindByEmail(PlayerAccount.NormalizeEmail(email));
+                PlayerAccount account = unitOfWork.PlayerAccountRepository.FindByEmail(PlayerAccount.NormalizeEmail(email));
                 if (!_accessPolicy.AreCredentialsValid(account, password))
                 {
                     logInSummary = LogInSummary.ForRejected(CheckCredentialsResult.InvalidCredentials);
                 }
                 else
                 {
-                    logInSummary = _accessPolicy.FindAccessRejection(account, unitOfWork.Moderation.GetBansOf(account.PlayerAccountId))
+                    logInSummary = _accessPolicy.FindAccessRejection(account,
+                            unitOfWork.ModerationRepository.GetBansOf(account.PlayerAccountId))
                         ?? AdmitAccount(unitOfWork, account);
                     logInSummary.RegisterValidCredentials();
                 }

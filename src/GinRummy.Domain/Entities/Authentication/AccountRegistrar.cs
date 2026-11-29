@@ -50,7 +50,7 @@ namespace GinRummy.Domain.Entities.Authentication
             }
 
             bool isEmailTaken = (signUpResult == SignUpResult.Created)
-                && (unitOfWork.PlayerAccounts.FindByEmail(PlayerAccount.NormalizeEmail(form.Email)) != null)
+                && (unitOfWork.PlayerAccountRepository.FindByEmail(PlayerAccount.NormalizeEmail(form.Email)) != null)
                 ? true
                 : false;
 
@@ -65,17 +65,18 @@ namespace GinRummy.Domain.Entities.Authentication
             }
 
             string email = PlayerAccount.NormalizeEmail(form.Email);
-            Locale locale = ResolveLocale(unitOfWork.Locales, localeCode);
+            Locale locale = ResolveLocale(unitOfWork.LocaleRepository, localeCode);
 
             string passwordHash = _passwordHasher.HashPassword(new Password(form.Password));
             PlayerAccount newAccount = new PlayerAccount(email, passwordHash, _clock.UtcNow);
-            unitOfWork.PlayerAccounts.Add(newAccount);
+            unitOfWork.PlayerAccountRepository.Add(newAccount);
 
-            unitOfWork.PlayerPreferences.Add(new Entities.PlayerPreferences.PlayerPreferences(newAccount.PlayerAccountId, locale.LocaleId));
-            unitOfWork.PlayerAccounts.AddProfile(new PlayerProfile(newAccount.PlayerAccountId, form.Username));
-            unitOfWork.PlayerAccounts.AddStats(new PlayerStats(newAccount.PlayerAccountId));
+            unitOfWork.PlayerPreferencesRepository.Add(new Entities.PlayerPreferences.PlayerPreferences(newAccount.PlayerAccountId,
+                locale.LocaleId));
+            unitOfWork.PlayerAccountRepository.AddProfile(new PlayerProfile(newAccount.PlayerAccountId, form.Username));
+            unitOfWork.PlayerAccountRepository.AddStats(new PlayerStats(newAccount.PlayerAccountId));
 
-            return unitOfWork.PlayerAccounts.FindByPlayerAccountId(newAccount.PlayerAccountId);
+            return unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(newAccount.PlayerAccountId);
         }
 
         // A field made only of blanks passes the check of typed fields, so its own requirements report it as missing.
@@ -105,16 +106,16 @@ namespace GinRummy.Domain.Entities.Authentication
             return signUpResult;
         }
 
-        private static Locale ResolveLocale(ILocaleRepository locales, string localeCode)
+        private static Locale ResolveLocale(ILocaleRepository localeRepository, string localeCode)
         {
             Locale locale = null;
             if (!string.IsNullOrWhiteSpace(localeCode))
             {
-                locale = locales.FindByCode(localeCode.Trim());
+                locale = localeRepository.FindByCode(localeCode.Trim());
             }
 
             return locale
-                ?? locales.FindDefault()
+                ?? localeRepository.FindDefault()
                 ?? throw new InvalidOperationException("No locale is marked as the default of the system.");
         }
     }

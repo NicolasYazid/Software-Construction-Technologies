@@ -32,13 +32,13 @@ namespace GinRummy.Application.UseCases.AccountProtection
             {
                 using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
                 {
-                    VerificationCode storedCode = unitOfWork.VerificationCodes.FindMostRecent(
+                    VerificationCode storedCode = unitOfWork.VerificationCodeRepository.FindMostRecent(
                         playerAccountId,
                         VerificationPurpose.TwoFactorSetup);
                     changeAccountResult = RedeemCode(unitOfWork, storedCode, verificationCode);
                     if (changeAccountResult == ChangeAccountResult.Done)
                     {
-                        unitOfWork.PlayerAccounts.FindByPlayerAccountId(playerAccountId).EnableTwoFactor();
+                        unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(playerAccountId).EnableTwoFactor();
                     }
 
                     unitOfWork.Commit();
@@ -57,7 +57,7 @@ namespace GinRummy.Application.UseCases.AccountProtection
             {
                 using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
                 {
-                    PlayerAccount account = unitOfWork.PlayerAccounts.FindByPlayerAccountId(playerAccountId);
+                    PlayerAccount account = unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(playerAccountId);
                     changeAccountResult = _accessPolicy.FindNewPasswordRejection(account, newPassword);
                     if (changeAccountResult == ChangeAccountResult.Done)
                     {
@@ -90,7 +90,7 @@ namespace GinRummy.Application.UseCases.AccountProtection
 
         private ChangeAccountResult ReplacePassword(IUnitOfWork unitOfWork, PlayerAccount account, string newPassword, string typedCode)
         {
-            VerificationCode storedCode = unitOfWork.VerificationCodes.FindMostRecent(
+            VerificationCode storedCode = unitOfWork.VerificationCodeRepository.FindMostRecent(
                 account.PlayerAccountId,
                 VerificationPurpose.PasswordChange);
             ChangeAccountResult changeAccountResult = RedeemCode(unitOfWork, storedCode, typedCode);
@@ -107,8 +107,11 @@ namespace GinRummy.Application.UseCases.AccountProtection
         // A code proves only the address it was emailed to, so a code sent to another address counts as incorrect.
         private ChangeAccountResult ChangeEmail(IUnitOfWork unitOfWork, int playerAccountId, string normalizedEmail, string typedCode)
         {
-            VerificationCode storedCode = unitOfWork.VerificationCodes.FindMostRecent(playerAccountId, VerificationPurpose.EmailChange);
-            Email sentEmail = (storedCode != null) ? unitOfWork.VerificationCodes.FindEmailOf(storedCode.VerificationCodeId) : null;
+            VerificationCode storedCode = unitOfWork.VerificationCodeRepository.FindMostRecent(playerAccountId,
+                VerificationPurpose.EmailChange);
+            Email sentEmail = (storedCode != null)
+                ? unitOfWork.VerificationCodeRepository.FindEmailOf(storedCode.VerificationCodeId)
+                : null;
             ChangeAccountResult changeAccountResult;
             if (storedCode == null)
             {
@@ -118,7 +121,7 @@ namespace GinRummy.Application.UseCases.AccountProtection
             {
                 changeAccountResult = ChangeAccountResult.CodeIncorrect;
             }
-            else if (unitOfWork.PlayerAccounts.FindByEmail(normalizedEmail) != null)
+            else if (unitOfWork.PlayerAccountRepository.FindByEmail(normalizedEmail) != null)
             {
                 changeAccountResult = ChangeAccountResult.EmailAlreadyRegistered;
             }
@@ -127,7 +130,7 @@ namespace GinRummy.Application.UseCases.AccountProtection
                 changeAccountResult = RedeemCode(unitOfWork, storedCode, typedCode);
                 if (changeAccountResult == ChangeAccountResult.Done)
                 {
-                    unitOfWork.PlayerAccounts.FindByPlayerAccountId(playerAccountId).ChangeEmail(normalizedEmail);
+                    unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(playerAccountId).ChangeEmail(normalizedEmail);
                 }
 
                 unitOfWork.Commit();
@@ -141,7 +144,7 @@ namespace GinRummy.Application.UseCases.AccountProtection
             CheckVerificationCodeResult checkVerificationCodeResult = CheckVerificationCodeResult.Expired;
             if (storedCode != null)
             {
-                checkVerificationCodeResult = _codeRedeemer.Redeem(unitOfWork.VerificationCodes, storedCode, typedCode);
+                checkVerificationCodeResult = _codeRedeemer.Redeem(unitOfWork.VerificationCodeRepository, storedCode, typedCode);
             }
 
             return MapCheckResult(checkVerificationCodeResult);

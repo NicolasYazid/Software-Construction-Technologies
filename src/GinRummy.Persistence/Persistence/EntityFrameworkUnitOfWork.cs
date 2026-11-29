@@ -18,89 +18,89 @@ namespace GinRummy.Persistence.Persistence
     {
         private readonly GinRummyContext _context;
         private readonly DbContextTransaction _transaction;
-        private readonly IPlayerPreferencesRepository _playerPreferences;
-        private readonly IPlayerAccountRepository _playerAccounts;
-        private readonly IVerificationCodeRepository _verificationCodes;
-        private readonly ILocaleRepository _locales;
-        private readonly IGuestSessionRepository _guestSessions;
-        private readonly IFriendRepository _friends;
-        private readonly IModerationRepository _moderation;
-        private readonly IMessageRepository _messages;
-        private readonly IChallengeRepository _challenges;
-        private readonly IGameRepository _games;
-        private readonly IRankingRepository _rankings;
+        private readonly IPlayerPreferencesRepository _playerPreferencesRepository;
+        private readonly IPlayerAccountRepository _playerAccountRepository;
+        private readonly IVerificationCodeRepository _verificationCodeRepository;
+        private readonly ILocaleRepository _localeRepository;
+        private readonly IGuestSessionRepository _guestSessionRepository;
+        private readonly IFriendRepository _friendshipRepository;
+        private readonly IModerationRepository _moderationRepository;
+        private readonly IMessageRepository _messageRepository;
+        private readonly IChallengeRepository _challengeRepository;
+        private readonly IGameRepository _gameRepository;
+        private readonly IRankingRepository _rankingRepository;
         private bool _isDisposed;
 
         public EntityFrameworkUnitOfWork(string connectionStringName)
         {
             _context = new GinRummyContext(connectionStringName);
             _transaction = _context.Database.BeginTransaction();
-            _playerPreferences = new PlayerPreferencesRepository(_context);
-            _playerAccounts = new PlayerAccountRepository(_context);
-            _verificationCodes = new VerificationCodeRepository(_context);
-            _locales = new LocaleRepository(_context);
-            _guestSessions = new GuestSessionRepository(_context);
-            _friends = new FriendRepository(_context);
-            _moderation = new ModerationRepository(_context);
-            _messages = new MessageRepository(_context);
-            _challenges = new ChallengeRepository(_context);
-            _games = new GameRepository(_context);
-            _rankings = new RankingRepository(_context);
+            _playerPreferencesRepository = new PlayerPreferencesRepository(_context);
+            _playerAccountRepository = new PlayerAccountRepository(_context);
+            _verificationCodeRepository = new VerificationCodeRepository(_context);
+            _localeRepository = new LocaleRepository(_context);
+            _guestSessionRepository = new GuestSessionRepository(_context);
+            _friendshipRepository = new FriendRepository(_context);
+            _moderationRepository = new ModerationRepository(_context);
+            _messageRepository = new MessageRepository(_context);
+            _challengeRepository = new ChallengeRepository(_context);
+            _gameRepository = new GameRepository(_context);
+            _rankingRepository = new RankingRepository(_context);
         }
 
-        public IPlayerPreferencesRepository PlayerPreferences
+        public IPlayerPreferencesRepository PlayerPreferencesRepository
         {
-            get { return _playerPreferences; }
+            get { return _playerPreferencesRepository; }
         }
 
-        public IPlayerAccountRepository PlayerAccounts
+        public IPlayerAccountRepository PlayerAccountRepository
         {
-            get { return _playerAccounts; }
+            get { return _playerAccountRepository; }
         }
 
-        public IVerificationCodeRepository VerificationCodes
+        public IVerificationCodeRepository VerificationCodeRepository
         {
-            get { return _verificationCodes; }
+            get { return _verificationCodeRepository; }
         }
 
-        public ILocaleRepository Locales
+        public ILocaleRepository LocaleRepository
         {
-            get { return _locales; }
+            get { return _localeRepository; }
         }
 
-        public IGuestSessionRepository GuestSessions
+        public IGuestSessionRepository GuestSessionRepository
         {
-            get { return _guestSessions; }
+            get { return _guestSessionRepository; }
         }
 
-        public IFriendRepository Friends
+        public IFriendRepository FriendshipRepository
         {
-            get { return _friends; }
+            get { return _friendshipRepository; }
         }
 
-        public IModerationRepository Moderation
+        public IModerationRepository ModerationRepository
         {
-            get { return _moderation; }
+            get { return _moderationRepository; }
         }
 
-        public IMessageRepository Messages
+        public IMessageRepository MessageRepository
         {
-            get { return _messages; }
+            get { return _messageRepository; }
         }
 
-        public IChallengeRepository Challenges
+        public IChallengeRepository ChallengeRepository
         {
-            get { return _challenges; }
+            get { return _challengeRepository; }
         }
 
-        public IGameRepository Games
+        public IGameRepository GameRepository
         {
-            get { return _games; }
+            get { return _gameRepository; }
         }
 
-        public IRankingRepository Rankings
+        public IRankingRepository RankingRepository
         {
-            get { return _rankings; }
+            get { return _rankingRepository; }
         }
 
         public void Commit()

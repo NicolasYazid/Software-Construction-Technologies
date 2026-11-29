@@ -89,9 +89,9 @@ namespace GinRummy.Application.UseCases.PlayerPresence
             IList<int> friendPlayerAccountIds;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                registeredPlayers = unitOfWork.PlayerAccounts.GetAllPlayers();
-                allStats = unitOfWork.Rankings.GetStatsRankedByScore();
-                ranks = unitOfWork.Rankings.GetAllRanks();
+                registeredPlayers = unitOfWork.PlayerAccountRepository.GetAllPlayers();
+                allStats = unitOfWork.RankingRepository.GetStatsRankedByScore();
+                ranks = unitOfWork.RankingRepository.GetAllRanks();
                 onlineGuests = FindOtherOnlineGuests(unitOfWork, onlinePlayers, subscriber);
                 friendPlayerAccountIds = GetFriendPlayerAccountIds(unitOfWork, subscriber);
             }
@@ -114,13 +114,13 @@ namespace GinRummy.Application.UseCases.PlayerPresence
             else
             {
                 int playerAccountId = owner.PlayerAccountId.Value;
-                PlayerProfile player = unitOfWork.PlayerAccounts.FindProfileByPlayerAccountId(playerAccountId);
+                PlayerProfile player = unitOfWork.PlayerAccountRepository.FindProfileByPlayerAccountId(playerAccountId);
                 if (player != null)
                 {
                     rankedPlayer = RankPlayer(
                         player,
-                        unitOfWork.PlayerAccounts.FindStats(playerAccountId),
-                        unitOfWork.Rankings.GetAllRanks());
+                        unitOfWork.PlayerAccountRepository.FindStats(playerAccountId),
+                        unitOfWork.RankingRepository.GetAllRanks());
                 }
             }
 
@@ -149,7 +149,7 @@ namespace GinRummy.Application.UseCases.PlayerPresence
 
         private static RankedPlayer FindGuest(IUnitOfWork unitOfWork, int guestSessionId)
         {
-            GuestSession guest = unitOfWork.GuestSessions.FindById(guestSessionId);
+            GuestSession guest = unitOfWork.GuestSessionRepository.FindById(guestSessionId);
             RankedPlayer rankedGuest = null;
             if (guest != null)
             {
@@ -190,7 +190,7 @@ namespace GinRummy.Application.UseCases.PlayerPresence
             if (!owner.IsGuest)
             {
                 int playerAccountId = owner.PlayerAccountId.Value;
-                IList<Friendship> friendships = unitOfWork.Friends.GetFriendshipsOf(playerAccountId);
+                IList<Friendship> friendships = unitOfWork.FriendshipRepository.GetFriendshipsOf(playerAccountId);
                 foreach (Friendship friendship in friendships)
                 {
                     friendPlayerAccountIds.Add(friendship.GetFriendIdOf(playerAccountId));

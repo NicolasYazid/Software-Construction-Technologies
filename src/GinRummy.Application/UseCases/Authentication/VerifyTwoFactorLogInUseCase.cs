@@ -49,12 +49,12 @@ namespace GinRummy.Application.UseCases.Authentication
             LogInSummary logInSummary;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                PlayerAccount account = unitOfWork.PlayerAccounts.FindByEmail(PlayerAccount.NormalizeEmail(email));
-                VerificationCode storedCode = FindStoredCode(unitOfWork.VerificationCodes, account);
+                PlayerAccount account = unitOfWork.PlayerAccountRepository.FindByEmail(PlayerAccount.NormalizeEmail(email));
+                VerificationCode storedCode = FindStoredCode(unitOfWork.VerificationCodeRepository, account);
                 CheckVerificationCodeResult checkVerificationCodeResult = CheckVerificationCodeResult.Expired;
                 if (storedCode != null)
                 {
-                    checkVerificationCodeResult = _codeRedeemer.Redeem(unitOfWork.VerificationCodes, storedCode, verificationCode);
+                    checkVerificationCodeResult = _codeRedeemer.Redeem(unitOfWork.VerificationCodeRepository, storedCode, verificationCode);
                 }
 
                 if (checkVerificationCodeResult != CheckVerificationCodeResult.Valid)
@@ -64,7 +64,8 @@ namespace GinRummy.Application.UseCases.Authentication
                 }
                 else
                 {
-                    logInSummary = _accessPolicy.FindAccessRejection(account, unitOfWork.Moderation.GetBansOf(account.PlayerAccountId))
+                    logInSummary = _accessPolicy.FindAccessRejection(account,
+                            unitOfWork.ModerationRepository.GetBansOf(account.PlayerAccountId))
                         ?? GrantAccess(unitOfWork, account);
                     logInSummary.RegisterValidCode();
                 }
@@ -81,12 +82,12 @@ namespace GinRummy.Application.UseCases.Authentication
             return LogInSummary.ForSignedIn(account, accessToken);
         }
 
-        private static VerificationCode FindStoredCode(IVerificationCodeRepository codes, PlayerAccount account)
+        private static VerificationCode FindStoredCode(IVerificationCodeRepository verificationCodeRepository, PlayerAccount account)
         {
             VerificationCode storedCode = null;
             if (account != null)
             {
-                storedCode = codes.FindMostRecent(account.PlayerAccountId, VerificationPurpose.TwoFactorLogin);
+                storedCode = verificationCodeRepository.FindMostRecent(account.PlayerAccountId, VerificationPurpose.TwoFactorLogin);
             }
 
             return storedCode;

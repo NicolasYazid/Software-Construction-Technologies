@@ -34,7 +34,7 @@ namespace GinRummy.Application.UseCases.DirectDuel
                 new ValidityPeriod(challenge.SentAt, challenge.ExpiresAt));
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                unitOfWork.Challenges.Add(sentChallenge);
+                unitOfWork.ChallengeRepository.Add(sentChallenge);
                 unitOfWork.Commit();
             }
         }
@@ -92,10 +92,10 @@ namespace GinRummy.Application.UseCases.DirectDuel
         {
             GameSession gameSession = new GameSession();
             gameSession.Start(startedAt);
-            unitOfWork.Games.Add(gameSession);
-            unitOfWork.Games.AddParticipant(CreateParticipant(gameSession.GameSessionId, challenge.Challenger));
+            unitOfWork.GameRepository.Add(gameSession);
+            unitOfWork.GameRepository.AddParticipant(CreateParticipant(gameSession.GameSessionId, challenge.Challenger));
             GameParticipant firstToPlay = CreateParticipant(gameSession.GameSessionId, challenge.Challenged);
-            unitOfWork.Games.AddParticipant(firstToPlay);
+            unitOfWork.GameRepository.AddParticipant(firstToPlay);
             gameSession.GiveTurnTo(firstToPlay.GameParticipantId);
 
             return gameSession.GameSessionId;
@@ -110,7 +110,7 @@ namespace GinRummy.Application.UseCases.DirectDuel
 
         private static Challenge FindPendingChallenge(IUnitOfWork unitOfWork, PendingChallenge challenge)
         {
-            return unitOfWork.Challenges.GetPendingSentBy(challenge.Challenger.Id)
+            return unitOfWork.ChallengeRepository.GetPendingSentBy(challenge.Challenger.Id)
                 .Where(storedChallenge => storedChallenge.ChallengedPlayerAccountId == challenge.Challenged.Id)
                 .OrderByDescending(storedChallenge => storedChallenge.ChallengeId)
                 .FirstOrDefault();

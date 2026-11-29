@@ -55,7 +55,7 @@ namespace GinRummy.Application.UseCases.DirectDuel
                 IList<Ban> bans;
                 using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
                 {
-                    bans = unitOfWork.Moderation.GetBansOf(playerId);
+                    bans = unitOfWork.ModerationRepository.GetBansOf(playerId);
                 }
 
                 canDuel = !_accessPolicy.IsSuspended(bans) ? true : false;
@@ -69,11 +69,11 @@ namespace GinRummy.Application.UseCases.DirectDuel
             DuelPlayer player;
             if (DuelPlayer.IsGuestId(playerId))
             {
-                player = ToDuelPlayer(unitOfWork.GuestSessions.FindById(-playerId));
+                player = ToDuelPlayer(unitOfWork.GuestSessionRepository.FindById(-playerId));
             }
             else
             {
-                player = ToDuelPlayer(unitOfWork.PlayerAccounts.FindProfileByPlayerAccountId(playerId));
+                player = ToDuelPlayer(unitOfWork.PlayerAccountRepository.FindProfileByPlayerAccountId(playerId));
             }
 
             return player;
@@ -84,11 +84,11 @@ namespace GinRummy.Application.UseCases.DirectDuel
             DuelPlayer player = null;
             if (guestSessionId.HasValue)
             {
-                player = ToDuelPlayer(unitOfWork.GuestSessions.FindById(guestSessionId.Value));
+                player = ToDuelPlayer(unitOfWork.GuestSessionRepository.FindById(guestSessionId.Value));
             }
             else if (publicTag.HasValue)
             {
-                player = ToDuelPlayer(unitOfWork.PlayerAccounts.FindByPublicTag(publicTag.Value));
+                player = ToDuelPlayer(unitOfWork.PlayerAccountRepository.FindByPublicTag(publicTag.Value));
             }
 
             return player;

@@ -34,7 +34,7 @@ namespace GinRummy.Application.UseCases.PlayerModeration
                 using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
                 {
                     Report newReport = new Report(reporterPlayerAccountId, reportedMessage.PlayerAccountId, reportedMessage.MessageId);
-                    unitOfWork.Moderation.AddReport(newReport);
+                    unitOfWork.ModerationRepository.AddReport(newReport);
                     unitOfWork.Commit();
                 }
 

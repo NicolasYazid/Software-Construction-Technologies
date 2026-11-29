@@ -33,11 +33,11 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
             ViewedPlayerProfile viewedProfile = null;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                PlayerProfile player = unitOfWork.PlayerAccounts.FindByPublicTag(publicTag);
+                PlayerProfile player = unitOfWork.PlayerAccountRepository.FindByPublicTag(publicTag);
                 if (player != null)
                 {
-                    PlayerProfile profile = unitOfWork.PlayerAccounts.FindProfile(player.PlayerAccountId);
-                    PlayerStats stats = unitOfWork.PlayerAccounts.FindStats(player.PlayerAccountId);
+                    PlayerProfile profile = unitOfWork.PlayerAccountRepository.FindProfile(player.PlayerAccountId);
+                    PlayerStats stats = unitOfWork.PlayerAccountRepository.FindStats(player.PlayerAccountId);
                     Rank rank = _rankResolver.ResolveRank(stats.Score, _rankingRepository.GetAllRanks());
                     viewedProfile = new ViewedPlayerProfile(profile, stats, rank);
                 }

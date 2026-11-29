@@ -74,7 +74,7 @@ namespace GinRummy.Application.UseCases.Gameplay
             DateTime endedAt = _clock.UtcNow;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                foreach (GameSession gameSession in unitOfWork.Games.GetActiveGameSessions())
+                foreach (GameSession gameSession in unitOfWork.GameRepository.GetActiveGameSessions())
                 {
                     if (IsResumable(gameSession))
                     {
@@ -97,10 +97,10 @@ namespace GinRummy.Application.UseCases.Gameplay
         {
             MatchOutcome victory = new MatchOutcome(true, PlayerStats.PointsPerMatch, endedAt);
             MatchOutcome defeat = new MatchOutcome(false, PlayerStats.PointsPerMatch, endedAt);
-            unitOfWork.Games.AddHistory(new GameHistory(winnerId, loserId, victory));
-            unitOfWork.Games.AddHistory(new GameHistory(loserId, winnerId, defeat));
-            unitOfWork.PlayerAccounts.FindStats(winnerId).RecordWin();
-            unitOfWork.PlayerAccounts.FindStats(loserId).RecordLoss();
+            unitOfWork.GameRepository.AddHistory(new GameHistory(winnerId, loserId, victory));
+            unitOfWork.GameRepository.AddHistory(new GameHistory(loserId, winnerId, defeat));
+            unitOfWork.PlayerAccountRepository.FindStats(winnerId).RecordWin();
+            unitOfWork.PlayerAccountRepository.FindStats(loserId).RecordLoss();
         }
 
         private static GameSession FindGameSession(IUnitOfWork unitOfWork, ActiveMatch activeMatch)
@@ -108,8 +108,8 @@ namespace GinRummy.Application.UseCases.Gameplay
             DuelPlayer player = activeMatch.Players[0];
 
             return player.IsGuest
-                ? unitOfWork.Games.FindOpenByGuestSessionId(player.GuestSessionId.Value)
-                : unitOfWork.Games.FindActiveGameSessionByPlayerAccountId(player.Id);
+                ? unitOfWork.GameRepository.FindOpenByGuestSessionId(player.GuestSessionId.Value)
+                : unitOfWork.GameRepository.FindActiveGameSessionByPlayerAccountId(player.Id);
         }
 
         private static GameParticipant FindParticipant(GameSession gameSession, int playerId)
@@ -150,7 +150,7 @@ namespace GinRummy.Application.UseCases.Gameplay
 
         private static DuelPlayer ToDuelPlayer(IUnitOfWork unitOfWork, GameParticipant participant)
         {
-            PlayerProfile profile = unitOfWork.PlayerAccounts.FindProfileByPlayerAccountId(participant.PlayerAccountId.Value);
+            PlayerProfile profile = unitOfWork.PlayerAccountRepository.FindProfileByPlayerAccountId(participant.PlayerAccountId.Value);
 
             return new DuelPlayer(profile.PlayerAccountId, profile.Username, profile.PublicTag);
         }

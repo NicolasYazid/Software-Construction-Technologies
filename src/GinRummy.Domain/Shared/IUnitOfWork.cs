@@ -14,27 +14,27 @@ namespace GinRummy.Domain.Shared
 {
     public interface IUnitOfWork : IDisposable
     {
-        IPlayerPreferencesRepository PlayerPreferences { get; }
+        IPlayerPreferencesRepository PlayerPreferencesRepository { get; }
 
-        IPlayerAccountRepository PlayerAccounts { get; }
+        IPlayerAccountRepository PlayerAccountRepository { get; }
 
-        IVerificationCodeRepository VerificationCodes { get; }
+        IVerificationCodeRepository VerificationCodeRepository { get; }
 
-        ILocaleRepository Locales { get; }
+        ILocaleRepository LocaleRepository { get; }
 
-        IGuestSessionRepository GuestSessions { get; }
+        IGuestSessionRepository GuestSessionRepository { get; }
 
-        IFriendRepository Friends { get; }
+        IFriendRepository FriendshipRepository { get; }
 
-        IModerationRepository Moderation { get; }
+        IModerationRepository ModerationRepository { get; }
 
-        IMessageRepository Messages { get; }
+        IMessageRepository MessageRepository { get; }
 
-        IChallengeRepository Challenges { get; }
+        IChallengeRepository ChallengeRepository { get; }
 
-        IGameRepository Games { get; }
+        IGameRepository GameRepository { get; }
 
-        IRankingRepository Rankings { get; }
+        IRankingRepository RankingRepository { get; }
 
         void Commit();
 

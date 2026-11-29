@@ -21,7 +21,7 @@ namespace GinRummy.Application.UseCases.Friendships
             IList<FriendRequest> pendingRequests;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                pendingRequests = unitOfWork.Friends.GetRequestsReceivedBy(addresseeId);
+                pendingRequests = unitOfWork.FriendshipRepository.GetRequestsReceivedBy(addresseeId);
             }
 
             return pendingRequests;
