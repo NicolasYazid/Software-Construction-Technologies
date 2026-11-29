@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace GinRummy.Domain
+namespace GinRummy.Domain.Entities.Gameplay
 {
     public sealed class Card
     {

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 using GinRummy.Application.UseCases.DirectDuel;
-using GinRummy.Domain;
+using GinRummy.Domain.Entities.Gameplay;
 
 namespace GinRummy.Application.UseCases.Gameplay
 {

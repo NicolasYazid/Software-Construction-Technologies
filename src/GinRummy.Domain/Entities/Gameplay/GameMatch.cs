@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace GinRummy.Domain
+namespace GinRummy.Domain.Entities.Gameplay
 {
     public class GameMatch
     {

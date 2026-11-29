@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-using GinRummy.Domain;
+using GinRummy.Domain.Entities.Gameplay;
 using NUnit.Framework;
 
 namespace GinRummy.Server.Tests.Domain.Gameplay

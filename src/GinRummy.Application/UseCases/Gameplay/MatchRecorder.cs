@@ -5,7 +5,6 @@ using System.Linq;
 using GinRummy.Application.Ports.Gameplay;
 using GinRummy.Application.UseCases.DirectDuel;
 using GinRummy.Application.UseCases.SocialCommunication;
-using GinRummy.Domain;
 using GinRummy.Domain.Entities.Gameplay;
 using GinRummy.Domain.Entities.PlayerCareer;
 using GinRummy.Domain.Entities.PlayerCustomization;

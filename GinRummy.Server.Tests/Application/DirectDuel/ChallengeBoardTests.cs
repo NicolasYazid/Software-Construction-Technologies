@@ -2,8 +2,8 @@
 
 using GinRummy.Application.UseCases.DirectDuel;
 using GinRummy.Application.UseCases.Gameplay;
-using GinRummy.Domain;
 using GinRummy.Domain.Entities.DirectDuel;
+using GinRummy.Domain.Entities.Gameplay;
 using GinRummy.Server.Tests.Application.Friendship;
 using NUnit.Framework;
 

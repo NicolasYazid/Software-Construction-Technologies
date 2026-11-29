@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 
-namespace GinRummy.Domain
+namespace GinRummy.Domain.Entities.Gameplay
 {
     public class KnockedHand
     {
