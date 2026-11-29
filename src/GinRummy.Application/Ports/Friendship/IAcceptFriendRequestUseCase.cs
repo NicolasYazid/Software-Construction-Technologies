@@ -4,6 +4,6 @@ namespace GinRummy.Application.Ports.Friendship
 {
     public interface IAcceptFriendRequestUseCase
     {
-        FriendRequestResponseResult AcceptFriendRequest(int addresseeId, int friendRequestId);
+        RespondFriendRequestResult AcceptFriendRequest(int addresseeId, int friendRequestId);
     }
 }

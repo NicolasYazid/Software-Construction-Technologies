@@ -13,7 +13,6 @@ using Microsoft.Extensions.Logging;
 
 using CodeVerificationStatus = GinRummy.Contracts.DataContracts.Authentication.CodeVerificationStatus;
 using DomainCodeRequestStatus = GinRummy.Domain.Entities.Authentication.CodeRequestStatus;
-using DomainCodeVerificationStatus = GinRummy.Domain.Entities.Authentication.CodeVerificationStatus;
 using DomainSignUpStatus = GinRummy.Domain.Entities.Authentication.SignUpStatus;
 
 namespace GinRummy.Services.Services.Authentication
@@ -46,17 +45,20 @@ namespace GinRummy.Services.Services.Authentication
 
         public CodeVerificationStatus VerifyEmailByVerificationCode(string email, string verificationCode)
         {
-            DomainCodeVerificationStatus status = _emailVerificationPort.VerifyEmail(email, verificationCode);
-            if (status == DomainCodeVerificationStatus.Verified)
+            VerifyEmailResult verifyEmailResult = _emailVerificationPort.VerifyEmail(email, verificationCode);
+            if (verifyEmailResult == VerifyEmailResult.Verified)
             {
                 _logger.LogInformation("The email {Email} was verified.", email);
             }
             else
             {
-                _logger.LogInformation("The verification of the email {Email} was refused as {Status}.", email, status);
+                _logger.LogInformation(
+                    "The verification of the email {Email} was refused as {VerifyEmailResult}.",
+                    email,
+                    verifyEmailResult);
             }
 
-            return SignUpOutcomeMapper.MapToCodeVerificationStatus(status);
+            return SignUpOutcomeMapper.MapToCodeVerificationStatus(verifyEmailResult);
         }
 
         public CodeRequestOutcome ResendVerificationCode(string email)

@@ -134,13 +134,13 @@ namespace GinRummy.Application.UseCases.AccountProtection
 
         private AccountChangeStatus RedeemCode(IUnitOfWork unitOfWork, VerificationCode storedCode, string typedCode)
         {
-            VerificationCodeCheckResult checkResult = VerificationCodeCheckResult.Expired;
+            CheckVerificationCodeResult checkVerificationCodeResult = CheckVerificationCodeResult.Expired;
             if (storedCode != null)
             {
-                checkResult = _codeRedeemer.Redeem(unitOfWork.VerificationCodes, storedCode, typedCode);
+                checkVerificationCodeResult = _codeRedeemer.Redeem(unitOfWork.VerificationCodes, storedCode, typedCode);
             }
 
-            return MapCheckResult(checkResult);
+            return MapCheckResult(checkVerificationCodeResult);
         }
 
         private static AccountChangeResult ToResult(AccountChangeStatus status)
@@ -148,24 +148,24 @@ namespace GinRummy.Application.UseCases.AccountProtection
             return (status == AccountChangeStatus.Done) ? AccountChangeResult.ForDone() : AccountChangeResult.ForRejected(status);
         }
 
-        private static AccountChangeStatus MapCheckResult(VerificationCodeCheckResult checkResult)
+        private static AccountChangeStatus MapCheckResult(CheckVerificationCodeResult checkVerificationCodeResult)
         {
             AccountChangeStatus status;
-            switch (checkResult)
+            switch (checkVerificationCodeResult)
             {
-                case VerificationCodeCheckResult.Valid:
+                case CheckVerificationCodeResult.Valid:
                     status = AccountChangeStatus.Done;
                     break;
-                case VerificationCodeCheckResult.InvalidFormat:
+                case CheckVerificationCodeResult.InvalidFormat:
                     status = AccountChangeStatus.CodeInvalidFormat;
                     break;
-                case VerificationCodeCheckResult.AlreadyUsed:
+                case CheckVerificationCodeResult.AlreadyUsed:
                     status = AccountChangeStatus.CodeAlreadyUsed;
                     break;
-                case VerificationCodeCheckResult.Expired:
+                case CheckVerificationCodeResult.Expired:
                     status = AccountChangeStatus.CodeExpired;
                     break;
-                case VerificationCodeCheckResult.TooManyAttempts:
+                case CheckVerificationCodeResult.TooManyAttempts:
                     status = AccountChangeStatus.CodeTooManyAttempts;
                     break;
                 default:

@@ -47,7 +47,7 @@
     <Compile Include="Entities\Authentication\SignUpForm.cs" />
     <Compile Include="Entities\Authentication\CodeRequestResult.cs" />
     <Compile Include="Entities\Authentication\CodeRequestStatus.cs" />
-    <Compile Include="Entities\Authentication\CodeVerificationStatus.cs" />
+    <Compile Include="Entities\Authentication\VerifyEmailResult.cs" />
     <Compile Include="Entities\Authentication\SignUpResult.cs" />
     <Compile Include="Entities\Authentication\SignUpStatus.cs" />
     <Compile Include="Entities\PlayerModeration\Ban.cs" />
@@ -59,8 +59,8 @@
     <Compile Include="Entities\Authentication\GuestAccess.cs" />
     <Compile Include="Entities\AccountProtection\EmailDeliveryStatus.cs" />
     <Compile Include="Entities\Friendship\FriendRequest.cs" />
-    <Compile Include="Entities\Friendship\FriendRequestResponseResult.cs" />
-    <Compile Include="Entities\Friendship\FriendRequestResult.cs" />
+    <Compile Include="Entities\Friendship\RespondFriendRequestResult.cs" />
+    <Compile Include="Entities\Friendship\SendFriendRequestResult.cs" />
     <Compile Include="Entities\Friendship\FriendRequestRules.cs" />
     <Compile Include="Entities\Friendship\FriendShip.cs" />
     <Compile Include="Entities\Gameplay\GameHistory.cs" />
@@ -150,7 +150,7 @@
     <Compile Include="Entities\AccountProtection\VerificationRequest.cs" />
     <Compile Include="Entities\PlayerCareer\RankedUsername.cs" />
     <Compile Include="Entities\AccountProtection\VerificationCodeChecker.cs" />
-    <Compile Include="Entities\AccountProtection\VerificationCodeCheckResult.cs" />
+    <Compile Include="Entities\AccountProtection\CheckVerificationCodeResult.cs" />
     <Compile Include="Entities\AccountProtection\VerificationCodeIssuer.cs" />
     <Compile Include="Entities\AccountProtection\VerificationCodeRedeemer.cs" />
     <Compile Include="Entities\AccountProtection\VerificationCodeSender.cs" />

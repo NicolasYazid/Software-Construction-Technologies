@@ -1,6 +1,6 @@
 ﻿namespace GinRummy.Domain.Entities.Friendship
 {
-    public enum FriendRequestResponseResult
+    public enum RespondFriendRequestResult
     {
         Accepted,
         Declined,

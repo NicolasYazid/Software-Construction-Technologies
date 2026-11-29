@@ -25,17 +25,17 @@ namespace GinRummy.Server.Tests.Domain.Friendship
         [Test]
         public void Test_CheckNewRequest_NoRuleBroken_ReturnsSent()
         {
-            FriendRequestResult result = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, AddresseeId);
+            SendFriendRequestResult sendFriendRequestResult = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, AddresseeId);
 
-            Assert.AreEqual(FriendRequestResult.Sent, result);
+            Assert.AreEqual(SendFriendRequestResult.Sent, sendFriendRequestResult);
         }
 
         [Test]
         public void Test_CheckNewRequest_RequestToYourself_ReturnsSelfRequest()
         {
-            FriendRequestResult result = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, SenderId);
+            SendFriendRequestResult sendFriendRequestResult = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, SenderId);
 
-            Assert.AreEqual(FriendRequestResult.SelfRequest, result);
+            Assert.AreEqual(SendFriendRequestResult.SelfRequest, sendFriendRequestResult);
         }
 
         [Test]
@@ -43,9 +43,9 @@ namespace GinRummy.Server.Tests.Domain.Friendship
         {
             _friendRepository.AddFriendShip(new FriendShip(SenderId, AddresseeId));
 
-            FriendRequestResult result = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, AddresseeId);
+            SendFriendRequestResult sendFriendRequestResult = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, AddresseeId);
 
-            Assert.AreEqual(FriendRequestResult.AlreadyFriends, result);
+            Assert.AreEqual(SendFriendRequestResult.AlreadyFriends, sendFriendRequestResult);
         }
 
         [Test]
@@ -53,9 +53,9 @@ namespace GinRummy.Server.Tests.Domain.Friendship
         {
             _friendRepository.AddRequest(new FriendRequest(SenderId, AddresseeId, s_requestCreatedAt));
 
-            FriendRequestResult result = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, AddresseeId);
+            SendFriendRequestResult sendFriendRequestResult = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, AddresseeId);
 
-            Assert.AreEqual(FriendRequestResult.RequestAlreadySent, result);
+            Assert.AreEqual(SendFriendRequestResult.RequestAlreadySent, sendFriendRequestResult);
         }
 
         [Test]
@@ -63,9 +63,9 @@ namespace GinRummy.Server.Tests.Domain.Friendship
         {
             _friendRepository.AddRequest(new FriendRequest(AddresseeId, SenderId, s_requestCreatedAt));
 
-            FriendRequestResult result = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, AddresseeId);
+            SendFriendRequestResult sendFriendRequestResult = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, AddresseeId);
 
-            Assert.AreEqual(FriendRequestResult.IncomingRequestExists, result);
+            Assert.AreEqual(SendFriendRequestResult.IncomingRequestExists, sendFriendRequestResult);
         }
 
         [Test]
@@ -73,9 +73,9 @@ namespace GinRummy.Server.Tests.Domain.Friendship
         {
             AddFriendsTo(SenderId, FriendRequestRules.MaxFriendsPerPlayer);
 
-            FriendRequestResult result = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, AddresseeId);
+            SendFriendRequestResult sendFriendRequestResult = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, AddresseeId);
 
-            Assert.AreEqual(FriendRequestResult.SenderFriendLimitReached, result);
+            Assert.AreEqual(SendFriendRequestResult.SenderFriendLimitReached, sendFriendRequestResult);
         }
 
         [Test]
@@ -83,9 +83,9 @@ namespace GinRummy.Server.Tests.Domain.Friendship
         {
             AddFriendsTo(SenderId, FriendRequestRules.MaxFriendsPerPlayer - 1);
 
-            FriendRequestResult result = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, AddresseeId);
+            SendFriendRequestResult sendFriendRequestResult = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, AddresseeId);
 
-            Assert.AreEqual(FriendRequestResult.Sent, result);
+            Assert.AreEqual(SendFriendRequestResult.Sent, sendFriendRequestResult);
         }
 
         [Test]
@@ -93,9 +93,9 @@ namespace GinRummy.Server.Tests.Domain.Friendship
         {
             AddFriendsTo(AddresseeId, FriendRequestRules.MaxFriendsPerPlayer);
 
-            FriendRequestResult result = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, AddresseeId);
+            SendFriendRequestResult sendFriendRequestResult = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, AddresseeId);
 
-            Assert.AreEqual(FriendRequestResult.AddresseeFriendLimitReached, result);
+            Assert.AreEqual(SendFriendRequestResult.AddresseeFriendLimitReached, sendFriendRequestResult);
         }
 
         [Test]
@@ -103,9 +103,9 @@ namespace GinRummy.Server.Tests.Domain.Friendship
         {
             AddRequestsReceivedBy(AddresseeId, FriendRequestRules.MaxPendingRequestsPerPlayer);
 
-            FriendRequestResult result = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, AddresseeId);
+            SendFriendRequestResult sendFriendRequestResult = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, AddresseeId);
 
-            Assert.AreEqual(FriendRequestResult.AddresseeHasTooManyRequests, result);
+            Assert.AreEqual(SendFriendRequestResult.AddresseeHasTooManyRequests, sendFriendRequestResult);
         }
 
         [Test]
@@ -113,9 +113,9 @@ namespace GinRummy.Server.Tests.Domain.Friendship
         {
             AddRequestsReceivedBy(AddresseeId, FriendRequestRules.MaxPendingRequestsPerPlayer - 1);
 
-            FriendRequestResult result = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, AddresseeId);
+            SendFriendRequestResult sendFriendRequestResult = FriendRequestRules.CheckNewRequest(_friendRepository, SenderId, AddresseeId);
 
-            Assert.AreEqual(FriendRequestResult.Sent, result);
+            Assert.AreEqual(SendFriendRequestResult.Sent, sendFriendRequestResult);
         }
 
         [Test]
@@ -129,9 +129,12 @@ namespace GinRummy.Server.Tests.Domain.Friendship
         [Test]
         public void Test_CheckAcceptance_NoLimitReached_ReturnsAccepted()
         {
-            FriendRequestResponseResult result = FriendRequestRules.CheckAcceptance(_friendRepository, SenderId, AddresseeId);
+            RespondFriendRequestResult respondFriendRequestResult = FriendRequestRules.CheckAcceptance(
+                _friendRepository,
+                SenderId,
+                AddresseeId);
 
-            Assert.AreEqual(FriendRequestResponseResult.Accepted, result);
+            Assert.AreEqual(RespondFriendRequestResult.Accepted, respondFriendRequestResult);
         }
 
         [Test]
@@ -139,9 +142,12 @@ namespace GinRummy.Server.Tests.Domain.Friendship
         {
             AddFriendsTo(SenderId, FriendRequestRules.MaxFriendsPerPlayer);
 
-            FriendRequestResponseResult result = FriendRequestRules.CheckAcceptance(_friendRepository, SenderId, AddresseeId);
+            RespondFriendRequestResult respondFriendRequestResult = FriendRequestRules.CheckAcceptance(
+                _friendRepository,
+                SenderId,
+                AddresseeId);
 
-            Assert.AreEqual(FriendRequestResponseResult.RequesterFriendLimitReached, result);
+            Assert.AreEqual(RespondFriendRequestResult.RequesterFriendLimitReached, respondFriendRequestResult);
         }
 
         [Test]
@@ -149,9 +155,12 @@ namespace GinRummy.Server.Tests.Domain.Friendship
         {
             AddFriendsTo(SenderId, FriendRequestRules.MaxFriendsPerPlayer - 1);
 
-            FriendRequestResponseResult result = FriendRequestRules.CheckAcceptance(_friendRepository, SenderId, AddresseeId);
+            RespondFriendRequestResult respondFriendRequestResult = FriendRequestRules.CheckAcceptance(
+                _friendRepository,
+                SenderId,
+                AddresseeId);
 
-            Assert.AreEqual(FriendRequestResponseResult.Accepted, result);
+            Assert.AreEqual(RespondFriendRequestResult.Accepted, respondFriendRequestResult);
         }
 
         [Test]
@@ -159,9 +168,12 @@ namespace GinRummy.Server.Tests.Domain.Friendship
         {
             AddFriendsTo(AddresseeId, FriendRequestRules.MaxFriendsPerPlayer);
 
-            FriendRequestResponseResult result = FriendRequestRules.CheckAcceptance(_friendRepository, SenderId, AddresseeId);
+            RespondFriendRequestResult respondFriendRequestResult = FriendRequestRules.CheckAcceptance(
+                _friendRepository,
+                SenderId,
+                AddresseeId);
 
-            Assert.AreEqual(FriendRequestResponseResult.AddresseeFriendLimitReached, result);
+            Assert.AreEqual(RespondFriendRequestResult.AddresseeFriendLimitReached, respondFriendRequestResult);
         }
 
         [Test]
@@ -169,9 +181,12 @@ namespace GinRummy.Server.Tests.Domain.Friendship
         {
             AddFriendsTo(AddresseeId, FriendRequestRules.MaxFriendsPerPlayer - 1);
 
-            FriendRequestResponseResult result = FriendRequestRules.CheckAcceptance(_friendRepository, SenderId, AddresseeId);
+            RespondFriendRequestResult respondFriendRequestResult = FriendRequestRules.CheckAcceptance(
+                _friendRepository,
+                SenderId,
+                AddresseeId);
 
-            Assert.AreEqual(FriendRequestResponseResult.Accepted, result);
+            Assert.AreEqual(RespondFriendRequestResult.Accepted, respondFriendRequestResult);
         }
 
         [Test]
@@ -180,9 +195,12 @@ namespace GinRummy.Server.Tests.Domain.Friendship
             AddFriendsTo(SenderId, FriendRequestRules.MaxFriendsPerPlayer);
             AddFriendsTo(AddresseeId, FriendRequestRules.MaxFriendsPerPlayer);
 
-            FriendRequestResponseResult result = FriendRequestRules.CheckAcceptance(_friendRepository, SenderId, AddresseeId);
+            RespondFriendRequestResult respondFriendRequestResult = FriendRequestRules.CheckAcceptance(
+                _friendRepository,
+                SenderId,
+                AddresseeId);
 
-            Assert.AreEqual(FriendRequestResponseResult.RequesterFriendLimitReached, result);
+            Assert.AreEqual(RespondFriendRequestResult.RequesterFriendLimitReached, respondFriendRequestResult);
         }
 
         [Test]
@@ -192,9 +210,12 @@ namespace GinRummy.Server.Tests.Domain.Friendship
             AddFriendsTo(SenderId, FriendRequestRules.MaxFriendsPerPlayer - 1);
             AddFriendsTo(AddresseeId, FriendRequestRules.MaxFriendsPerPlayer - 1);
 
-            FriendRequestResponseResult result = FriendRequestRules.CheckAcceptance(_friendRepository, SenderId, AddresseeId);
+            RespondFriendRequestResult respondFriendRequestResult = FriendRequestRules.CheckAcceptance(
+                _friendRepository,
+                SenderId,
+                AddresseeId);
 
-            Assert.AreEqual(FriendRequestResponseResult.Accepted, result);
+            Assert.AreEqual(RespondFriendRequestResult.Accepted, respondFriendRequestResult);
         }
 
         [Test]

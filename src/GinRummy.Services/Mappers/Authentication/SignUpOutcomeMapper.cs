@@ -6,7 +6,6 @@ using GinRummy.Domain.Entities.Authentication;
 using ContractCodeRequestStatus = GinRummy.Contracts.DataContracts.Authentication.CodeRequestStatus;
 using ContractCodeVerificationStatus = GinRummy.Contracts.DataContracts.Authentication.CodeVerificationStatus;
 using ContractSignUpStatus = GinRummy.Contracts.DataContracts.Authentication.SignUpStatus;
-using DomainCodeVerificationStatus = GinRummy.Domain.Entities.Authentication.CodeVerificationStatus;
 
 namespace GinRummy.Services.Mappers.Authentication
 {
@@ -25,9 +24,9 @@ namespace GinRummy.Services.Mappers.Authentication
             return outcome;
         }
 
-        public static ContractCodeVerificationStatus MapToCodeVerificationStatus(DomainCodeVerificationStatus status)
+        public static ContractCodeVerificationStatus MapToCodeVerificationStatus(VerifyEmailResult verifyEmailResult)
         {
-            return (ContractCodeVerificationStatus)Enum.Parse(typeof(ContractCodeVerificationStatus), status.ToString());
+            return (ContractCodeVerificationStatus)Enum.Parse(typeof(ContractCodeVerificationStatus), verifyEmailResult.ToString());
         }
 
         public static CodeRequestOutcome MapToCodeRequestOutcome(CodeRequestResult result)

@@ -25,23 +25,23 @@ namespace GinRummy.Application.UseCases.Authentication
             _codeSender = codeSender ?? throw new ArgumentNullException(nameof(codeSender));
         }
 
-        public CodeVerificationStatus VerifyEmail(string email, string verificationCode)
+        public VerifyEmailResult VerifyEmail(string email, string verificationCode)
         {
-            CodeVerificationStatus status;
+            VerifyEmailResult verifyEmailResult;
             if (!TypedFieldValidator.AreTyped(email, verificationCode))
             {
-                status = CodeVerificationStatus.RequiredField;
+                verifyEmailResult = VerifyEmailResult.RequiredField;
             }
             else if (TypedFieldValidator.HaveForbiddenCharacters(email))
             {
-                status = CodeVerificationStatus.DisallowedCharacters;
+                verifyEmailResult = VerifyEmailResult.DisallowedCharacters;
             }
             else
             {
-                status = RedeemCode(email, verificationCode);
+                verifyEmailResult = RedeemCode(email, verificationCode);
             }
 
-            return status;
+            return verifyEmailResult;
         }
 
         public CodeRequestResult ResendVerificationCode(string email)
@@ -64,32 +64,32 @@ namespace GinRummy.Application.UseCases.Authentication
         }
 
         // The attempts of a rejected code are saved too, so the work is committed whatever the code turned out to be.
-        private CodeVerificationStatus RedeemCode(string email, string verificationCode)
+        private VerifyEmailResult RedeemCode(string email, string verificationCode)
         {
-            CodeVerificationStatus status = CodeVerificationStatus.EmailAlreadyVerified;
+            VerifyEmailResult verifyEmailResult = VerifyEmailResult.EmailAlreadyVerified;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 PlayerAccount account = unitOfWork.PlayerAccounts.FindByEmail(PlayerAccount.NormalizeEmail(email));
                 if ((account == null) || !account.IsEmailVerified)
                 {
                     VerificationCode storedCode = FindStoredCode(unitOfWork.VerificationCodes, account);
-                    VerificationCodeCheckResult checkResult = VerificationCodeCheckResult.Expired;
+                    CheckVerificationCodeResult checkVerificationCodeResult = CheckVerificationCodeResult.Expired;
                     if (storedCode != null)
                     {
-                        checkResult = _codeRedeemer.Redeem(unitOfWork.VerificationCodes, storedCode, verificationCode);
+                        checkVerificationCodeResult = _codeRedeemer.Redeem(unitOfWork.VerificationCodes, storedCode, verificationCode);
                     }
 
-                    if (checkResult == VerificationCodeCheckResult.Valid)
+                    if (checkVerificationCodeResult == CheckVerificationCodeResult.Valid)
                     {
                         account.MarkEmailVerified();
                     }
 
                     unitOfWork.Commit();
-                    status = MapCheckResult(checkResult);
+                    verifyEmailResult = MapCheckResult(checkVerificationCodeResult);
                 }
             }
 
-            return status;
+            return verifyEmailResult;
         }
 
         // An email without an account answers as sent, so the screen does not reveal which emails are registered.
@@ -144,32 +144,32 @@ namespace GinRummy.Application.UseCases.Authentication
             return storedCode;
         }
 
-        private static CodeVerificationStatus MapCheckResult(VerificationCodeCheckResult checkResult)
+        private static VerifyEmailResult MapCheckResult(CheckVerificationCodeResult checkVerificationCodeResult)
         {
-            CodeVerificationStatus status;
-            switch (checkResult)
+            VerifyEmailResult verifyEmailResult;
+            switch (checkVerificationCodeResult)
             {
-                case VerificationCodeCheckResult.Valid:
-                    status = CodeVerificationStatus.Verified;
+                case CheckVerificationCodeResult.Valid:
+                    verifyEmailResult = VerifyEmailResult.Verified;
                     break;
-                case VerificationCodeCheckResult.InvalidFormat:
-                    status = CodeVerificationStatus.CodeInvalidFormat;
+                case CheckVerificationCodeResult.InvalidFormat:
+                    verifyEmailResult = VerifyEmailResult.CodeInvalidFormat;
                     break;
-                case VerificationCodeCheckResult.AlreadyUsed:
-                    status = CodeVerificationStatus.CodeAlreadyUsed;
+                case CheckVerificationCodeResult.AlreadyUsed:
+                    verifyEmailResult = VerifyEmailResult.CodeAlreadyUsed;
                     break;
-                case VerificationCodeCheckResult.Expired:
-                    status = CodeVerificationStatus.CodeExpired;
+                case CheckVerificationCodeResult.Expired:
+                    verifyEmailResult = VerifyEmailResult.CodeExpired;
                     break;
-                case VerificationCodeCheckResult.TooManyAttempts:
-                    status = CodeVerificationStatus.CodeTooManyAttempts;
+                case CheckVerificationCodeResult.TooManyAttempts:
+                    verifyEmailResult = VerifyEmailResult.CodeTooManyAttempts;
                     break;
                 default:
-                    status = CodeVerificationStatus.CodeIncorrect;
+                    verifyEmailResult = VerifyEmailResult.CodeIncorrect;
                     break;
             }
 
-            return status;
+            return verifyEmailResult;
         }
     }
 }

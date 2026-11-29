@@ -1,6 +1,6 @@
 ﻿namespace GinRummy.Domain.Entities.Authentication
 {
-    public enum CodeVerificationStatus
+    public enum VerifyEmailResult
     {
         Verified,
 

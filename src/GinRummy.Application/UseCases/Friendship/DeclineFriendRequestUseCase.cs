@@ -24,9 +24,9 @@ namespace GinRummy.Application.UseCases.Friendship
             _friendRequestTimeLimits = friendRequestTimeLimits ?? throw new ArgumentNullException(nameof(friendRequestTimeLimits));
         }
 
-        public FriendRequestResponseResult DeclineFriendRequest(int addresseeId, int friendRequestId)
+        public RespondFriendRequestResult DeclineFriendRequest(int addresseeId, int friendRequestId)
         {
-            FriendRequestResponseResult result = FriendRequestResponseResult.RequestNotFound;
+            RespondFriendRequestResult respondFriendRequestResult = RespondFriendRequestResult.RequestNotFound;
             int requesterId = 0;
             PlayerProfile addresseeProfile;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
@@ -38,17 +38,17 @@ namespace GinRummy.Application.UseCases.Friendship
                     requesterId = request.RequesterPlayerAccountId;
                     unitOfWork.Friends.RemoveRequest(friendRequestId);
                     unitOfWork.Commit();
-                    result = FriendRequestResponseResult.Declined;
+                    respondFriendRequestResult = RespondFriendRequestResult.Declined;
                 }
             }
 
-            if (result == FriendRequestResponseResult.Declined)
+            if (respondFriendRequestResult == RespondFriendRequestResult.Declined)
             {
                 _friendRequestTimeLimits.RegisterRejectionOrRemoval(requesterId, addresseeId);
                 _friendshipAnnouncer.AnnounceFriendRequestDeclined(requesterId, addresseeProfile);
             }
 
-            return result;
+            return respondFriendRequestResult;
         }
 
         private static PlayerProfile FindAddresseeProfile(IUnitOfWork unitOfWork, int addresseeId)

@@ -51,16 +51,16 @@ namespace GinRummy.Application.UseCases.Authentication
             {
                 PlayerAccount account = unitOfWork.PlayerAccounts.FindByEmail(PlayerAccount.NormalizeEmail(email));
                 VerificationCode storedCode = FindStoredCode(unitOfWork.VerificationCodes, account);
-                VerificationCodeCheckResult checkResult = VerificationCodeCheckResult.Expired;
+                CheckVerificationCodeResult checkVerificationCodeResult = CheckVerificationCodeResult.Expired;
                 if (storedCode != null)
                 {
-                    checkResult = _codeRedeemer.Redeem(unitOfWork.VerificationCodes, storedCode, verificationCode);
+                    checkVerificationCodeResult = _codeRedeemer.Redeem(unitOfWork.VerificationCodes, storedCode, verificationCode);
                 }
 
-                if (checkResult != VerificationCodeCheckResult.Valid)
+                if (checkVerificationCodeResult != CheckVerificationCodeResult.Valid)
                 {
                     unitOfWork.Commit();
-                    result = LogInResult.ForRejected(MapRejectedCode(checkResult));
+                    result = LogInResult.ForRejected(MapRejectedCode(checkVerificationCodeResult));
                 }
                 else
                 {
@@ -91,21 +91,21 @@ namespace GinRummy.Application.UseCases.Authentication
             return storedCode;
         }
 
-        private static LogInStatus MapRejectedCode(VerificationCodeCheckResult checkResult)
+        private static LogInStatus MapRejectedCode(CheckVerificationCodeResult checkVerificationCodeResult)
         {
             LogInStatus status;
-            switch (checkResult)
+            switch (checkVerificationCodeResult)
             {
-                case VerificationCodeCheckResult.InvalidFormat:
+                case CheckVerificationCodeResult.InvalidFormat:
                     status = LogInStatus.CodeInvalidFormat;
                     break;
-                case VerificationCodeCheckResult.AlreadyUsed:
+                case CheckVerificationCodeResult.AlreadyUsed:
                     status = LogInStatus.CodeAlreadyUsed;
                     break;
-                case VerificationCodeCheckResult.Expired:
+                case CheckVerificationCodeResult.Expired:
                     status = LogInStatus.CodeExpired;
                     break;
-                case VerificationCodeCheckResult.TooManyAttempts:
+                case CheckVerificationCodeResult.TooManyAttempts:
                     status = LogInStatus.CodeTooManyAttempts;
                     break;
                 default:

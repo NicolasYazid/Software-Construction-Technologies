@@ -31,17 +31,21 @@ namespace GinRummy.Services.Services.Friendship
         public FriendRequestResponseOutcome AcceptFriendRequest(string accessToken, int friendRequestId)
         {
             int addresseeId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
-            FriendRequestResponseResult result = _acceptFriendRequestUseCase.AcceptFriendRequest(addresseeId, friendRequestId);
+            RespondFriendRequestResult respondFriendRequestResult = _acceptFriendRequestUseCase.AcceptFriendRequest(
+                addresseeId,
+                friendRequestId);
 
-            return FriendshipMapper.MapToFriendRequestResponseOutcome(result);
+            return FriendshipMapper.MapToFriendRequestResponseOutcome(respondFriendRequestResult);
         }
 
         public FriendRequestResponseOutcome DeclineFriendRequest(string accessToken, int friendRequestId)
         {
             int addresseeId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
-            FriendRequestResponseResult result = _declineFriendRequestUseCase.DeclineFriendRequest(addresseeId, friendRequestId);
+            RespondFriendRequestResult respondFriendRequestResult = _declineFriendRequestUseCase.DeclineFriendRequest(
+                addresseeId,
+                friendRequestId);
 
-            return FriendshipMapper.MapToFriendRequestResponseOutcome(result);
+            return FriendshipMapper.MapToFriendRequestResponseOutcome(respondFriendRequestResult);
         }
     }
 }

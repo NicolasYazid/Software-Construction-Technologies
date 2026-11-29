@@ -1,6 +1,6 @@
 ﻿namespace GinRummy.Domain.Entities.Friendship
 {
-    public enum FriendRequestResult
+    public enum SendFriendRequestResult
     {
         Sent,
         PlayerNotFound,

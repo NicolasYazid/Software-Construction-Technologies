@@ -4,6 +4,6 @@ namespace GinRummy.Application.Ports.Friendship
 {
     public interface ISendFriendRequestUseCase
     {
-        FriendRequestResult SendFriendRequest(int senderId, int addresseePublicTag);
+        SendFriendRequestResult SendFriendRequest(int senderId, int addresseePublicTag);
     }
 }

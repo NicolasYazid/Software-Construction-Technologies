@@ -43,9 +43,9 @@ namespace GinRummy.Services.Services.Friendship
         public FriendRequestOutcome SendFriendRequest(string accessToken, int addresseePublicTag)
         {
             int senderId = _serviceTools.AccessPolicy.IdentifyPlayerByAccessToken(accessToken);
-            FriendRequestResult result = _sendFriendRequestUseCase.SendFriendRequest(senderId, addresseePublicTag);
+            SendFriendRequestResult sendFriendRequestResult = _sendFriendRequestUseCase.SendFriendRequest(senderId, addresseePublicTag);
 
-            return FriendshipMapper.MapToFriendRequestOutcome(result);
+            return FriendshipMapper.MapToFriendRequestOutcome(sendFriendRequestResult);
         }
 
         public void RemoveFriend(string accessToken, int friendPublicTag)

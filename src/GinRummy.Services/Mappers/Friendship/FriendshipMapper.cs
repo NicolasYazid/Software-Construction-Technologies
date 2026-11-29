@@ -84,14 +84,14 @@ namespace GinRummy.Services.Mappers.Friendship
             };
         }
 
-        public static FriendRequestOutcome MapToFriendRequestOutcome(FriendRequestResult result)
+        public static FriendRequestOutcome MapToFriendRequestOutcome(SendFriendRequestResult sendFriendRequestResult)
         {
-            return (FriendRequestOutcome)Enum.Parse(typeof(FriendRequestOutcome), result.ToString());
+            return (FriendRequestOutcome)Enum.Parse(typeof(FriendRequestOutcome), sendFriendRequestResult.ToString());
         }
 
-        public static FriendRequestResponseOutcome MapToFriendRequestResponseOutcome(FriendRequestResponseResult result)
+        public static FriendRequestResponseOutcome MapToFriendRequestResponseOutcome(RespondFriendRequestResult respondFriendRequestResult)
         {
-            return (FriendRequestResponseOutcome)Enum.Parse(typeof(FriendRequestResponseOutcome), result.ToString());
+            return (FriendRequestResponseOutcome)Enum.Parse(typeof(FriendRequestResponseOutcome), respondFriendRequestResult.ToString());
         }
     }
 }
