@@ -164,7 +164,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         {
             round.PassFirstCard(round.CurrentPlayerId);
             round.PassFirstCard(round.CurrentPlayerId);
-            while (round.Phase != TurnPhase.Finished)
+            while (round.RoundState != RoundState.Finished)
             {
                 int playerId = round.CurrentPlayerId;
                 round.DrawFromStock(playerId);

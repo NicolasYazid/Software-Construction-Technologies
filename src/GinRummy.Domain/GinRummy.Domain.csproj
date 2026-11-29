@@ -115,7 +115,7 @@
     <Compile Include="Entities\Gameplay\RoundMoveKind.cs" />
     <Compile Include="Entities\Gameplay\RoundRules.cs" />
     <Compile Include="Entities\Gameplay\StandardDeck.cs" />
-    <Compile Include="Entities\Gameplay\TurnPhase.cs" />
+    <Compile Include="Entities\Gameplay\RoundState.cs" />
     <Compile Include="Shared\IClock.cs" />
     <Compile Include="Ports\AccountProtection\IEmailSender.cs" />
     <Compile Include="Ports\PlayerCustomization\IProfilePictureStorage.cs" />

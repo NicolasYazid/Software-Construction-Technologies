@@ -297,7 +297,7 @@ namespace GinRummy.Server.Tests.Application.Gameplay
             useCase.PassFirstCard(NonDealerId);
             useCase.PassFirstCard(DealerId);
             GameRound firstRound = matchRegistry.Find(DealerId).Round;
-            while (firstRound.Phase != TurnPhase.Finished)
+            while (firstRound.RoundState != RoundState.Finished)
             {
                 int playerId = firstRound.CurrentPlayerId;
                 useCase.DrawFromStock(playerId);

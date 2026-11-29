@@ -1,6 +1,6 @@
 ﻿namespace GinRummy.Domain
 {
-    public enum TurnPhase
+    public enum RoundState
     {
         FirstCardOfferToNonDealer,
         FirstCardOfferToDealer,

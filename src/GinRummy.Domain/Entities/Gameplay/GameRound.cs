@@ -41,7 +41,7 @@ namespace GinRummy.Domain
 
             _stock = new Stack<Card>(deck.Reverse());
             CurrentPlayerId = nonDealerId;
-            Phase = TurnPhase.FirstCardOfferToNonDealer;
+            RoundState = RoundState.FirstCardOfferToNonDealer;
         }
 
         public int DealerId
@@ -55,7 +55,7 @@ namespace GinRummy.Domain
         }
 
         public int CurrentPlayerId { get; private set; }
-        public TurnPhase Phase { get; private set; }
+        public RoundState RoundState { get; private set; }
         public RoundSummary RoundSummary { get; private set; }
         public Card CardTakenFromDiscardPile { get; private set; }
 
@@ -112,15 +112,15 @@ namespace GinRummy.Domain
         public bool PassFirstCard(int playerId)
         {
             bool isAccepted = IsFirstCardOfferedTo(playerId);
-            if (isAccepted && (Phase == TurnPhase.FirstCardOfferToNonDealer))
+            if (isAccepted && (RoundState == RoundState.FirstCardOfferToNonDealer))
             {
-                Phase = TurnPhase.FirstCardOfferToDealer;
+                RoundState = RoundState.FirstCardOfferToDealer;
                 CurrentPlayerId = _dealerId;
             }
             else if (isAccepted)
             {
                 _isDiscardPileClosed = true;
-                Phase = TurnPhase.Draw;
+                RoundState = RoundState.Draw;
                 CurrentPlayerId = _nonDealerId;
             }
 
@@ -129,13 +129,13 @@ namespace GinRummy.Domain
 
         public bool DrawFromStock(int playerId)
         {
-            bool isAccepted = IsTurnOf(playerId, TurnPhase.Draw);
+            bool isAccepted = IsTurnOf(playerId, RoundState.Draw);
             if (isAccepted)
             {
                 FindHand(playerId).Add(_stock.Pop());
                 CardTakenFromDiscardPile = null;
                 _isDiscardPileClosed = false;
-                Phase = TurnPhase.Discard;
+                RoundState = RoundState.Discard;
             }
 
             return isAccepted;
@@ -144,7 +144,7 @@ namespace GinRummy.Domain
         // When both players pass the face-up card, the hand starts from the stock.
         public bool DrawFromDiscardPile(int playerId)
         {
-            bool isAccepted = IsTurnOf(playerId, TurnPhase.Draw) && !_isDiscardPileClosed ? true : false;
+            bool isAccepted = IsTurnOf(playerId, RoundState.Draw) && !_isDiscardPileClosed ? true : false;
             if (isAccepted)
             {
                 TakeTopOfDiscardPile(playerId);
@@ -155,14 +155,14 @@ namespace GinRummy.Domain
 
         public bool Discard(int playerId, Card card)
         {
-            bool isAccepted = IsTurnOf(playerId, TurnPhase.Discard) && CanDiscard(FindHand(playerId), card) ? true : false;
+            bool isAccepted = IsTurnOf(playerId, RoundState.Discard) && CanDiscard(FindHand(playerId), card) ? true : false;
             if (isAccepted)
             {
                 PutOnDiscardPile(FindHand(playerId), card);
                 if (_stock.Count <= RoundRules.StockCardsToVoid)
                 {
                     RoundSummary = new RoundSummary(null, 0, RoundResult.Void);
-                    Phase = TurnPhase.Finished;
+                    RoundState = RoundState.Finished;
                 }
                 else
                 {
@@ -180,7 +180,7 @@ namespace GinRummy.Domain
                 throw new ArgumentNullException(nameof(melds));
             }
 
-            bool isAccepted = IsTurnOf(playerId, TurnPhase.Discard) && CanDiscard(FindHand(playerId), discardedCard) ? true : false;
+            bool isAccepted = IsTurnOf(playerId, RoundState.Discard) && CanDiscard(FindHand(playerId), discardedCard) ? true : false;
             if (isAccepted)
             {
                 List<Card> hand = FindHand(playerId);
@@ -191,7 +191,7 @@ namespace GinRummy.Domain
                 {
                     PutOnDiscardPile(hand, discardedCard);
                     _knockedHand = new KnockedHand(playerId, deadwood, melds);
-                    Phase = TurnPhase.DefenderLayDown;
+                    RoundState = RoundState.DefenderLayDown;
                     CurrentPlayerId = FindOpponentOf(playerId);
                 }
             }
@@ -207,14 +207,14 @@ namespace GinRummy.Domain
                 throw new ArgumentNullException(nameof(melds));
             }
 
-            if (!IsTurnOf(playerId, TurnPhase.DefenderLayDown) || !AreMeldsOfHand(FindHand(playerId), melds))
+            if (!IsTurnOf(playerId, RoundState.DefenderLayDown) || !AreMeldsOfHand(FindHand(playerId), melds))
             {
                 throw new InvalidOperationException("Only the defender lays down, with melds made with the cards of the hand.");
             }
 
             List<Card> hand = FindHand(playerId);
             RoundSummary = _knockedHand.ResolveDefense(playerId, FindUnmatchedCards(hand, melds));
-            Phase = TurnPhase.Finished;
+            RoundState = RoundState.Finished;
 
             return RoundSummary;
         }
@@ -250,14 +250,15 @@ namespace GinRummy.Domain
             return opponentId;
         }
 
-        private bool IsTurnOf(int playerId, TurnPhase expectedPhase)
+        private bool IsTurnOf(int playerId, RoundState roundState)
         {
-            return (playerId == CurrentPlayerId) && (Phase == expectedPhase) ? true : false;
+            return (playerId == CurrentPlayerId) && (RoundState == roundState) ? true : false;
         }
 
         private bool IsFirstCardOfferedTo(int playerId)
         {
-            bool isOffering = (Phase == TurnPhase.FirstCardOfferToNonDealer) || (Phase == TurnPhase.FirstCardOfferToDealer) ? true : false;
+            bool isOffering = (RoundState == RoundState.FirstCardOfferToNonDealer)
+                || (RoundState == RoundState.FirstCardOfferToDealer) ? true : false;
 
             return isOffering && (playerId == CurrentPlayerId) ? true : false;
         }
@@ -285,7 +286,7 @@ namespace GinRummy.Domain
         {
             CardTakenFromDiscardPile = _discardPile.Pop();
             FindHand(playerId).Add(CardTakenFromDiscardPile);
-            Phase = TurnPhase.Discard;
+            RoundState = RoundState.Discard;
         }
 
         private void PutOnDiscardPile(List<Card> hand, Card card)
@@ -298,7 +299,7 @@ namespace GinRummy.Domain
         {
             CurrentPlayerId = FindOpponentOf(CurrentPlayerId);
             CardTakenFromDiscardPile = null;
-            Phase = TurnPhase.Draw;
+            RoundState = RoundState.Draw;
         }
 
         private static List<Card> FindUnmatchedCards(List<Card> hand, IList<IList<Card>> melds)

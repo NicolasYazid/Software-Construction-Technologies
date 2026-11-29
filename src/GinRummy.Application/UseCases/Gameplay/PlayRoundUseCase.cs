@@ -153,7 +153,7 @@ namespace GinRummy.Application.UseCases.Gameplay
 
         private void AnnounceMove(ActiveMatch activeMatch)
         {
-            if (activeMatch.Round.Phase == TurnPhase.Finished)
+            if (activeMatch.Round.RoundState == RoundState.Finished)
             {
                 FinishRound(activeMatch);
             }

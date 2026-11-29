@@ -31,7 +31,7 @@ namespace GinRummy.Services.Mappers.Gameplay
             {
                 OpponentName = opponent.Name,
                 IsYourTurn = round.CurrentPlayerId == viewerId,
-                Step = MapToRoundStep(round.Phase),
+                Step = MapToRoundStep(round.RoundState),
                 Hand = MapToPlayingCards(hand),
                 OpponentCardCount = round.GetHand(opponent.Id).Count,
                 StockCount = round.StockCount,
@@ -99,15 +99,15 @@ namespace GinRummy.Services.Mappers.Gameplay
             return playerName;
         }
 
-        private static RoundStep MapToRoundStep(TurnPhase phase)
+        private static RoundStep MapToRoundStep(RoundState roundState)
         {
             RoundStep step;
-            switch (phase)
+            switch (roundState)
             {
-                case TurnPhase.Draw:
+                case RoundState.Draw:
                     step = RoundStep.Drawing;
                     break;
-                case TurnPhase.Discard:
+                case RoundState.Discard:
                     step = RoundStep.Discarding;
                     break;
                 default:

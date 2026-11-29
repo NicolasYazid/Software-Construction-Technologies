@@ -52,7 +52,7 @@ namespace GinRummy.Domain
         // The server scores and deals on its own after every round, so a call out of order is a defect and not a move of a player.
         public void ScoreFinishedRound()
         {
-            if ((CurrentRound.Phase != TurnPhase.Finished) || _isCurrentRoundScored)
+            if ((CurrentRound.RoundState != RoundState.Finished) || _isCurrentRoundScored)
             {
                 throw new InvalidOperationException("Only a finished round that was not scored yet can be scored.");
             }

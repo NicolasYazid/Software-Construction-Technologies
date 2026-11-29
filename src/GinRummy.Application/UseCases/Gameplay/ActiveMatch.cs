@@ -152,7 +152,7 @@ namespace GinRummy.Application.UseCases.Gameplay
         {
             List<Card> hand = Round.GetHand(playerId).ToList();
             List<Card> discards = new List<Card>();
-            if ((Round.CurrentPlayerId == playerId) && (Round.Phase == TurnPhase.Discard))
+            if ((Round.CurrentPlayerId == playerId) && (Round.RoundState == RoundState.Discard))
             {
                 discards = hand
                     .Where(card => !card.Equals(Round.CardTakenFromDiscardPile))

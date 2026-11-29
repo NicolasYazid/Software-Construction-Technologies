@@ -24,7 +24,7 @@ namespace GinRummy.Server.Tests.Application.Gameplay
 
             activeMatch.Knock(NonDealerId, new Card(CardSuit.Diamonds, Card.KingRank));
 
-            Assert.AreEqual(TurnPhase.Finished, activeMatch.Round.Phase);
+            Assert.AreEqual(RoundState.Finished, activeMatch.Round.RoundState);
         }
 
         [Test]
