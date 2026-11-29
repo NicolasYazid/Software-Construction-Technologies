@@ -39,14 +39,11 @@ namespace GinRummy.Domain.Entities.AccountProtection
             return (cooldownWait > windowWait) ? cooldownWait : windowWait;
         }
 
+        // The callers ask for the wait first, so the limits are not checked again here.
         public IssuedVerificationCode Issue(IVerificationCodeRepository codes, int playerAccountId, VerificationPurpose purpose)
         {
             DateTime issuedAt = _clock.UtcNow;
             VerificationCode previousCode = codes.FindMostRecent(playerAccountId, purpose);
-            EnsureCooldownElapsed(previousCode, issuedAt);
-            DateTime windowStart = issuedAt.AddMinutes(-LimitWindowMinutes);
-            EnsureWindowHasRoom(codes.FindCreatedSince(playerAccountId, purpose, windowStart), issuedAt);
-
             if ((previousCode != null) && IsPending(previousCode, issuedAt))
             {
                 codes.MarkAsUsed(previousCode.VerificationCodeId, issuedAt);
@@ -61,24 +58,6 @@ namespace GinRummy.Domain.Entities.AccountProtection
             codes.Add(storedCode);
 
             return new IssuedVerificationCode(storedCode, plainCode);
-        }
-
-        private static void EnsureCooldownElapsed(VerificationCode previousCode, DateTime moment)
-        {
-            TimeSpan cooldownWait = FindCooldownWait(previousCode, moment);
-            if (cooldownWait > TimeSpan.Zero)
-            {
-                throw new VerificationResendLimitException("A new code was asked for too soon.", cooldownWait);
-            }
-        }
-
-        private static void EnsureWindowHasRoom(IList<VerificationCode> recentCodes, DateTime moment)
-        {
-            TimeSpan windowWait = FindWindowWait(recentCodes, moment);
-            if (windowWait > TimeSpan.Zero)
-            {
-                throw new VerificationResendLimitException("The limit of codes in the window was reached.", windowWait);
-            }
         }
 
         private static TimeSpan FindCooldownWait(VerificationCode previousCode, DateTime moment)

@@ -63,85 +63,13 @@ namespace GinRummy.Client.ChatMessageServiceReference {
     public enum ServiceFaultCode : int {
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        RequiredField = 0,
+        CodeNotSent = 0,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        DisallowedCharacters = 1,
+        SessionExpired = 1,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        InvalidCredentials = 2,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        EmailNotVerified = 3,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        CodeNotSent = 4,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        CodeInvalidFormat = 5,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        CodeIncorrect = 6,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        CodeExpired = 7,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        CodeAlreadyUsed = 8,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        CodeTooManyAttempts = 9,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        SessionExpired = 10,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        EmailAlreadyRegistered = 11,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        InvalidEmailFormat = 12,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        FieldTooLong = 13,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        WeakPassword = 14,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        EmailAlreadyVerified = 15,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        PlayerNotFound = 16,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        MessageNotFound = 17,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        InvalidImage = 18,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        InvalidUrl = 19,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        UnsupportedLocale = 20,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        SamePassword = 21,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        InvalidMove = 22,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        CannotChallengeSelf = 23,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        ConcurrentChallenge = 24,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        GuestNotAllowed = 25,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        MatchFinished = 26,
+        MessageNotFound = 2,
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]

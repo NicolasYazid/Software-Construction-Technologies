@@ -41,11 +41,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Exceptions\ConcurrentChallengeException.cs" />
-    <Compile Include="Exceptions\SelfChallengeException.cs" />
-    <Compile Include="Exceptions\DisallowedCharactersException.cs" />
     <Compile Include="Exceptions\EmailAlreadyRegisteredException.cs" />
-    <Compile Include="Exceptions\EmailAlreadyVerifiedException.cs" />
     <Compile Include="Entities\Authentication\AccessToken.cs" />
     <Compile Include="Entities\Authentication\AccessTokenOwner.cs" />
     <Compile Include="Entities\Authentication\SignUpForm.cs" />
@@ -102,17 +98,13 @@
     <Compile Include="Entities\PlayerModeration\Report.cs" />
     <Compile Include="Entities\PlayerModeration\Warning.cs" />
     <Compile Include="Entities\PlayerCustomization\UsernameRequirement.cs" />
-    <Compile Include="Exceptions\FieldTooLongException.cs" />
     <Compile Include="Exceptions\GameCoreException.cs" />
     <Compile Include="Exceptions\InvalidAccessTokenException.cs" />
-    <Compile Include="Exceptions\InvalidCredentialsException.cs" />
-    <Compile Include="Exceptions\InvalidEmailFormatException.cs" />
     <Compile Include="Entities\Gameplay\Card.cs" />
     <Compile Include="Entities\Gameplay\GameMatch.cs" />
     <Compile Include="Entities\Gameplay\CardSuit.cs" />
     <Compile Include="Entities\Gameplay\GameRound.cs" />
     <Compile Include="Entities\Gameplay\KnockedHand.cs" />
-    <Compile Include="Exceptions\InvalidMoveException.cs" />
     <Compile Include="Entities\Gameplay\MeldFinder.cs" />
     <Compile Include="Entities\Gameplay\MeldRules.cs" />
     <Compile Include="Entities\Gameplay\RoundOutcome.cs" />
@@ -141,7 +133,6 @@
     <Compile Include="Ports\AccountProtection\IVerificationCodeRepository.cs" />
     <Compile Include="Ports\Authentication\IPasswordHasher.cs" />
     <Compile Include="Ports\AccountProtection\IVerificationCodeGenerator.cs" />
-    <Compile Include="Exceptions\RequiredFieldMissingException.cs" />
     <Compile Include="Entities\Authentication\Password.cs" />
     <Compile Include="Entities\Authentication\PasswordRequirement.cs" />
     <Compile Include="Entities\Authentication\AccountAccessPolicy.cs" />
@@ -163,11 +154,7 @@
     <Compile Include="Entities\AccountProtection\VerificationCodeIssuer.cs" />
     <Compile Include="Entities\AccountProtection\VerificationCodeRedeemer.cs" />
     <Compile Include="Entities\AccountProtection\VerificationCodeSender.cs" />
-    <Compile Include="Exceptions\VerificationCodeRejectedException.cs" />
     <Compile Include="Exceptions\VerificationEmailNotSentException.cs" />
-    <Compile Include="Exceptions\VerificationResendLimitException.cs" />
-    <Compile Include="Exceptions\SamePasswordException.cs" />
-    <Compile Include="Exceptions\WeakPasswordException.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Entities\AccountRecovery\" />

@@ -2,32 +2,8 @@
 {
     public enum ServiceFaultCode
     {
-        RequiredField,
-        DisallowedCharacters,
-        InvalidCredentials,
-        EmailNotVerified,
         CodeNotSent,
-        CodeInvalidFormat,
-        CodeIncorrect,
-        CodeExpired,
-        CodeAlreadyUsed,
-        CodeTooManyAttempts,
         SessionExpired,
-        EmailAlreadyRegistered,
-        InvalidEmailFormat,
-        FieldTooLong,
-        WeakPassword,
-        EmailAlreadyVerified,
-        PlayerNotFound,
-        MessageNotFound,
-        InvalidImage,
-        InvalidUrl,
-        UnsupportedLocale,
-        SamePassword,
-        InvalidMove,
-        CannotChallengeSelf,
-        ConcurrentChallenge,
-        GuestNotAllowed,
-        MatchFinished
+        MessageNotFound
     }
 }
