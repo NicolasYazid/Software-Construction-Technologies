@@ -82,12 +82,12 @@ namespace GinRummy.Services.Services.PlayerCustomization
 
         public SocialLinkOutcome LinkSocialMedia(string accessToken, string platformName, string url)
         {
-            SocialMediaLinkResult result = null;
-            RunInSession(() => result = _profileEditPort.LinkSocialMedia(accessToken, platformName, url));
-            SocialLinkOutcome outcome = new SocialLinkOutcome { Status = MapStatus(result.EditProfileResult) };
-            if (result.Link != null)
+            LinkSocialMediaSummary linkSocialMediaSummary = null;
+            RunInSession(() => linkSocialMediaSummary = _profileEditPort.LinkSocialMedia(accessToken, platformName, url));
+            SocialLinkOutcome outcome = new SocialLinkOutcome { Status = MapStatus(linkSocialMediaSummary.EditProfileResult) };
+            if (linkSocialMediaSummary.Link != null)
             {
-                outcome.Link = PlayerProfileMapper.MapToSocialLinkDetails(result.Link);
+                outcome.Link = PlayerProfileMapper.MapToSocialLinkDetails(linkSocialMediaSummary.Link);
             }
 
             return outcome;

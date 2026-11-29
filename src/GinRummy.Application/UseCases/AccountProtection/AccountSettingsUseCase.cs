@@ -36,73 +36,73 @@ namespace GinRummy.Application.UseCases.AccountProtection
             return account;
         }
 
-        public AccountChangeResult RequestTwoFactorActivation(string accessToken)
+        public ChangeAccountSummary RequestTwoFactorActivation(string accessToken)
         {
             int playerAccountId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
-            AccountChangeResult result;
+            ChangeAccountSummary changeAccountSummary;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 PlayerAccount account = unitOfWork.PlayerAccounts.FindByPlayerAccountId(playerAccountId);
-                result = SendCode(unitOfWork, account, VerificationPurpose.TwoFactorSetup, account.Email);
+                changeAccountSummary = SendCode(unitOfWork, account, VerificationPurpose.TwoFactorSetup, account.Email);
             }
 
-            return result;
+            return changeAccountSummary;
         }
 
-        public AccountChangeResult DisableTwoFactor(string accessToken, string password)
+        public ChangeAccountSummary DisableTwoFactor(string accessToken, string password)
         {
             int playerAccountId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
-            AccountChangeResult result = AccountChangeResult.ForRejected(AccountChangeStatus.RequiredField);
+            ChangeAccountSummary changeAccountSummary = ChangeAccountSummary.ForRejected(ChangeAccountResult.RequiredField);
             if (TypedFieldValidator.AreTyped(password))
             {
                 using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
                 {
                     PlayerAccount account = unitOfWork.PlayerAccounts.FindByPlayerAccountId(playerAccountId);
-                    result = DisableTwoFactor(unitOfWork, account, password);
+                    changeAccountSummary = DisableTwoFactor(unitOfWork, account, password);
                 }
             }
 
-            return result;
+            return changeAccountSummary;
         }
 
-        public AccountChangeResult RequestPasswordChange(string accessToken, string currentPassword, string newPassword)
+        public ChangeAccountSummary RequestPasswordChange(string accessToken, string currentPassword, string newPassword)
         {
             int playerAccountId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
-            AccountChangeResult result = AccountChangeResult.ForRejected(AccountChangeStatus.RequiredField);
+            ChangeAccountSummary changeAccountSummary = ChangeAccountSummary.ForRejected(ChangeAccountResult.RequiredField);
             if (TypedFieldValidator.AreTyped(currentPassword, newPassword))
             {
                 using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
                 {
                     PlayerAccount account = unitOfWork.PlayerAccounts.FindByPlayerAccountId(playerAccountId);
-                    result = RequestPasswordChange(unitOfWork, account, currentPassword, newPassword);
+                    changeAccountSummary = RequestPasswordChange(unitOfWork, account, currentPassword, newPassword);
                 }
             }
 
-            return result;
+            return changeAccountSummary;
         }
 
-        public AccountChangeResult RequestEmailChange(string accessToken, string newEmail)
+        public ChangeAccountSummary RequestEmailChange(string accessToken, string newEmail)
         {
             int playerAccountId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
-            AccountChangeResult result;
+            ChangeAccountSummary changeAccountSummary;
             if (!TypedFieldValidator.AreTyped(newEmail))
             {
-                result = AccountChangeResult.ForRejected(AccountChangeStatus.RequiredField);
+                changeAccountSummary = ChangeAccountSummary.ForRejected(ChangeAccountResult.RequiredField);
             }
             else if (TypedFieldValidator.HaveForbiddenCharacters(newEmail))
             {
-                result = AccountChangeResult.ForRejected(AccountChangeStatus.DisallowedCharacters);
+                changeAccountSummary = ChangeAccountSummary.ForRejected(ChangeAccountResult.DisallowedCharacters);
             }
             else if (PlayerAccount.GetUnmetEmailRequirements(newEmail).Count > 0)
             {
-                result = AccountChangeResult.ForRejected(AccountChangeStatus.InvalidEmailFormat);
+                changeAccountSummary = ChangeAccountSummary.ForRejected(ChangeAccountResult.InvalidEmailFormat);
             }
             else
             {
-                result = RequestEmailChange(playerAccountId, PlayerAccount.NormalizeEmail(newEmail));
+                changeAccountSummary = RequestEmailChange(playerAccountId, PlayerAccount.NormalizeEmail(newEmail));
             }
 
-            return result;
+            return changeAccountSummary;
         }
 
         public void ChangeChatFilter(string accessToken, bool isChatFilterEnabled)
@@ -115,67 +115,67 @@ namespace GinRummy.Application.UseCases.AccountProtection
             }
         }
 
-        private AccountChangeResult DisableTwoFactor(IUnitOfWork unitOfWork, PlayerAccount account, string password)
+        private ChangeAccountSummary DisableTwoFactor(IUnitOfWork unitOfWork, PlayerAccount account, string password)
         {
-            AccountChangeResult result = AccountChangeResult.ForRejected(AccountChangeStatus.InvalidCredentials);
+            ChangeAccountSummary changeAccountSummary = ChangeAccountSummary.ForRejected(ChangeAccountResult.InvalidCredentials);
             if (_accessPolicy.AreCredentialsValid(account, password))
             {
                 account.DisableTwoFactor();
                 unitOfWork.Commit();
-                result = AccountChangeResult.ForDone();
+                changeAccountSummary = ChangeAccountSummary.ForDone();
             }
 
-            return result;
+            return changeAccountSummary;
         }
 
         // Both passwords are checked before the code is sent, so a mistake is reported before any email leaves.
-        private AccountChangeResult RequestPasswordChange(
+        private ChangeAccountSummary RequestPasswordChange(
             IUnitOfWork unitOfWork,
             PlayerAccount account,
             string currentPassword,
             string newPassword)
         {
-            AccountChangeResult result;
-            AccountChangeStatus passwordRejection = _accessPolicy.FindNewPasswordRejection(account, newPassword);
+            ChangeAccountSummary changeAccountSummary;
+            ChangeAccountResult changeAccountResult = _accessPolicy.FindNewPasswordRejection(account, newPassword);
             if (!_accessPolicy.AreCredentialsValid(account, currentPassword))
             {
-                result = AccountChangeResult.ForRejected(AccountChangeStatus.InvalidCredentials);
+                changeAccountSummary = ChangeAccountSummary.ForRejected(ChangeAccountResult.InvalidCredentials);
             }
-            else if (passwordRejection != AccountChangeStatus.Done)
+            else if (changeAccountResult != ChangeAccountResult.Done)
             {
-                result = AccountChangeResult.ForRejected(passwordRejection);
+                changeAccountSummary = ChangeAccountSummary.ForRejected(changeAccountResult);
             }
             else
             {
-                result = SendCode(unitOfWork, account, VerificationPurpose.PasswordChange, account.Email);
+                changeAccountSummary = SendCode(unitOfWork, account, VerificationPurpose.PasswordChange, account.Email);
             }
 
-            return result;
+            return changeAccountSummary;
         }
 
-        private AccountChangeResult RequestEmailChange(int playerAccountId, string normalizedEmail)
+        private ChangeAccountSummary RequestEmailChange(int playerAccountId, string normalizedEmail)
         {
-            AccountChangeResult result = AccountChangeResult.ForRejected(AccountChangeStatus.EmailAlreadyRegistered);
+            ChangeAccountSummary changeAccountSummary = ChangeAccountSummary.ForRejected(ChangeAccountResult.EmailAlreadyRegistered);
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 if (unitOfWork.PlayerAccounts.FindByEmail(normalizedEmail) == null)
                 {
                     PlayerAccount account = unitOfWork.PlayerAccounts.FindByPlayerAccountId(playerAccountId);
-                    result = SendCode(unitOfWork, account, VerificationPurpose.EmailChange, normalizedEmail);
+                    changeAccountSummary = SendCode(unitOfWork, account, VerificationPurpose.EmailChange, normalizedEmail);
                 }
             }
 
-            return result;
+            return changeAccountSummary;
         }
 
         // The code of an email change goes to the new address, because that is the address it proves.
-        private AccountChangeResult SendCode(IUnitOfWork unitOfWork, PlayerAccount account, VerificationPurpose purpose, string address)
+        private ChangeAccountSummary SendCode(IUnitOfWork unitOfWork, PlayerAccount account, VerificationPurpose purpose, string address)
         {
-            AccountChangeResult result = AccountChangeResult.ForDone();
+            ChangeAccountSummary changeAccountSummary = ChangeAccountSummary.ForDone();
             TimeSpan wait = _codeSender.FindSendWait(unitOfWork, account, purpose);
             if (wait > TimeSpan.Zero)
             {
-                result = AccountChangeResult.ForLimitReached(wait);
+                changeAccountSummary = ChangeAccountSummary.ForLimitReached(wait);
             }
             else
             {
@@ -189,7 +189,7 @@ namespace GinRummy.Application.UseCases.AccountProtection
                 }
             }
 
-            return result;
+            return changeAccountSummary;
         }
     }
 }

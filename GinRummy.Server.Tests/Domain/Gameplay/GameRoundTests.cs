@@ -154,7 +154,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
 
             round.Discard(round.CurrentPlayerId, round.GetHand(round.CurrentPlayerId).Last());
 
-            Assert.AreEqual(RoundOutcome.Void, round.Result.Outcome);
+            Assert.AreEqual(RoundResult.Void, round.RoundSummary.RoundResult);
         }
 
         [Test]
@@ -194,9 +194,9 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
             round.TakeFirstCard(NonDealerId);
             round.Knock(NonDealerId, new Card(CardSuit.Diamonds, Card.KingRank), CreateKnockerMelds());
 
-            RoundResult result = round.LayDownDefenderHand(DealerId, new List<IList<Card>>());
+            RoundSummary roundSummary = round.LayDownDefenderHand(DealerId, new List<IList<Card>>());
 
-            Assert.AreEqual(DefenderDeadwood - KnockerDeadwood, result.Points);
+            Assert.AreEqual(DefenderDeadwood - KnockerDeadwood, roundSummary.Points);
         }
 
         [Test]
@@ -210,9 +210,9 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
             IList<IList<Card>> melds = new List<IList<Card>> { CreateHeartsRun(), CreateSpadesRun(), longClubsRun };
             round.Knock(NonDealerId, new Card(CardSuit.Diamonds, Card.KingRank), melds);
 
-            RoundResult result = round.LayDownDefenderHand(DealerId, new List<IList<Card>>());
+            RoundSummary roundSummary = round.LayDownDefenderHand(DealerId, new List<IList<Card>>());
 
-            Assert.AreEqual(DefenderDeadwood + RoundRules.GinBonus, result.Points);
+            Assert.AreEqual(DefenderDeadwood + RoundRules.GinBonus, roundSummary.Points);
         }
 
         [Test]
@@ -222,9 +222,9 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
             round.TakeFirstCard(NonDealerId);
             round.Knock(NonDealerId, new Card(CardSuit.Diamonds, Card.KingRank), CreateKnockerMelds());
 
-            RoundResult result = round.LayDownDefenderHand(DealerId, CreateDefenderSets());
+            RoundSummary roundSummary = round.LayDownDefenderHand(DealerId, CreateDefenderSets());
 
-            Assert.AreEqual(RoundOutcome.Undercut, result.Outcome);
+            Assert.AreEqual(RoundResult.Undercut, roundSummary.RoundResult);
         }
 
         [Test]
@@ -236,9 +236,9 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
             round.TakeFirstCard(NonDealerId);
             round.Knock(NonDealerId, new Card(CardSuit.Diamonds, Card.KingRank), CreateKnockerMelds());
 
-            RoundResult result = round.LayDownDefenderHand(DealerId, new List<IList<Card>>());
+            RoundSummary roundSummary = round.LayDownDefenderHand(DealerId, new List<IList<Card>>());
 
-            Assert.AreEqual(DefenderDeadwood - LaidOffTenDeadwood - KnockerDeadwood, result.Points);
+            Assert.AreEqual(DefenderDeadwood - LaidOffTenDeadwood - KnockerDeadwood, roundSummary.Points);
         }
 
         [Test]

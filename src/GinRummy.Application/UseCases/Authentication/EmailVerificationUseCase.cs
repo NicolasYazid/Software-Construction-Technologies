@@ -44,23 +44,24 @@ namespace GinRummy.Application.UseCases.Authentication
             return verifyEmailResult;
         }
 
-        public CodeRequestResult ResendVerificationCode(string email)
+        public ResendVerificationCodeSummary ResendVerificationCode(string email)
         {
-            CodeRequestResult result;
+            ResendVerificationCodeSummary resendVerificationCodeSummary;
             if (!TypedFieldValidator.AreTyped(email))
             {
-                result = CodeRequestResult.ForRejected(CodeRequestStatus.RequiredField);
+                resendVerificationCodeSummary = ResendVerificationCodeSummary.ForRejected(ResendVerificationCodeResult.RequiredField);
             }
             else if (TypedFieldValidator.HaveForbiddenCharacters(email))
             {
-                result = CodeRequestResult.ForRejected(CodeRequestStatus.DisallowedCharacters);
+                resendVerificationCodeSummary = ResendVerificationCodeSummary.ForRejected(
+                    ResendVerificationCodeResult.DisallowedCharacters);
             }
             else
             {
-                result = RequestNewCode(email);
+                resendVerificationCodeSummary = RequestNewCode(email);
             }
 
-            return result;
+            return resendVerificationCodeSummary;
         }
 
         // The attempts of a rejected code are saved too, so the work is committed whatever the code turned out to be.
@@ -93,32 +94,33 @@ namespace GinRummy.Application.UseCases.Authentication
         }
 
         // An email without an account answers as sent, so the screen does not reveal which emails are registered.
-        private CodeRequestResult RequestNewCode(string email)
+        private ResendVerificationCodeSummary RequestNewCode(string email)
         {
-            CodeRequestResult result = CodeRequestResult.ForSent();
+            ResendVerificationCodeSummary resendVerificationCodeSummary = ResendVerificationCodeSummary.ForSent();
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 PlayerAccount account = unitOfWork.PlayerAccounts.FindByEmail(PlayerAccount.NormalizeEmail(email));
                 if ((account != null) && account.IsEmailVerified)
                 {
-                    result = CodeRequestResult.ForRejected(CodeRequestStatus.EmailAlreadyVerified);
+                    resendVerificationCodeSummary = ResendVerificationCodeSummary.ForRejected(
+                        ResendVerificationCodeResult.EmailAlreadyVerified);
                 }
                 else if (account != null)
                 {
-                    result = SendNewCode(unitOfWork, account);
+                    resendVerificationCodeSummary = SendNewCode(unitOfWork, account);
                 }
             }
 
-            return result;
+            return resendVerificationCodeSummary;
         }
 
-        private CodeRequestResult SendNewCode(IUnitOfWork unitOfWork, PlayerAccount account)
+        private ResendVerificationCodeSummary SendNewCode(IUnitOfWork unitOfWork, PlayerAccount account)
         {
-            CodeRequestResult result = CodeRequestResult.ForSent();
+            ResendVerificationCodeSummary resendVerificationCodeSummary = ResendVerificationCodeSummary.ForSent();
             TimeSpan wait = _codeSender.FindSendWait(unitOfWork, account, VerificationPurpose.CreateAccount);
             if (wait > TimeSpan.Zero)
             {
-                result = CodeRequestResult.ForLimitReached(wait);
+                resendVerificationCodeSummary = ResendVerificationCodeSummary.ForLimitReached(wait);
             }
             else
             {
@@ -130,7 +132,7 @@ namespace GinRummy.Application.UseCases.Authentication
                 }
             }
 
-            return result;
+            return resendVerificationCodeSummary;
         }
 
         private static VerificationCode FindStoredCode(IVerificationCodeRepository codes, PlayerAccount account)

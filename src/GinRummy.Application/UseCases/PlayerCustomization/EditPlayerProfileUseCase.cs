@@ -99,7 +99,7 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
             DeleteStoredPicture(previousPath);
         }
 
-        public SocialMediaLinkResult LinkSocialMedia(string accessToken, string platformName, string url)
+        public LinkSocialMediaSummary LinkSocialMedia(string accessToken, string platformName, string url)
         {
             int playerAccountId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
             string typedPlatformName = (platformName ?? string.Empty).Trim();
@@ -127,7 +127,7 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
                 }
             }
 
-            return new SocialMediaLinkResult(editProfileResult, newLink);
+            return new LinkSocialMediaSummary(editProfileResult, newLink);
         }
 
         public void UnlinkSocialMedia(string accessToken, int socialMediaId)

@@ -1,6 +1,6 @@
 ﻿namespace GinRummy.Domain.Entities.Authentication
 {
-    public enum CodeRequestStatus
+    public enum ResendVerificationCodeResult
     {
         Sent,
 

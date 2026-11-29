@@ -1,6 +1,6 @@
 ﻿namespace GinRummy.Domain.Entities.AccountProtection
 {
-    public enum AccountChangeStatus
+    public enum ChangeAccountResult
     {
         Done,
 

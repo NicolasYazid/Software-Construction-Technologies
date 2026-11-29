@@ -1,66 +1,29 @@
-﻿using System;
-
-namespace GinRummy.Domain.Entities.Authentication
+﻿namespace GinRummy.Domain.Entities.Authentication
 {
-    public class LogInResult
+    public enum LogInResult
     {
-        private LogInResult(LogInStatus status, PlayerAccount account, AccessToken accessToken)
-        {
-            Status = status;
-            Account = account;
-            AccessToken = accessToken;
-        }
+        Accepted,
 
-        public LogInStatus Status { get; private set; }
-        public PlayerAccount Account { get; private set; }
-        public AccessToken AccessToken { get; private set; }
-        public string SanctionReasonName { get; private set; }
-        public DateTime? SanctionExpiresAt { get; private set; }
+        RequiredField,
 
-        public bool IsTwoFactorRequired
-        {
-            get { return (Status == LogInStatus.Accepted) && (AccessToken == null) ? true : false; }
-        }
+        DisallowedCharacters,
 
-        public static LogInResult ForSignedIn(PlayerAccount account, AccessToken accessToken)
-        {
-            if (account == null)
-            {
-                throw new ArgumentNullException(nameof(account));
-            }
+        InvalidCredentials,
 
-            if (accessToken == null)
-            {
-                throw new ArgumentNullException(nameof(accessToken));
-            }
+        EmailNotVerified,
 
-            return new LogInResult(LogInStatus.Accepted, account, accessToken);
-        }
+        AccountBanned,
 
-        public static LogInResult ForPendingTwoFactor(PlayerAccount account)
-        {
-            if (account == null)
-            {
-                throw new ArgumentNullException(nameof(account));
-            }
+        ResendLimitReached,
 
-            return new LogInResult(LogInStatus.Accepted, account, null);
-        }
+        CodeInvalidFormat,
 
-        public static LogInResult ForRejected(LogInStatus status)
-        {
-            return new LogInResult(status, null, null);
-        }
+        CodeIncorrect,
 
-        public static LogInResult ForBanned(string reasonName, DateTime? expiresAt)
-        {
-            LogInResult result = new LogInResult(LogInStatus.AccountBanned, null, null)
-            {
-                SanctionReasonName = reasonName,
-                SanctionExpiresAt = expiresAt
-            };
+        CodeExpired,
 
-            return result;
-        }
+        CodeAlreadyUsed,
+
+        CodeTooManyAttempts
     }
 }

@@ -12,7 +12,7 @@ namespace GinRummy.Application.Ports.PlayerCustomization
 
         void RemoveProfilePicture(string accessToken);
 
-        SocialMediaLinkResult LinkSocialMedia(string accessToken, string platformName, string url);
+        LinkSocialMediaSummary LinkSocialMedia(string accessToken, string platformName, string url);
 
         void UnlinkSocialMedia(string accessToken, int socialMediaId);
 

@@ -1,42 +1,19 @@
-﻿using System;
-
-using GinRummy.Domain.Entities.AccountProtection;
-
-namespace GinRummy.Domain.Entities.Authentication
+﻿namespace GinRummy.Domain.Entities.Authentication
 {
-    public class SignUpResult
+    public enum SignUpResult
     {
-        private SignUpResult(SignUpStatus status, PlayerAccount account, SendEmailResult sendEmailResult)
-        {
-            Status = status;
-            Account = account;
-            SendEmailResult = sendEmailResult;
-        }
+        Created,
 
-        public SignUpStatus Status { get; private set; }
+        RequiredField,
 
-        public PlayerAccount Account { get; private set; }
+        DisallowedCharacters,
 
-        public SendEmailResult SendEmailResult { get; private set; }
+        InvalidEmailFormat,
 
-        public bool IsVerificationCodeSent
-        {
-            get { return SendEmailResult == SendEmailResult.Sent ? true : false; }
-        }
+        FieldTooLong,
 
-        public static SignUpResult ForCreated(PlayerAccount account, SendEmailResult sendEmailResult)
-        {
-            if (account == null)
-            {
-                throw new ArgumentNullException(nameof(account));
-            }
+        WeakPassword,
 
-            return new SignUpResult(SignUpStatus.Created, account, sendEmailResult);
-        }
-
-        public static SignUpResult ForRejected(SignUpStatus status)
-        {
-            return new SignUpResult(status, null, SendEmailResult.Failed);
-        }
+        EmailAlreadyRegistered
     }
 }

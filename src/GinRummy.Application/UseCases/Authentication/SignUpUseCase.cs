@@ -23,26 +23,26 @@ namespace GinRummy.Application.UseCases.Authentication
             _codeSender = codeSender ?? throw new ArgumentNullException(nameof(codeSender));
         }
 
-        public SignUpResult SignUp(SignUpForm form, string localeCode)
+        public SignUpSummary SignUp(SignUpForm form, string localeCode)
         {
-            SignUpResult result;
+            SignUpSummary signUpSummary;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                SignUpStatus rejection = _accountRegistrar.FindRejection(unitOfWork, form);
-                if (rejection != SignUpStatus.Created)
+                SignUpResult signUpResult = _accountRegistrar.FindRejection(unitOfWork, form);
+                if (signUpResult != SignUpResult.Created)
                 {
-                    result = SignUpResult.ForRejected(rejection);
+                    signUpSummary = SignUpSummary.ForRejected(signUpResult);
                 }
                 else
                 {
                     PlayerAccount account = _accountRegistrar.Register(unitOfWork, form, localeCode);
                     SendEmailResult sendEmailResult = _codeSender.Send(unitOfWork, account, VerificationPurpose.CreateAccount);
                     unitOfWork.Commit();
-                    result = SignUpResult.ForCreated(account, sendEmailResult);
+                    signUpSummary = SignUpSummary.ForCreated(account, sendEmailResult);
                 }
             }
 
-            return result;
+            return signUpSummary;
         }
     }
 }

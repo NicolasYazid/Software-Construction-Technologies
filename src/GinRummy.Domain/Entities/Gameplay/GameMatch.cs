@@ -58,11 +58,11 @@ namespace GinRummy.Domain
             }
 
             _isCurrentRoundScored = true;
-            RoundResult result = CurrentRound.Result;
-            if (result.WinnerId.HasValue)
+            RoundSummary roundSummary = CurrentRound.RoundSummary;
+            if (roundSummary.WinnerId.HasValue)
             {
-                int winnerId = result.WinnerId.Value;
-                _scoresByPlayerId[winnerId] += result.Points;
+                int winnerId = roundSummary.WinnerId.Value;
+                _scoresByPlayerId[winnerId] += roundSummary.Points;
                 if (_scoresByPlayerId[winnerId] >= RoundRules.TargetScore)
                 {
                     WinnerId = winnerId;

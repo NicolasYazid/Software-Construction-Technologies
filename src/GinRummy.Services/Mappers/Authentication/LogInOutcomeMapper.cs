@@ -3,28 +3,27 @@
 using GinRummy.Contracts.DataContracts.Authentication;
 using GinRummy.Domain.Entities.Authentication;
 using ContractLogInStatus = GinRummy.Contracts.DataContracts.Authentication.LogInStatus;
-using DomainLogInStatus = GinRummy.Domain.Entities.Authentication.LogInStatus;
 
 namespace GinRummy.Services.Mappers.Authentication
 {
     public static class LogInOutcomeMapper
     {
-        public static LogInOutcome MapToLogInOutcome(LogInResult result)
+        public static LogInOutcome MapToLogInOutcome(LogInSummary logInSummary)
         {
             LogInOutcome outcome = new LogInOutcome
             {
-                Status = (ContractLogInStatus)Enum.Parse(typeof(ContractLogInStatus), result.Status.ToString()),
-                IsTwoFactorRequired = result.IsTwoFactorRequired,
+                Status = (ContractLogInStatus)Enum.Parse(typeof(ContractLogInStatus), logInSummary.LogInResult.ToString()),
+                IsTwoFactorRequired = logInSummary.IsTwoFactorRequired,
                 AccessToken = string.Empty,
                 Username = string.Empty,
                 LocaleCode = string.Empty,
-                SanctionReasonName = result.SanctionReasonName ?? string.Empty,
-                SanctionExpiresAt = result.SanctionExpiresAt
+                SanctionReasonName = logInSummary.SanctionReasonName ?? string.Empty,
+                SanctionExpiresAt = logInSummary.SanctionExpiresAt
             };
-            bool isSignedIn = (result.Status == DomainLogInStatus.Accepted) && !result.IsTwoFactorRequired ? true : false;
+            bool isSignedIn = (logInSummary.LogInResult == LogInResult.Accepted) && !logInSummary.IsTwoFactorRequired ? true : false;
             if (isSignedIn)
             {
-                outcome = MapToSignedInOutcome(result);
+                outcome = MapToSignedInOutcome(logInSummary);
             }
 
             return outcome;
@@ -45,14 +44,14 @@ namespace GinRummy.Services.Mappers.Authentication
             return outcome;
         }
 
-        private static LogInOutcome MapToSignedInOutcome(LogInResult result)
+        private static LogInOutcome MapToSignedInOutcome(LogInSummary logInSummary)
         {
-            PlayerAccount account = result.Account;
+            PlayerAccount account = logInSummary.Account;
             LogInOutcome outcome = new LogInOutcome
             {
                 IsTwoFactorRequired = false,
-                AccessToken = result.AccessToken.Value,
-                AccessTokenExpiresAt = result.AccessToken.ExpiresAt,
+                AccessToken = logInSummary.AccessToken.Value,
+                AccessTokenExpiresAt = logInSummary.AccessToken.ExpiresAt,
                 PlayerAccountId = account.PlayerAccountId,
                 Username = account.PlayerProfile.Username,
                 PublicTag = account.PlayerProfile.PublicTag,

@@ -25,28 +25,28 @@ namespace GinRummy.Application.UseCases.Authentication
             _codeRedeemer = codeRedeemer ?? throw new ArgumentNullException(nameof(codeRedeemer));
         }
 
-        public LogInResult VerifyTwoFactorLogIn(string email, string verificationCode)
+        public LogInSummary VerifyTwoFactorLogIn(string email, string verificationCode)
         {
-            LogInResult result;
+            LogInSummary logInSummary;
             if (!TypedFieldValidator.AreTyped(email, verificationCode))
             {
-                result = LogInResult.ForRejected(LogInStatus.RequiredField);
+                logInSummary = LogInSummary.ForRejected(LogInResult.RequiredField);
             }
             else if (TypedFieldValidator.HaveForbiddenCharacters(email))
             {
-                result = LogInResult.ForRejected(LogInStatus.DisallowedCharacters);
+                logInSummary = LogInSummary.ForRejected(LogInResult.DisallowedCharacters);
             }
             else
             {
-                result = RedeemCode(email, verificationCode);
+                logInSummary = RedeemCode(email, verificationCode);
             }
 
-            return result;
+            return logInSummary;
         }
 
-        private LogInResult RedeemCode(string email, string verificationCode)
+        private LogInSummary RedeemCode(string email, string verificationCode)
         {
-            LogInResult result;
+            LogInSummary logInSummary;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 PlayerAccount account = unitOfWork.PlayerAccounts.FindByEmail(PlayerAccount.NormalizeEmail(email));
@@ -60,24 +60,24 @@ namespace GinRummy.Application.UseCases.Authentication
                 if (checkVerificationCodeResult != CheckVerificationCodeResult.Valid)
                 {
                     unitOfWork.Commit();
-                    result = LogInResult.ForRejected(MapRejectedCode(checkVerificationCodeResult));
+                    logInSummary = LogInSummary.ForRejected(MapRejectedCode(checkVerificationCodeResult));
                 }
                 else
                 {
-                    result = _accessPolicy.FindAccessRejection(account, unitOfWork.Moderation.GetBansOf(account.PlayerAccountId))
+                    logInSummary = _accessPolicy.FindAccessRejection(account, unitOfWork.Moderation.GetBansOf(account.PlayerAccountId))
                         ?? GrantAccess(unitOfWork, account);
                 }
             }
 
-            return result;
+            return logInSummary;
         }
 
-        private LogInResult GrantAccess(IUnitOfWork unitOfWork, PlayerAccount account)
+        private LogInSummary GrantAccess(IUnitOfWork unitOfWork, PlayerAccount account)
         {
             AccessToken accessToken = _accessPolicy.GrantAccess(account);
             unitOfWork.Commit();
 
-            return LogInResult.ForSignedIn(account, accessToken);
+            return LogInSummary.ForSignedIn(account, accessToken);
         }
 
         private static VerificationCode FindStoredCode(IVerificationCodeRepository codes, PlayerAccount account)
@@ -91,29 +91,29 @@ namespace GinRummy.Application.UseCases.Authentication
             return storedCode;
         }
 
-        private static LogInStatus MapRejectedCode(CheckVerificationCodeResult checkVerificationCodeResult)
+        private static LogInResult MapRejectedCode(CheckVerificationCodeResult checkVerificationCodeResult)
         {
-            LogInStatus status;
+            LogInResult logInResult;
             switch (checkVerificationCodeResult)
             {
                 case CheckVerificationCodeResult.InvalidFormat:
-                    status = LogInStatus.CodeInvalidFormat;
+                    logInResult = LogInResult.CodeInvalidFormat;
                     break;
                 case CheckVerificationCodeResult.AlreadyUsed:
-                    status = LogInStatus.CodeAlreadyUsed;
+                    logInResult = LogInResult.CodeAlreadyUsed;
                     break;
                 case CheckVerificationCodeResult.Expired:
-                    status = LogInStatus.CodeExpired;
+                    logInResult = LogInResult.CodeExpired;
                     break;
                 case CheckVerificationCodeResult.TooManyAttempts:
-                    status = LogInStatus.CodeTooManyAttempts;
+                    logInResult = LogInResult.CodeTooManyAttempts;
                     break;
                 default:
-                    status = LogInStatus.CodeIncorrect;
+                    logInResult = LogInResult.CodeIncorrect;
                     break;
             }
 
-            return status;
+            return logInResult;
         }
     }
 }

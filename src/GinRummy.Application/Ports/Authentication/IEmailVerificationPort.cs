@@ -6,6 +6,6 @@ namespace GinRummy.Application.Ports.Authentication
     {
         VerifyEmailResult VerifyEmail(string email, string verificationCode);
 
-        CodeRequestResult ResendVerificationCode(string email);
+        ResendVerificationCodeSummary ResendVerificationCode(string email);
     }
 }

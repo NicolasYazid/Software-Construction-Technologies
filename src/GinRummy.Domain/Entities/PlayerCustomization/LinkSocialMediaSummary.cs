@@ -1,8 +1,8 @@
 namespace GinRummy.Domain.Entities.PlayerCustomization
 {
-    public class SocialMediaLinkResult
+    public class LinkSocialMediaSummary
     {
-        public SocialMediaLinkResult(EditProfileResult editProfileResult, SocialMedia link)
+        public LinkSocialMediaSummary(EditProfileResult editProfileResult, SocialMedia link)
         {
             EditProfileResult = editProfileResult;
             Link = link;

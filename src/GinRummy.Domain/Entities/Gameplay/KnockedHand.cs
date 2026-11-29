@@ -31,7 +31,7 @@ namespace GinRummy.Domain
             get { return _defenderUnmatchedCards.AsReadOnly(); }
         }
 
-        public RoundResult ResolveDefense(int defenderId, List<Card> unmatchedCards)
+        public RoundSummary ResolveDefense(int defenderId, List<Card> unmatchedCards)
         {
             if (Deadwood > GinDeadwood)
             {
@@ -63,24 +63,24 @@ namespace GinRummy.Domain
             }
         }
 
-        private RoundResult Score(int defenderId)
+        private RoundSummary Score(int defenderId)
         {
-            RoundResult result;
+            RoundSummary roundSummary;
             if (Deadwood == GinDeadwood)
             {
-                result = new RoundResult(KnockerId, DefenderDeadwood + RoundRules.GinBonus, RoundOutcome.Gin);
+                roundSummary = new RoundSummary(KnockerId, DefenderDeadwood + RoundRules.GinBonus, RoundResult.Gin);
             }
             else if (DefenderDeadwood <= Deadwood)
             {
                 int points = (Deadwood - DefenderDeadwood) + RoundRules.UndercutBonus;
-                result = new RoundResult(defenderId, points, RoundOutcome.Undercut);
+                roundSummary = new RoundSummary(defenderId, points, RoundResult.Undercut);
             }
             else
             {
-                result = new RoundResult(KnockerId, DefenderDeadwood - Deadwood, RoundOutcome.Knock);
+                roundSummary = new RoundSummary(KnockerId, DefenderDeadwood - Deadwood, RoundResult.Knock);
             }
 
-            return result;
+            return roundSummary;
         }
     }
 }

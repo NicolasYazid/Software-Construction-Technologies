@@ -12,7 +12,6 @@ using GinRummy.Services.Services.Shared;
 using Microsoft.Extensions.Logging;
 
 using AccountChangeStatus = GinRummy.Contracts.DataContracts.AccountProtection.AccountChangeStatus;
-using DomainAccountChangeStatus = GinRummy.Domain.Entities.AccountProtection.AccountChangeStatus;
 
 namespace GinRummy.Services.Services.AccountProtection
 {
@@ -85,18 +84,18 @@ namespace GinRummy.Services.Services.AccountProtection
             RunInSession(() => _accountSettingsPort.ChangeChatFilter(accessToken, isChatFilterEnabled));
         }
 
-        private AccountChangeOutcome RunAccountChange(Func<AccountChangeResult> accountChange)
+        private AccountChangeOutcome RunAccountChange(Func<ChangeAccountSummary> accountChange)
         {
-            AccountChangeResult result = RunInSession(accountChange);
-            if (result.Status != DomainAccountChangeStatus.Done)
+            ChangeAccountSummary changeAccountSummary = RunInSession(accountChange);
+            if (changeAccountSummary.ChangeAccountResult != ChangeAccountResult.Done)
             {
-                _logger.LogInformation("An account change was refused as {Status}.", result.Status);
+                _logger.LogInformation("An account change was refused as {ChangeAccountResult}.", changeAccountSummary.ChangeAccountResult);
             }
 
             return new AccountChangeOutcome
             {
-                Status = (AccountChangeStatus)Enum.Parse(typeof(AccountChangeStatus), result.Status.ToString()),
-                RetryAfterSeconds = (int)Math.Ceiling(result.RetryAfter.TotalSeconds)
+                Status = (AccountChangeStatus)Enum.Parse(typeof(AccountChangeStatus), changeAccountSummary.ChangeAccountResult.ToString()),
+                RetryAfterSeconds = (int)Math.Ceiling(changeAccountSummary.RetryAfter.TotalSeconds)
             };
         }
 

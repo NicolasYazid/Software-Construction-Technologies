@@ -24,10 +24,10 @@ namespace GinRummy.Application.UseCases.AccountProtection
             _codeRedeemer = codeRedeemer ?? throw new ArgumentNullException(nameof(codeRedeemer));
         }
 
-        public AccountChangeResult ConfirmTwoFactorActivation(string accessToken, string verificationCode)
+        public ChangeAccountSummary ConfirmTwoFactorActivation(string accessToken, string verificationCode)
         {
             int playerAccountId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
-            AccountChangeStatus status = AccountChangeStatus.RequiredField;
+            ChangeAccountResult changeAccountResult = ChangeAccountResult.RequiredField;
             if (TypedFieldValidator.AreTyped(verificationCode))
             {
                 using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
@@ -35,8 +35,8 @@ namespace GinRummy.Application.UseCases.AccountProtection
                     VerificationCode storedCode = unitOfWork.VerificationCodes.FindMostRecent(
                         playerAccountId,
                         VerificationPurpose.TwoFactorSetup);
-                    status = RedeemCode(unitOfWork, storedCode, verificationCode);
-                    if (status == AccountChangeStatus.Done)
+                    changeAccountResult = RedeemCode(unitOfWork, storedCode, verificationCode);
+                    if (changeAccountResult == ChangeAccountResult.Done)
                     {
                         unitOfWork.PlayerAccounts.FindByPlayerAccountId(playerAccountId).EnableTwoFactor();
                     }
@@ -45,83 +45,87 @@ namespace GinRummy.Application.UseCases.AccountProtection
                 }
             }
 
-            return ToResult(status);
+            return ToResult(changeAccountResult);
         }
 
         // The new password is checked before the code is spent, so a weak password does not waste the code.
-        public AccountChangeResult ConfirmPasswordChange(string accessToken, string newPassword, string verificationCode)
+        public ChangeAccountSummary ConfirmPasswordChange(string accessToken, string newPassword, string verificationCode)
         {
             int playerAccountId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
-            AccountChangeStatus status = AccountChangeStatus.RequiredField;
+            ChangeAccountResult changeAccountResult = ChangeAccountResult.RequiredField;
             if (TypedFieldValidator.AreTyped(newPassword, verificationCode))
             {
                 using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
                 {
                     PlayerAccount account = unitOfWork.PlayerAccounts.FindByPlayerAccountId(playerAccountId);
-                    status = _accessPolicy.FindNewPasswordRejection(account, newPassword);
-                    if (status == AccountChangeStatus.Done)
+                    changeAccountResult = _accessPolicy.FindNewPasswordRejection(account, newPassword);
+                    if (changeAccountResult == ChangeAccountResult.Done)
                     {
-                        status = ReplacePassword(unitOfWork, account, newPassword, verificationCode);
+                        changeAccountResult = ReplacePassword(unitOfWork, account, newPassword, verificationCode);
                     }
                 }
             }
 
-            return ToResult(status);
+            return ToResult(changeAccountResult);
         }
 
-        public AccountChangeResult ConfirmEmailChange(string accessToken, string newEmail, string verificationCode)
+        public ChangeAccountSummary ConfirmEmailChange(string accessToken, string newEmail, string verificationCode)
         {
             int playerAccountId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
-            AccountChangeStatus status = AccountChangeStatus.RequiredField;
+            ChangeAccountResult changeAccountResult = ChangeAccountResult.RequiredField;
             if (TypedFieldValidator.AreTyped(newEmail, verificationCode))
             {
                 using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
                 {
-                    status = ChangeEmail(unitOfWork, playerAccountId, PlayerAccount.NormalizeEmail(newEmail), verificationCode);
+                    changeAccountResult = ChangeEmail(
+                        unitOfWork,
+                        playerAccountId,
+                        PlayerAccount.NormalizeEmail(newEmail),
+                        verificationCode);
                 }
             }
 
-            return ToResult(status);
+            return ToResult(changeAccountResult);
         }
 
-        private AccountChangeStatus ReplacePassword(IUnitOfWork unitOfWork, PlayerAccount account, string newPassword, string typedCode)
+        private ChangeAccountResult ReplacePassword(IUnitOfWork unitOfWork, PlayerAccount account, string newPassword, string typedCode)
         {
             VerificationCode storedCode = unitOfWork.VerificationCodes.FindMostRecent(
                 account.PlayerAccountId,
                 VerificationPurpose.PasswordChange);
-            AccountChangeStatus status = RedeemCode(unitOfWork, storedCode, typedCode);
-            if (status == AccountChangeStatus.Done)
+            ChangeAccountResult changeAccountResult = RedeemCode(unitOfWork, storedCode, typedCode);
+            if (changeAccountResult == ChangeAccountResult.Done)
             {
                 _accessPolicy.ReplacePassword(account, newPassword);
             }
 
             unitOfWork.Commit();
 
-            return status;
+            return changeAccountResult;
         }
 
         // A code proves only the address it was emailed to, so a code sent to another address counts as incorrect.
-        private AccountChangeStatus ChangeEmail(IUnitOfWork unitOfWork, int playerAccountId, string normalizedEmail, string typedCode)
+        private ChangeAccountResult ChangeEmail(IUnitOfWork unitOfWork, int playerAccountId, string normalizedEmail, string typedCode)
         {
             VerificationCode storedCode = unitOfWork.VerificationCodes.FindMostRecent(playerAccountId, VerificationPurpose.EmailChange);
             Email sentEmail = (storedCode != null) ? unitOfWork.VerificationCodes.FindEmailOf(storedCode.VerificationCodeId) : null;
-            AccountChangeStatus status;
+            ChangeAccountResult changeAccountResult;
             if (storedCode == null)
             {
-                status = AccountChangeStatus.CodeExpired;
+                changeAccountResult = ChangeAccountResult.CodeExpired;
             }
             else if ((sentEmail == null) || (sentEmail.DestinationAddress != normalizedEmail))
             {
-                status = AccountChangeStatus.CodeIncorrect;
+                changeAccountResult = ChangeAccountResult.CodeIncorrect;
             }
             else if (unitOfWork.PlayerAccounts.FindByEmail(normalizedEmail) != null)
             {
-                status = AccountChangeStatus.EmailAlreadyRegistered;
+                changeAccountResult = ChangeAccountResult.EmailAlreadyRegistered;
             }
             else
             {
-                status = RedeemCode(unitOfWork, storedCode, typedCode);
-                if (status == AccountChangeStatus.Done)
+                changeAccountResult = RedeemCode(unitOfWork, storedCode, typedCode);
+                if (changeAccountResult == ChangeAccountResult.Done)
                 {
                     unitOfWork.PlayerAccounts.FindByPlayerAccountId(playerAccountId).ChangeEmail(normalizedEmail);
                 }
@@ -129,10 +133,10 @@ namespace GinRummy.Application.UseCases.AccountProtection
                 unitOfWork.Commit();
             }
 
-            return status;
+            return changeAccountResult;
         }
 
-        private AccountChangeStatus RedeemCode(IUnitOfWork unitOfWork, VerificationCode storedCode, string typedCode)
+        private ChangeAccountResult RedeemCode(IUnitOfWork unitOfWork, VerificationCode storedCode, string typedCode)
         {
             CheckVerificationCodeResult checkVerificationCodeResult = CheckVerificationCodeResult.Expired;
             if (storedCode != null)
@@ -143,37 +147,39 @@ namespace GinRummy.Application.UseCases.AccountProtection
             return MapCheckResult(checkVerificationCodeResult);
         }
 
-        private static AccountChangeResult ToResult(AccountChangeStatus status)
+        private static ChangeAccountSummary ToResult(ChangeAccountResult changeAccountResult)
         {
-            return (status == AccountChangeStatus.Done) ? AccountChangeResult.ForDone() : AccountChangeResult.ForRejected(status);
+            return (changeAccountResult == ChangeAccountResult.Done)
+                ? ChangeAccountSummary.ForDone()
+                : ChangeAccountSummary.ForRejected(changeAccountResult);
         }
 
-        private static AccountChangeStatus MapCheckResult(CheckVerificationCodeResult checkVerificationCodeResult)
+        private static ChangeAccountResult MapCheckResult(CheckVerificationCodeResult checkVerificationCodeResult)
         {
-            AccountChangeStatus status;
+            ChangeAccountResult changeAccountResult;
             switch (checkVerificationCodeResult)
             {
                 case CheckVerificationCodeResult.Valid:
-                    status = AccountChangeStatus.Done;
+                    changeAccountResult = ChangeAccountResult.Done;
                     break;
                 case CheckVerificationCodeResult.InvalidFormat:
-                    status = AccountChangeStatus.CodeInvalidFormat;
+                    changeAccountResult = ChangeAccountResult.CodeInvalidFormat;
                     break;
                 case CheckVerificationCodeResult.AlreadyUsed:
-                    status = AccountChangeStatus.CodeAlreadyUsed;
+                    changeAccountResult = ChangeAccountResult.CodeAlreadyUsed;
                     break;
                 case CheckVerificationCodeResult.Expired:
-                    status = AccountChangeStatus.CodeExpired;
+                    changeAccountResult = ChangeAccountResult.CodeExpired;
                     break;
                 case CheckVerificationCodeResult.TooManyAttempts:
-                    status = AccountChangeStatus.CodeTooManyAttempts;
+                    changeAccountResult = ChangeAccountResult.CodeTooManyAttempts;
                     break;
                 default:
-                    status = AccountChangeStatus.CodeIncorrect;
+                    changeAccountResult = ChangeAccountResult.CodeIncorrect;
                     break;
             }
 
-            return status;
+            return changeAccountResult;
         }
     }
 }

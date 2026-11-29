@@ -10,7 +10,6 @@ using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Services.Mappers.Authentication;
 using GinRummy.Services.Services.Shared;
 using Microsoft.Extensions.Logging;
-using DomainLogInStatus = GinRummy.Domain.Entities.Authentication.LogInStatus;
 
 namespace GinRummy.Services.Services.Authentication
 {
@@ -33,9 +32,9 @@ namespace GinRummy.Services.Services.Authentication
             LogInOutcome outcome;
             try
             {
-                LogInResult result = _logInPort.LogIn(email, password);
-                LogLogInResult(result, email);
-                outcome = LogInOutcomeMapper.MapToLogInOutcome(result);
+                LogInSummary logInSummary = _logInPort.LogIn(email, password);
+                LogLogInResult(logInSummary, email);
+                outcome = LogInOutcomeMapper.MapToLogInOutcome(logInSummary);
             }
             catch (VerificationEmailNotSentException ex)
             {
@@ -56,49 +55,49 @@ namespace GinRummy.Services.Services.Authentication
 
         public LogInOutcome VerifyLogInByTwoFactorAuthentication(string email, string verificationCode)
         {
-            LogInResult result = _twoFactorLogInPort.VerifyTwoFactorLogIn(email, verificationCode);
-            LogLogInResult(result, email);
+            LogInSummary logInSummary = _twoFactorLogInPort.VerifyTwoFactorLogIn(email, verificationCode);
+            LogLogInResult(logInSummary, email);
 
-            return LogInOutcomeMapper.MapToLogInOutcome(result);
+            return LogInOutcomeMapper.MapToLogInOutcome(logInSummary);
         }
 
-        private void LogLogInResult(LogInResult result, string email)
+        private void LogLogInResult(LogInSummary logInSummary, string email)
         {
-            switch (result.Status)
+            switch (logInSummary.LogInResult)
             {
-                case DomainLogInStatus.Accepted:
-                    LogAcceptedLogIn(result);
+                case LogInResult.Accepted:
+                    LogAcceptedLogIn(logInSummary);
                     break;
-                case DomainLogInStatus.DisallowedCharacters:
+                case LogInResult.DisallowedCharacters:
                     _logger.LogWarning(
                         "A sign-in from {Caller} arrived with characters that are not allowed.",
                         CallerAddressCommon.DescribeCaller());
                     break;
-                case DomainLogInStatus.RequiredField:
-                case DomainLogInStatus.EmailNotVerified:
-                case DomainLogInStatus.AccountBanned:
-                    _logger.LogInformation("A sign-in was refused as {Status}.", result.Status);
+                case LogInResult.RequiredField:
+                case LogInResult.EmailNotVerified:
+                case LogInResult.AccountBanned:
+                    _logger.LogInformation("A sign-in was refused as {LogInResult}.", logInSummary.LogInResult);
                     break;
                 default:
-                    _logger.LogWarning("A sign-in with the email {Email} was refused as {Status}.", email, result.Status);
+                    _logger.LogWarning("A sign-in with the email {Email} was refused as {LogInResult}.", email, logInSummary.LogInResult);
                     break;
             }
         }
 
-        private void LogAcceptedLogIn(LogInResult result)
+        private void LogAcceptedLogIn(LogInSummary logInSummary)
         {
-            if (result.IsTwoFactorRequired)
+            if (logInSummary.IsTwoFactorRequired)
             {
                 _logger.LogInformation(
                     "Player {PlayerAccountId} was emailed the code of the second factor.",
-                    result.Account.PlayerAccountId);
+                    logInSummary.Account.PlayerAccountId);
             }
             else
             {
                 _logger.LogInformation(
                     "Player {PlayerAccountId} signed in with a token that expires at {ExpiresAt}.",
-                    result.Account.PlayerAccountId,
-                    result.AccessToken.ExpiresAt);
+                    logInSummary.Account.PlayerAccountId,
+                    logInSummary.AccessToken.ExpiresAt);
             }
         }
     }

@@ -4,7 +4,7 @@ namespace GinRummy.Application.Ports.Authentication
 {
     public interface ILogInPort
     {
-        LogInResult LogIn(string email, string password);
+        LogInSummary LogIn(string email, string password);
 
         GuestAccess LogInAsGuest();
     }
