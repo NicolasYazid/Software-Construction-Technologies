@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 
-using GinRummy.Domain.Entities.Friendship;
-using GinRummy.Domain.Ports.Friendship;
+using GinRummy.Domain.Entities.Friendships;
+using GinRummy.Domain.Ports.Friendships;
 using GinRummy.Persistence.Persistence;
 
 namespace GinRummy.Persistence.Repositories
@@ -104,15 +104,15 @@ namespace GinRummy.Persistence.Repositories
         /// <param name="firstPlayerAccountId">One of the players.</param>
         /// <param name="secondPlayerAccountId">The other player.</param>
         /// <returns>The friendship, or null.</returns>
-        public FriendShip FindFriendShip(int firstPlayerAccountId, int secondPlayerAccountId)
+        public Friendship FindFriendship(int firstPlayerAccountId, int secondPlayerAccountId)
         {
             // The pair is stored once with the lower id first, so the arguments are put in that order before searching.
             int lowerPlayerAccountId = Math.Min(firstPlayerAccountId, secondPlayerAccountId);
             int higherPlayerAccountId = Math.Max(firstPlayerAccountId, secondPlayerAccountId);
 
-            return _context.FriendShips
-                .Where(friendShip => friendShip.LowerPlayerAccountId == lowerPlayerAccountId)
-                .FirstOrDefault(friendShip => friendShip.HigherPlayerAccountId == higherPlayerAccountId);
+            return _context.Friendships
+                .Where(friendship => friendship.LowerPlayerAccountId == lowerPlayerAccountId)
+                .FirstOrDefault(friendship => friendship.HigherPlayerAccountId == higherPlayerAccountId);
         }
 
         /// <summary>
@@ -120,30 +120,30 @@ namespace GinRummy.Persistence.Repositories
         /// </summary>
         /// <param name="playerAccountId">Player whose friendships are wanted.</param>
         /// <returns>The friendships.</returns>
-        public IList<FriendShip> GetFriendShipsOf(int playerAccountId)
+        public IList<Friendship> GetFriendshipsOf(int playerAccountId)
         {
-            return _context.FriendShips
-                .Include(friendShip => friendShip.LowerPlayerAccount.PlayerProfile)
-                .Include(friendShip => friendShip.HigherPlayerAccount.PlayerProfile)
-                .Where(friendShip => (friendShip.LowerPlayerAccountId == playerAccountId)
-                    || (friendShip.HigherPlayerAccountId == playerAccountId))
+            return _context.Friendships
+                .Include(friendship => friendship.LowerPlayerAccount.PlayerProfile)
+                .Include(friendship => friendship.HigherPlayerAccount.PlayerProfile)
+                .Where(friendship => (friendship.LowerPlayerAccountId == playerAccountId)
+                    || (friendship.HigherPlayerAccountId == playerAccountId))
                 .ToList();
         }
 
-        public int CountFriendShipsOf(int playerAccountId)
+        public int CountFriendshipsOf(int playerAccountId)
         {
-            return _context.FriendShips
-                .Count(friendShip => (friendShip.LowerPlayerAccountId == playerAccountId)
-                    || (friendShip.HigherPlayerAccountId == playerAccountId));
+            return _context.Friendships
+                .Count(friendship => (friendship.LowerPlayerAccountId == playerAccountId)
+                    || (friendship.HigherPlayerAccountId == playerAccountId));
         }
 
         /// <summary>
         /// Adds a new friendship and persists it immediately.
         /// </summary>
-        /// <param name="newFriendShip">Friendship to create.</param>
-        public void AddFriendShip(FriendShip newFriendShip)
+        /// <param name="newFriendship">Friendship to create.</param>
+        public void AddFriendship(Friendship newFriendship)
         {
-            _context.FriendShips.Add(newFriendShip);
+            _context.Friendships.Add(newFriendship);
             _context.SaveChanges();
         }
 
@@ -153,12 +153,12 @@ namespace GinRummy.Persistence.Repositories
         /// </summary>
         /// <param name="firstPlayerAccountId">One of the players.</param>
         /// <param name="secondPlayerAccountId">The other player.</param>
-        public void RemoveFriendShip(int firstPlayerAccountId, int secondPlayerAccountId)
+        public void RemoveFriendship(int firstPlayerAccountId, int secondPlayerAccountId)
         {
-            FriendShip friendShip = FindFriendShip(firstPlayerAccountId, secondPlayerAccountId);
-            if (friendShip != null)
+            Friendship friendship = FindFriendship(firstPlayerAccountId, secondPlayerAccountId);
+            if (friendship != null)
             {
-                _context.FriendShips.Remove(friendShip);
+                _context.Friendships.Remove(friendship);
                 _context.SaveChanges();
             }
         }

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 using GinRummy.Application.Ports.PlayerCareer;
-using GinRummy.Domain.Entities.Friendship;
+using GinRummy.Domain.Entities.Friendships;
 using GinRummy.Domain.Entities.PlayerCareer;
 using GinRummy.Domain.Ports.PlayerCareer;
 using GinRummy.Domain.Shared;
@@ -52,9 +52,9 @@ namespace GinRummy.Application.UseCases.PlayerCareer
             playerAccountIds.Add(playerId);
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                foreach (FriendShip friendShip in unitOfWork.Friends.GetFriendShipsOf(playerId))
+                foreach (Friendship friendship in unitOfWork.Friends.GetFriendshipsOf(playerId))
                 {
-                    playerAccountIds.Add(friendShip.GetFriendIdOf(playerId));
+                    playerAccountIds.Add(friendship.GetFriendIdOf(playerId));
                 }
             }
 

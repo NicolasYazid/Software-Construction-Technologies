@@ -3,7 +3,7 @@
 using GinRummy.Domain.Entities.AccountProtection;
 using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Domain.Entities.DirectDuel;
-using GinRummy.Domain.Entities.Friendship;
+using GinRummy.Domain.Entities.Friendships;
 using GinRummy.Domain.Entities.Gameplay;
 using GinRummy.Domain.Entities.PlayerCareer;
 using GinRummy.Domain.Entities.PlayerCustomization;
@@ -110,11 +110,11 @@ namespace GinRummy.Persistence.Persistence
         }
 
         /// <summary>
-        /// Gets the FriendShip set.
+        /// Gets the Friendship set.
         /// </summary>
-        public DbSet<FriendShip> FriendShips
+        public DbSet<Friendship> Friendships
         {
-            get { return Set<FriendShip>(); }
+            get { return Set<Friendship>(); }
         }
 
         /// <summary>
@@ -233,7 +233,7 @@ namespace GinRummy.Persistence.Persistence
             modelBuilder.Configurations.Add(new ChallengeConfiguration());
             modelBuilder.Configurations.Add(new EmailConfiguration());
             modelBuilder.Configurations.Add(new FriendRequestConfiguration());
-            modelBuilder.Configurations.Add(new FriendShipConfiguration());
+            modelBuilder.Configurations.Add(new FriendshipConfiguration());
             modelBuilder.Configurations.Add(new GameHistoryConfiguration());
             modelBuilder.Configurations.Add(new GameParticipantConfiguration());
             modelBuilder.Configurations.Add(new GameSessionConfiguration());

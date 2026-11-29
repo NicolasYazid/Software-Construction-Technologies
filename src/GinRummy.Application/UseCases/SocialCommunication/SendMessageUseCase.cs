@@ -125,18 +125,18 @@ namespace GinRummy.Application.UseCases.SocialCommunication
         {
             PlayerProfile authorProfile;
             PlayerProfile friendProfile;
-            bool hasFriendShip = false;
+            bool hasFriendship = false;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 authorProfile = FindAuthorProfile(unitOfWork, authorId);
                 friendProfile = unitOfWork.PlayerAccounts.FindByPublicTag(friendPublicTag);
                 if (friendProfile != null)
                 {
-                    hasFriendShip = unitOfWork.Friends.FindFriendShip(authorId, friendProfile.PlayerAccountId) != null ? true : false;
+                    hasFriendship = unitOfWork.Friends.FindFriendship(authorId, friendProfile.PlayerAccountId) != null ? true : false;
                 }
             }
 
-            bool canReceiveMessage = hasFriendShip && _chatMessageAnnouncer.IsPlayerOnline(friendProfile.PlayerAccountId) ? true : false;
+            bool canReceiveMessage = hasFriendship && _chatMessageAnnouncer.IsPlayerOnline(friendProfile.PlayerAccountId) ? true : false;
             if (!canReceiveMessage)
             {
                 return;

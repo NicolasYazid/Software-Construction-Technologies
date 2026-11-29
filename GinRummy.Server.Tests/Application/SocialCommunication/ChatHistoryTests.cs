@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 using GinRummy.Application.UseCases.SocialCommunication;
 using GinRummy.Domain.Entities.PlayerCustomization;
-using GinRummy.Server.Tests.Application.Friendship;
+using GinRummy.Server.Tests.Application.Friendships;
 using NUnit.Framework;
 
 namespace GinRummy.Server.Tests.Application.SocialCommunication

@@ -1,11 +1,11 @@
 ﻿using System;
 
-using GinRummy.Application.Ports.Friendship;
+using GinRummy.Application.Ports.Friendships;
 using GinRummy.Contracts.DataContracts.Friendship;
 using GinRummy.Contracts.Services.Friendship;
 using GinRummy.Domain.Entities.PlayerCustomization;
-using GinRummy.Services.Mappers.Friendship;
-using DomainFriendRequest = GinRummy.Domain.Entities.Friendship.FriendRequest;
+using GinRummy.Services.Mappers.Friendships;
+using DomainFriendRequest = GinRummy.Domain.Entities.Friendships.FriendRequest;
 
 namespace GinRummy.Services.Notifiers
 {

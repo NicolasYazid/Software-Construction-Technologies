@@ -1,6 +1,6 @@
 ﻿using System.Data.Entity.ModelConfiguration;
 
-using GinRummy.Domain.Entities.Friendship;
+using GinRummy.Domain.Entities.Friendships;
 
 namespace GinRummy.Persistence.Configurations
 {

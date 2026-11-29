@@ -55,7 +55,7 @@
     <Compile Include="Configurations\ChallengeConfiguration.cs" />
     <Compile Include="Configurations\EmailConfiguration.cs" />
     <Compile Include="Configurations\FriendRequestConfiguration.cs" />
-    <Compile Include="Configurations\FriendShipConfiguration.cs" />
+    <Compile Include="Configurations\FriendshipConfiguration.cs" />
     <Compile Include="Configurations\GameHistoryConfiguration.cs" />
     <Compile Include="Configurations\GameParticipantConfiguration.cs" />
     <Compile Include="Configurations\GameSessionConfiguration.cs" />

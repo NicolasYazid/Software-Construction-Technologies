@@ -60,11 +60,11 @@
     <Compile Include="Entities\Authentication\GuestAccess.cs" />
     <Compile Include="Entities\AccountProtection\SendEmailResult.cs" />
     <Compile Include="Entities\AccountProtection\CheckSendLimitResult.cs" />
-    <Compile Include="Entities\Friendship\FriendRequest.cs" />
-    <Compile Include="Entities\Friendship\RespondFriendRequestResult.cs" />
-    <Compile Include="Entities\Friendship\SendFriendRequestResult.cs" />
-    <Compile Include="Entities\Friendship\FriendRequestRules.cs" />
-    <Compile Include="Entities\Friendship\FriendShip.cs" />
+    <Compile Include="Entities\Friendships\FriendRequest.cs" />
+    <Compile Include="Entities\Friendships\RespondFriendRequestResult.cs" />
+    <Compile Include="Entities\Friendships\SendFriendRequestResult.cs" />
+    <Compile Include="Entities\Friendships\FriendRequestRules.cs" />
+    <Compile Include="Entities\Friendships\Friendship.cs" />
     <Compile Include="Entities\Gameplay\GameHistory.cs" />
     <Compile Include="Entities\Gameplay\GameParticipant.cs" />
     <Compile Include="Entities\Gameplay\GameSession.cs" />
@@ -123,7 +123,7 @@
     <Compile Include="Ports\Authentication\IAccessTokenSigner.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Ports\DirectDuel\IChallengeRepository.cs" />
-    <Compile Include="Ports\Friendship\IFriendRepository.cs" />
+    <Compile Include="Ports\Friendships\IFriendRepository.cs" />
     <Compile Include="Ports\Gameplay\IGameRepository.cs" />
     <Compile Include="Ports\Authentication\IGuestSessionRepository.cs" />
     <Compile Include="Ports\PlayerPreferences\ILocaleRepository.cs" />
