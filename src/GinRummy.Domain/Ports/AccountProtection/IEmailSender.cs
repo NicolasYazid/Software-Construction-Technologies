@@ -4,6 +4,6 @@ namespace GinRummy.Domain.Ports.AccountProtection
 {
     public interface IEmailSender
     {
-        EmailDeliveryStatus Send(string destinationAddress, string subject, string body);
+        SendEmailResult Send(string destinationAddress, string subject, string body);
     }
 }

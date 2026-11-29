@@ -179,11 +179,11 @@ namespace GinRummy.Application.UseCases.AccountProtection
             }
             else
             {
-                EmailDeliveryStatus deliveryStatus = (purpose == VerificationPurpose.EmailChange)
+                SendEmailResult sendEmailResult = (purpose == VerificationPurpose.EmailChange)
                     ? _codeSender.SendToNewEmail(unitOfWork, account, address)
                     : _codeSender.Send(unitOfWork, account, purpose);
                 unitOfWork.Commit();
-                if (deliveryStatus == EmailDeliveryStatus.Failed)
+                if (sendEmailResult == SendEmailResult.Failed)
                 {
                     throw new VerificationEmailNotSentException("The code of the account change could not be emailed.");
                 }

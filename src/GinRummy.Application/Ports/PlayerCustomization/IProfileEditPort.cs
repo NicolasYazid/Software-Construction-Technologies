@@ -4,11 +4,11 @@ namespace GinRummy.Application.Ports.PlayerCustomization
 {
     public interface IProfileEditPort
     {
-        ProfileEditStatus SaveProfileChanges(string accessToken, string username, string bio);
+        EditProfileResult SaveProfileChanges(string accessToken, string username, string bio);
 
         byte[] GetProfilePicture(string accessToken, int publicTag);
 
-        ProfileEditStatus ChangeProfilePicture(string accessToken, byte[] picture);
+        EditProfileResult ChangeProfilePicture(string accessToken, byte[] picture);
 
         void RemoveProfilePicture(string accessToken);
 
@@ -16,6 +16,6 @@ namespace GinRummy.Application.Ports.PlayerCustomization
 
         void UnlinkSocialMedia(string accessToken, int socialMediaId);
 
-        ProfileEditStatus ChangeLanguage(string accessToken, string localeCode);
+        EditProfileResult ChangeLanguage(string accessToken, string localeCode);
     }
 }

@@ -2,13 +2,13 @@ namespace GinRummy.Domain.Entities.PlayerCustomization
 {
     public class SocialMediaLinkResult
     {
-        public SocialMediaLinkResult(ProfileEditStatus status, SocialMedia link)
+        public SocialMediaLinkResult(EditProfileResult editProfileResult, SocialMedia link)
         {
-            Status = status;
+            EditProfileResult = editProfileResult;
             Link = link;
         }
 
-        public ProfileEditStatus Status { get; private set; }
+        public EditProfileResult EditProfileResult { get; private set; }
 
         public SocialMedia Link { get; private set; }
     }

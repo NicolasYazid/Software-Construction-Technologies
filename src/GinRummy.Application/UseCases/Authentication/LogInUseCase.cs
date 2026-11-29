@@ -105,9 +105,9 @@ namespace GinRummy.Application.UseCases.Authentication
 
         private LogInResult StartTwoFactor(IUnitOfWork unitOfWork, PlayerAccount account)
         {
-            EmailDeliveryStatus deliveryStatus = _codeSender.Send(unitOfWork, account, VerificationPurpose.TwoFactorLogin);
+            SendEmailResult sendEmailResult = _codeSender.Send(unitOfWork, account, VerificationPurpose.TwoFactorLogin);
             unitOfWork.Commit();
-            if (deliveryStatus == EmailDeliveryStatus.Failed)
+            if (sendEmailResult == SendEmailResult.Failed)
             {
                 throw new VerificationEmailNotSentException("The code of the second factor could not be emailed.");
             }

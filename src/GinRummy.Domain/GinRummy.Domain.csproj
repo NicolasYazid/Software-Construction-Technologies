@@ -58,7 +58,7 @@
     <Compile Include="Entities\AccountProtection\AccountChangeStatus.cs" />
     <Compile Include="Entities\AccountProtection\Email.cs" />
     <Compile Include="Entities\Authentication\GuestAccess.cs" />
-    <Compile Include="Entities\AccountProtection\EmailDeliveryStatus.cs" />
+    <Compile Include="Entities\AccountProtection\SendEmailResult.cs" />
     <Compile Include="Entities\Friendship\FriendRequest.cs" />
     <Compile Include="Entities\Friendship\RespondFriendRequestResult.cs" />
     <Compile Include="Entities\Friendship\SendFriendRequestResult.cs" />
@@ -83,7 +83,7 @@
     <Compile Include="Entities\Authentication\PlayerAccount.cs" />
     <Compile Include="Entities\PlayerPresence\PlayerPresenceStatus.cs" />
     <Compile Include="Entities\PlayerCustomization\PlayerProfile.cs" />
-    <Compile Include="Entities\PlayerCustomization\ProfileEditStatus.cs" />
+    <Compile Include="Entities\PlayerCustomization\EditProfileResult.cs" />
     <Compile Include="Entities\PlayerCareer\PlayerStats.cs" />
     <Compile Include="Entities\PlayerModeration\ProhibitedWord.cs" />
     <Compile Include="Entities\PlayerModeration\ProhibitedWordLocale.cs" />

@@ -27,14 +27,18 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
         }
 
         // The bio is optional, so only the username has to be typed.
-        public ProfileEditStatus SaveProfileChanges(string accessToken, string username, string bio)
+        public EditProfileResult SaveProfileChanges(string accessToken, string username, string bio)
         {
             int playerAccountId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
             string typedUsername = (username ?? string.Empty).Trim();
             bool isTooLong = TypedFieldValidator.IsLongerThan(typedUsername, PlayerProfile.UsernameMaxLength)
                 || TypedFieldValidator.IsLongerThan(bio, PlayerProfile.BioMaxLength) ? true : false;
-            ProfileEditStatus status = FindFieldRejection(TypedFieldValidator.AreTyped(typedUsername), isTooLong, typedUsername, bio);
-            if (status == ProfileEditStatus.Done)
+            EditProfileResult editProfileResult = FindFieldRejection(
+                TypedFieldValidator.AreTyped(typedUsername),
+                isTooLong,
+                typedUsername,
+                bio);
+            if (editProfileResult == EditProfileResult.Done)
             {
                 using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
                 {
@@ -44,7 +48,7 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
                 }
             }
 
-            return status;
+            return editProfileResult;
         }
 
         public byte[] GetProfilePicture(string accessToken, int publicTag)
@@ -69,14 +73,14 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
             return picture;
         }
 
-        public ProfileEditStatus ChangeProfilePicture(string accessToken, byte[] picture)
+        public EditProfileResult ChangeProfilePicture(string accessToken, byte[] picture)
         {
             int playerAccountId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
             string fileExtension = ProfilePictureCommon.FindFileExtension(picture);
-            ProfileEditStatus status = ProfileEditStatus.InvalidImage;
+            EditProfileResult editProfileResult = EditProfileResult.InvalidImage;
             if (fileExtension != null)
             {
-                status = ProfileEditStatus.Done;
+                editProfileResult = EditProfileResult.Done;
                 string storedPath = _pictureStorage.Save(playerAccountId, picture, fileExtension);
                 string previousPath = UpdateProfilePicture(playerAccountId, profile => profile.ChangeProfilePicture(storedPath));
                 if (previousPath != storedPath)
@@ -85,7 +89,7 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
                 }
             }
 
-            return status;
+            return editProfileResult;
         }
 
         public void RemoveProfilePicture(string accessToken)
@@ -102,18 +106,18 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
             string typedUrl = (url ?? string.Empty).Trim();
             bool isTooLong = TypedFieldValidator.IsLongerThan(typedPlatformName, SocialMedia.PlatformNameMaxLength)
                 || TypedFieldValidator.IsLongerThan(typedUrl, SocialMedia.UrlMaxLength) ? true : false;
-            ProfileEditStatus status = FindFieldRejection(
+            EditProfileResult editProfileResult = FindFieldRejection(
                 TypedFieldValidator.AreTyped(typedPlatformName, typedUrl),
                 isTooLong,
                 typedPlatformName,
                 typedUrl);
-            if ((status == ProfileEditStatus.Done) && !SocialMedia.IsWebAddress(typedUrl))
+            if ((editProfileResult == EditProfileResult.Done) && !SocialMedia.IsWebAddress(typedUrl))
             {
-                status = ProfileEditStatus.InvalidUrl;
+                editProfileResult = EditProfileResult.InvalidUrl;
             }
 
             SocialMedia newLink = null;
-            if (status == ProfileEditStatus.Done)
+            if (editProfileResult == EditProfileResult.Done)
             {
                 newLink = new SocialMedia(playerAccountId, typedPlatformName, typedUrl);
                 using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
@@ -123,7 +127,7 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
                 }
             }
 
-            return new SocialMediaLinkResult(status, newLink);
+            return new SocialMediaLinkResult(editProfileResult, newLink);
         }
 
         public void UnlinkSocialMedia(string accessToken, int socialMediaId)
@@ -141,41 +145,41 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
             }
         }
 
-        public ProfileEditStatus ChangeLanguage(string accessToken, string localeCode)
+        public EditProfileResult ChangeLanguage(string accessToken, string localeCode)
         {
             int playerAccountId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
-            ProfileEditStatus status = ProfileEditStatus.UnsupportedLocale;
+            EditProfileResult editProfileResult = EditProfileResult.UnsupportedLocale;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 Locale locale = unitOfWork.Locales.FindByCode(localeCode);
                 if (locale != null)
                 {
-                    status = ProfileEditStatus.Done;
+                    editProfileResult = EditProfileResult.Done;
                     unitOfWork.PlayerPreferences.FindById(playerAccountId).ChangeLocale(locale.LocaleId);
                     unitOfWork.Commit();
                 }
             }
 
-            return status;
+            return editProfileResult;
         }
 
-        private static ProfileEditStatus FindFieldRejection(bool areRequiredTyped, bool isTooLong, params string[] fieldValues)
+        private static EditProfileResult FindFieldRejection(bool areRequiredTyped, bool isTooLong, params string[] fieldValues)
         {
-            ProfileEditStatus status = ProfileEditStatus.Done;
+            EditProfileResult editProfileResult = EditProfileResult.Done;
             if (!areRequiredTyped)
             {
-                status = ProfileEditStatus.RequiredField;
+                editProfileResult = EditProfileResult.RequiredField;
             }
             else if (TypedFieldValidator.HaveForbiddenCharacters(fieldValues))
             {
-                status = ProfileEditStatus.DisallowedCharacters;
+                editProfileResult = EditProfileResult.DisallowedCharacters;
             }
             else if (isTooLong)
             {
-                status = ProfileEditStatus.FieldTooLong;
+                editProfileResult = EditProfileResult.FieldTooLong;
             }
 
-            return status;
+            return editProfileResult;
         }
 
         private string UpdateProfilePicture(int playerAccountId, Action<PlayerProfile> pictureChange)

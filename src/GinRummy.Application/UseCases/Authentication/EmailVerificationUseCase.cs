@@ -122,9 +122,9 @@ namespace GinRummy.Application.UseCases.Authentication
             }
             else
             {
-                EmailDeliveryStatus deliveryStatus = _codeSender.Send(unitOfWork, account, VerificationPurpose.CreateAccount);
+                SendEmailResult sendEmailResult = _codeSender.Send(unitOfWork, account, VerificationPurpose.CreateAccount);
                 unitOfWork.Commit();
-                if (deliveryStatus == EmailDeliveryStatus.Failed)
+                if (sendEmailResult == SendEmailResult.Failed)
                 {
                     throw new VerificationEmailNotSentException("The code that verifies the email could not be emailed.");
                 }

@@ -36,9 +36,9 @@ namespace GinRummy.Application.UseCases.Authentication
                 else
                 {
                     PlayerAccount account = _accountRegistrar.Register(unitOfWork, form, localeCode);
-                    EmailDeliveryStatus deliveryStatus = _codeSender.Send(unitOfWork, account, VerificationPurpose.CreateAccount);
+                    SendEmailResult sendEmailResult = _codeSender.Send(unitOfWork, account, VerificationPurpose.CreateAccount);
                     unitOfWork.Commit();
-                    result = SignUpResult.ForCreated(account, deliveryStatus);
+                    result = SignUpResult.ForCreated(account, sendEmailResult);
                 }
             }
 
