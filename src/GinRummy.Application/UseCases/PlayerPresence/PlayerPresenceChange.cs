@@ -6,16 +6,16 @@ namespace GinRummy.Application.UseCases.PlayerPresence
 {
     public class PlayerPresenceChange
     {
-        public PlayerPresenceChange(RankedPlayer player, PlayerPresenceStatus status, bool isFriend)
+        public PlayerPresenceChange(RankedPlayer player, PlayerPresenceState playerPresenceState, bool isFriend)
         {
             Player = player ?? throw new ArgumentNullException(nameof(player));
-            Status = status;
+            PlayerPresenceState = playerPresenceState;
             IsFriend = isFriend;
         }
 
         public RankedPlayer Player { get; private set; }
 
-        public PlayerPresenceStatus Status { get; private set; }
+        public PlayerPresenceState PlayerPresenceState { get; private set; }
 
         public bool IsFriend { get; private set; }
     }

@@ -21,7 +21,7 @@ namespace GinRummy.Services.Notifiers
         public PlayerConnection(AccessTokenOwner accessTokenOwner, IPlayerPresenceCallback callback, ILogger<PlayerConnection> logger)
         {
             AccessTokenOwner = accessTokenOwner ?? throw new ArgumentNullException(nameof(accessTokenOwner));
-            Status = PlayerPresenceStatus.Online;
+            PlayerPresenceState = PlayerPresenceState.Online;
             _callback = callback ?? throw new ArgumentNullException(nameof(callback));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _pendingNotices = new BlockingCollection<Action>();
@@ -32,7 +32,7 @@ namespace GinRummy.Services.Notifiers
 
         public AccessTokenOwner AccessTokenOwner { get; private set; }
 
-        public PlayerPresenceStatus Status { get; private set; }
+        public PlayerPresenceState PlayerPresenceState { get; private set; }
 
         public void SendCurrentStatus(PlayerPresenceReport report)
         {

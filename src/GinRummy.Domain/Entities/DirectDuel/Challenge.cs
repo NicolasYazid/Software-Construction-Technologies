@@ -7,7 +7,7 @@ namespace GinRummy.Domain.Entities.DirectDuel
 {
     public class Challenge
     {
-        public const int StatusNameMaxLength = 20;
+        public const int ChallengeStateNameMaxLength = 20;
 
         public Challenge(int challengerPlayerAccountId, int challengedPlayerAccountId, ValidityPeriod lifetime)
         {
@@ -21,7 +21,7 @@ namespace GinRummy.Domain.Entities.DirectDuel
 
             ChallengerPlayerAccountId = challengerPlayerAccountId;
             ChallengedPlayerAccountId = challengedPlayerAccountId;
-            StatusName = ChallengeStatus.Sent.ToString();
+            ChallengeStateName = ChallengeState.Sent.ToString();
             CreatedAt = lifetime.CreatedAt;
             ExpiresAt = lifetime.ExpiresAt;
         }
@@ -36,7 +36,7 @@ namespace GinRummy.Domain.Entities.DirectDuel
 
         public int ChallengedPlayerAccountId { get; private set; }
 
-        public string StatusName { get; private set; }
+        public string ChallengeStateName { get; private set; }
 
         public DateTime CreatedAt { get; private set; }
 
@@ -50,14 +50,14 @@ namespace GinRummy.Domain.Entities.DirectDuel
 
         public virtual PlayerAccount Challenged { get; private set; }
 
-        public ChallengeStatus Status
+        public ChallengeState ChallengeState
         {
-            get { return (ChallengeStatus)Enum.Parse(typeof(ChallengeStatus), StatusName); }
+            get { return (ChallengeState)Enum.Parse(typeof(ChallengeState), ChallengeStateName); }
         }
 
         public bool IsPending
         {
-            get { return Status == ChallengeStatus.Sent ? true : false; }
+            get { return ChallengeState == ChallengeState.Sent ? true : false; }
         }
 
         public bool IsExpiredAt(DateTime moment)
@@ -72,26 +72,26 @@ namespace GinRummy.Domain.Entities.DirectDuel
                 throw new ArgumentException("Game session id must be positive.", nameof(gameSessionId));
             }
 
-            Resolve(ChallengeStatus.Accepted, resolvedAt);
+            Resolve(ChallengeState.Accepted, resolvedAt);
             GameSessionId = gameSessionId;
         }
 
         public void Decline(DateTime resolvedAt)
         {
-            Resolve(ChallengeStatus.Declined, resolvedAt);
+            Resolve(ChallengeState.Declined, resolvedAt);
         }
 
         public void Cancel(DateTime resolvedAt)
         {
-            Resolve(ChallengeStatus.Cancelled, resolvedAt);
+            Resolve(ChallengeState.Cancelled, resolvedAt);
         }
 
         public void Expire(DateTime resolvedAt)
         {
-            Resolve(ChallengeStatus.Expired, resolvedAt);
+            Resolve(ChallengeState.Expired, resolvedAt);
         }
 
-        private void Resolve(ChallengeStatus newStatus, DateTime resolvedAt)
+        private void Resolve(ChallengeState challengeState, DateTime resolvedAt)
         {
             if (!IsPending)
             {
@@ -103,7 +103,7 @@ namespace GinRummy.Domain.Entities.DirectDuel
                 throw new ArgumentOutOfRangeException(nameof(resolvedAt), "A challenge cannot be resolved before it was sent.");
             }
 
-            StatusName = newStatus.ToString();
+            ChallengeStateName = challengeState.ToString();
             ResolvedAt = resolvedAt;
         }
 

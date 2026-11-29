@@ -25,22 +25,24 @@ namespace GinRummy.Persistence.Repositories
 
         public IList<Challenge> GetPendingReceivedBy(int challengedPlayerAccountId)
         {
-            string sent = ChallengeStatus.Sent.ToString();
+            string sent = ChallengeState.Sent.ToString();
 
             return _context.Challenges
                 .Include(challenge => challenge.Challenger.PlayerProfile)
-                .Where(challenge => (challenge.ChallengedPlayerAccountId == challengedPlayerAccountId) && (challenge.StatusName == sent))
+                .Where(challenge => (challenge.ChallengedPlayerAccountId == challengedPlayerAccountId)
+                    && (challenge.ChallengeStateName == sent))
                 .OrderBy(challenge => challenge.CreatedAt)
                 .ToList();
         }
 
         public IList<Challenge> GetPendingSentBy(int challengerPlayerAccountId)
         {
-            string sent = ChallengeStatus.Sent.ToString();
+            string sent = ChallengeState.Sent.ToString();
 
             return _context.Challenges
                 .Include(challenge => challenge.Challenged.PlayerProfile)
-                .Where(challenge => (challenge.ChallengerPlayerAccountId == challengerPlayerAccountId) && (challenge.StatusName == sent))
+                .Where(challenge => (challenge.ChallengerPlayerAccountId == challengerPlayerAccountId)
+                    && (challenge.ChallengeStateName == sent))
                 .OrderBy(challenge => challenge.CreatedAt)
                 .ToList();
         }

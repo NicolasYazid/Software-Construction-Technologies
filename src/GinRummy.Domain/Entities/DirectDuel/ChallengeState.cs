@@ -1,6 +1,6 @@
 ﻿namespace GinRummy.Domain.Entities.DirectDuel
 {
-    public enum ChallengeStatus
+    public enum ChallengeState
     {
         Sent,
         Accepted,

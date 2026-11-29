@@ -1,6 +1,6 @@
 ﻿namespace GinRummy.Domain.Entities.PlayerPresence
 {
-    public enum PlayerPresenceStatus
+    public enum PlayerPresenceState
     {
         Offline,
         Online

@@ -5,14 +5,14 @@ namespace GinRummy.Application.UseCases.PlayerPresence
 {
     public class OnlinePlayer
     {
-        public OnlinePlayer(AccessTokenOwner accessTokenOwner, PlayerPresenceStatus status)
+        public OnlinePlayer(AccessTokenOwner accessTokenOwner, PlayerPresenceState playerPresenceState)
         {
             AccessTokenOwner = accessTokenOwner;
-            Status = status;
+            PlayerPresenceState = playerPresenceState;
         }
 
         public AccessTokenOwner AccessTokenOwner { get; private set; }
 
-        public PlayerPresenceStatus Status { get; private set; }
+        public PlayerPresenceState PlayerPresenceState { get; private set; }
     }
 }

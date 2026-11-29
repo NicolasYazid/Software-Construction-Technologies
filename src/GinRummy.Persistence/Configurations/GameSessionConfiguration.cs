@@ -29,7 +29,7 @@ namespace GinRummy.Persistence.Configurations
             Property(gameSession => gameSession.CurrentTurn).HasColumnName("current_turn");
             Property(gameSession => gameSession.StartedAt).HasColumnName("started_at");
             Property(gameSession => gameSession.EndedAt).HasColumnName("ended_at");
-            Ignore(gameSession => gameSession.State);
+            Ignore(gameSession => gameSession.GameState);
 
             // The turn stays a plain number because the table points to GameParticipant and the participants point back to the match.
             // Mapping both directions would make the inserts circular.

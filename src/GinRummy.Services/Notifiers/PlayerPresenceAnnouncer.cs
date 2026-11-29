@@ -52,7 +52,7 @@ namespace GinRummy.Services.Notifiers
 
             foreach (PlayerConnection playerConnection in _playerConnections.Values)
             {
-                onlinePlayers.Add(new OnlinePlayer(playerConnection.AccessTokenOwner, playerConnection.Status));
+                onlinePlayers.Add(new OnlinePlayer(playerConnection.AccessTokenOwner, playerConnection.PlayerPresenceState));
             }
 
             return onlinePlayers;
@@ -80,7 +80,7 @@ namespace GinRummy.Services.Notifiers
             }
 
             playerConnection.SendPlayerPresence(
-                PlayerPresenceMapper.MapToPlayerPresence(change.Player, change.Status, change.IsFriend));
+                PlayerPresenceMapper.MapToPlayerPresence(change.Player, change.PlayerPresenceState, change.IsFriend));
         }
 
         private PlayerConnection FindPlayerConnection(AccessTokenOwner accessTokenOwner)

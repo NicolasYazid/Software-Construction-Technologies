@@ -43,7 +43,7 @@ namespace GinRummy.Services.Services.PlayerPresence
                 Interlocked.Exchange(ref _accessTokenOwner, accessTokenOwner);
                 context.Channel.Closed += HandleChannelClosed;
                 context.Channel.Faulted += HandleChannelFaulted;
-                _orchestrator.AnnouncePlayerStatus(accessTokenOwner, PlayerPresenceStatus.Online, _announcer.GetOnlinePlayers());
+                _orchestrator.AnnouncePlayerStatus(accessTokenOwner, PlayerPresenceState.Online, _announcer.GetOnlinePlayers());
                 _orchestrator.ReportCurrentPresenceStatusOfPlayers(accessTokenOwner, _announcer.GetOnlinePlayers());
             }
             catch (InvalidAccessTokenException ex)
@@ -74,7 +74,7 @@ namespace GinRummy.Services.Services.PlayerPresence
             _announcer.UnregisterPlayerConnection(accessTokenOwner);
             try
             {
-                _orchestrator.AnnouncePlayerStatus(accessTokenOwner, PlayerPresenceStatus.Offline, _announcer.GetOnlinePlayers());
+                _orchestrator.AnnouncePlayerStatus(accessTokenOwner, PlayerPresenceState.Offline, _announcer.GetOnlinePlayers());
             }
             catch (DataException ex)
             {

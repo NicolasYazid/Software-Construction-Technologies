@@ -29,7 +29,7 @@ namespace GinRummy.Domain.Entities.Gameplay
 
         public virtual ICollection<GameParticipant> Participants { get; private set; }
 
-        public GameState State
+        public GameState GameState
         {
             get { return (GameState)Enum.Parse(typeof(GameState), GameStateName); }
         }
@@ -58,7 +58,7 @@ namespace GinRummy.Domain.Entities.Gameplay
 
         public void Finish(DateTime endedAt)
         {
-            if ((State != GameState.InProgress) && (State != GameState.Paused))
+            if ((GameState != GameState.InProgress) && (GameState != GameState.Paused))
             {
                 throw new InvalidOperationException("Only a match in progress or paused can finish.");
             }
@@ -93,17 +93,17 @@ namespace GinRummy.Domain.Entities.Gameplay
             CurrentTurn = gameParticipantId;
         }
 
-        private void RequireState(GameState expected)
+        private void RequireState(GameState gameState)
         {
-            if (State != expected)
+            if (GameState != gameState)
             {
-                throw new InvalidOperationException("The match is not in the " + expected + " stage.");
+                throw new InvalidOperationException("The match is not in the " + gameState + " stage.");
             }
         }
 
         private void RejectWhenFinished()
         {
-            if (State == GameState.Finished)
+            if (GameState == GameState.Finished)
             {
                 throw new InvalidOperationException("The match is already over.");
             }

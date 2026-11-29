@@ -53,7 +53,7 @@
     <Compile Include="Entities\PlayerModeration\Ban.cs" />
     <Compile Include="Entities\DirectDuel\Challenge.cs" />
     <Compile Include="Entities\DirectDuel\ChallengePlayerResult.cs" />
-    <Compile Include="Entities\DirectDuel\ChallengeStatus.cs" />
+    <Compile Include="Entities\DirectDuel\ChallengeState.cs" />
     <Compile Include="Entities\AccountProtection\ChangeAccountSummary.cs" />
     <Compile Include="Entities\AccountProtection\ChangeAccountResult.cs" />
     <Compile Include="Entities\AccountProtection\Email.cs" />
@@ -83,7 +83,7 @@
     <Compile Include="Entities\SocialCommunication\MessageChannel.cs" />
     <Compile Include="Entities\PlayerPreferences\PlayerPreferences.cs" />
     <Compile Include="Entities\Authentication\PlayerAccount.cs" />
-    <Compile Include="Entities\PlayerPresence\PlayerPresenceStatus.cs" />
+    <Compile Include="Entities\PlayerPresence\PlayerPresenceState.cs" />
     <Compile Include="Entities\PlayerCustomization\PlayerProfile.cs" />
     <Compile Include="Entities\PlayerCustomization\EditProfileResult.cs" />
     <Compile Include="Entities\PlayerCareer\PlayerStats.cs" />

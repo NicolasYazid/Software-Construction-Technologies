@@ -13,10 +13,10 @@ namespace GinRummy.Services.Mappers.PlayerPresence
         {
             PlayerPresenceReport report = new PlayerPresenceReport
             {
-                AllOnlinePlayers = MapToPlayerPresences(lists.AllOnlinePlayers, PlayerPresenceStatus.Online, lists.AllOnlineFriends),
-                AllOfflinePlayers = MapToPlayerPresences(lists.AllOfflinePlayers, PlayerPresenceStatus.Offline, lists.AllOfflineFriends),
-                AllOnlineFriends = MapToPlayerPresences(lists.AllOnlineFriends, PlayerPresenceStatus.Online, lists.AllOnlineFriends),
-                AllOfflineFriends = MapToPlayerPresences(lists.AllOfflineFriends, PlayerPresenceStatus.Offline, lists.AllOfflineFriends)
+                AllOnlinePlayers = MapToPlayerPresences(lists.AllOnlinePlayers, PlayerPresenceState.Online, lists.AllOnlineFriends),
+                AllOfflinePlayers = MapToPlayerPresences(lists.AllOfflinePlayers, PlayerPresenceState.Offline, lists.AllOfflineFriends),
+                AllOnlineFriends = MapToPlayerPresences(lists.AllOnlineFriends, PlayerPresenceState.Online, lists.AllOnlineFriends),
+                AllOfflineFriends = MapToPlayerPresences(lists.AllOfflineFriends, PlayerPresenceState.Offline, lists.AllOfflineFriends)
             };
 
             return report;
@@ -24,14 +24,14 @@ namespace GinRummy.Services.Mappers.PlayerPresence
 
         public static Contracts.DataContracts.PlayerPresence.PlayerPresence MapToPlayerPresence(
             RankedPlayer player,
-            PlayerPresenceStatus status,
+            PlayerPresenceState playerPresenceState,
             bool isFriend)
         {
             Contracts.DataContracts.PlayerPresence.PlayerPresence presence = new Contracts.DataContracts.PlayerPresence.PlayerPresence
             {
                 Username = player.DisplayName,
                 PublicTag = player.PublicTag,
-                Status = MapToPresenceStatus(status),
+                Status = MapToPresenceStatus(playerPresenceState),
                 IsFriend = isFriend,
                 IsGuest = player.IsGuest,
                 GuestSessionId = player.AccessTokenOwner.GuestSessionId,
@@ -44,7 +44,7 @@ namespace GinRummy.Services.Mappers.PlayerPresence
 
         private static List<Contracts.DataContracts.PlayerPresence.PlayerPresence> MapToPlayerPresences(
             IList<RankedPlayer> players,
-            PlayerPresenceStatus status,
+            PlayerPresenceState playerPresenceState,
             IList<RankedPlayer> friends)
         {
             List<Contracts.DataContracts.PlayerPresence.PlayerPresence> presences
@@ -52,16 +52,16 @@ namespace GinRummy.Services.Mappers.PlayerPresence
             foreach (RankedPlayer player in players)
             {
                 bool isFriend = friends.Contains(player);
-                presences.Add(MapToPlayerPresence(player, status, isFriend));
+                presences.Add(MapToPlayerPresence(player, playerPresenceState, isFriend));
             }
 
             return presences;
         }
 
-        private static PresenceStatus MapToPresenceStatus(PlayerPresenceStatus status)
+        private static PresenceStatus MapToPresenceStatus(PlayerPresenceState playerPresenceState)
         {
             PresenceStatus mappedStatus = PresenceStatus.Offline;
-            if (status == PlayerPresenceStatus.Online)
+            if (playerPresenceState == PlayerPresenceState.Online)
             {
                 mappedStatus = PresenceStatus.Online;
             }

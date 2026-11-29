@@ -20,16 +20,16 @@ namespace GinRummy.Persistence.Configurations
             Property(challenge => challenge.ChallengeId).HasColumnName("challenge_id");
             Property(challenge => challenge.ChallengerPlayerAccountId).HasColumnName("challenger_player_account_id");
             Property(challenge => challenge.ChallengedPlayerAccountId).HasColumnName("challenged_player_account_id");
-            Property(challenge => challenge.StatusName)
+            Property(challenge => challenge.ChallengeStateName)
                 .HasColumnName("status")
                 .IsRequired()
                 .IsUnicode(false)
-                .HasMaxLength(Challenge.StatusNameMaxLength);
+                .HasMaxLength(Challenge.ChallengeStateNameMaxLength);
             Property(challenge => challenge.CreatedAt).HasColumnName("created_at");
             Property(challenge => challenge.ExpiresAt).HasColumnName("expires_at");
             Property(challenge => challenge.ResolvedAt).HasColumnName("resolved_at");
             Property(challenge => challenge.GameSessionId).HasColumnName("game_session_id");
-            Ignore(challenge => challenge.Status);
+            Ignore(challenge => challenge.ChallengeState);
             Ignore(challenge => challenge.IsPending);
             HasRequired(challenge => challenge.Challenger).WithMany().HasForeignKey(challenge => challenge.ChallengerPlayerAccountId)
                 .WillCascadeOnDelete(false);

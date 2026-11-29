@@ -50,7 +50,7 @@ namespace GinRummy.Application.UseCases.PlayerPresence
 
         public void AnnouncePlayerStatus(
             AccessTokenOwner playerWithNewStatus,
-            PlayerPresenceStatus newStatus,
+            PlayerPresenceState playerPresenceState,
             IList<OnlinePlayer> onlinePlayers)
         {
             RankedPlayer rankedPlayerWithNewStatus;
@@ -74,7 +74,7 @@ namespace GinRummy.Application.UseCases.PlayerPresence
                         && friendPlayerAccountIds.Contains(onlinePlayer.AccessTokenOwner.PlayerAccountId.Value)
                         ? true
                         : false;
-                    PlayerPresenceChange change = new PlayerPresenceChange(rankedPlayerWithNewStatus, newStatus, isFriend);
+                    PlayerPresenceChange change = new PlayerPresenceChange(rankedPlayerWithNewStatus, playerPresenceState, isFriend);
                     _announcer.SendPlayerPresenceChange(onlinePlayer.AccessTokenOwner, change);
                 }
             }

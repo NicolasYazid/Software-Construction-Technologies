@@ -12,7 +12,7 @@ namespace GinRummy.Application.Ports.PlayerPresence
 
         void AnnouncePlayerStatus(
             AccessTokenOwner playerWithNewStatus,
-            PlayerPresenceStatus newStatus,
+            PlayerPresenceState playerPresenceState,
             IList<OnlinePlayer> onlinePlayers);
 
         void ReportCurrentPresenceStatusOfPlayers(AccessTokenOwner subscriber, IList<OnlinePlayer> onlinePlayers);
