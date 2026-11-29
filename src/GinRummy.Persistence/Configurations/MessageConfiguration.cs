@@ -29,7 +29,7 @@ namespace GinRummy.Persistence.Configurations
                 .IsRequired()
                 .IsUnicode(false)
                 .HasMaxLength(Message.ChannelNameMaxLength);
-            Property(message => message.GameSessionId).HasColumnName("game_session_id");
+            Property(message => message.MatchSessionId).HasColumnName("game_session_id");
             Property(message => message.SentAt).HasColumnName("sent_at");
             Ignore(message => message.Channel);
             HasRequired(message => message.PlayerAccount).WithMany().HasForeignKey(message => message.PlayerAccountId);

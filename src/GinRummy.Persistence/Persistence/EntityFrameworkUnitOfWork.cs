@@ -27,7 +27,7 @@ namespace GinRummy.Persistence.Persistence
         private readonly IModerationRepository _moderationRepository;
         private readonly IMessageRepository _messageRepository;
         private readonly IChallengeRepository _challengeRepository;
-        private readonly IGameRepository _gameRepository;
+        private readonly IMatchRepository _matchRepository;
         private readonly IRankingRepository _rankingRepository;
         private bool _isDisposed;
 
@@ -44,7 +44,7 @@ namespace GinRummy.Persistence.Persistence
             _moderationRepository = new ModerationRepository(_context);
             _messageRepository = new MessageRepository(_context);
             _challengeRepository = new ChallengeRepository(_context);
-            _gameRepository = new GameRepository(_context);
+            _matchRepository = new MatchRepository(_context);
             _rankingRepository = new RankingRepository(_context);
         }
 
@@ -93,9 +93,9 @@ namespace GinRummy.Persistence.Persistence
             get { return _challengeRepository; }
         }
 
-        public IGameRepository GameRepository
+        public IMatchRepository MatchRepository
         {
-            get { return _gameRepository; }
+            get { return _matchRepository; }
         }
 
         public IRankingRepository RankingRepository

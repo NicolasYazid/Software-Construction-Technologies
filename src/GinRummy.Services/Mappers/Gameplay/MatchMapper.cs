@@ -15,7 +15,7 @@ using DomainRoundSummary = GinRummy.Domain.Entities.Gameplay.RoundSummary;
 
 namespace GinRummy.Services.Mappers.Gameplay
 {
-    public static class GameMapper
+    public static class MatchMapper
     {
         public static Card MapToCard(PlayingCard playingCard)
         {
@@ -24,7 +24,7 @@ namespace GinRummy.Services.Mappers.Gameplay
 
         public static RoundDetails MapToRoundDetails(ActiveMatch activeMatch, int viewerId)
         {
-            GameRound round = activeMatch.Round;
+            Round round = activeMatch.Round;
             DuelPlayer opponent = activeMatch.FindOpponent(viewerId);
             List<Card> hand = round.GetHand(viewerId).ToList();
             RoundDetails details = new RoundDetails
@@ -75,7 +75,7 @@ namespace GinRummy.Services.Mappers.Gameplay
 
         private static void AddHandsToSummary(ContractRoundSummary summary, ActiveMatch activeMatch)
         {
-            GameRound round = activeMatch.Round;
+            Round round = activeMatch.Round;
             int knockerId = activeMatch.KnockerId.Value;
             List<Card> knockerHand = round.GetHand(knockerId).ToList();
             List<Card> defenderHand = round.GetHand(activeMatch.FindOpponent(knockerId).Id).ToList();

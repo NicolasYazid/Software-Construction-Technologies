@@ -3,18 +3,18 @@ using System.Collections.Generic;
 
 namespace GinRummy.Domain.Entities.Gameplay
 {
-    public class GameMatch
+    public class Match
     {
         private readonly Dictionary<int, int> _scoresByPlayerId;
         private bool _isCurrentRoundScored;
 
-        public GameMatch(GameRound firstRound)
+        public Match(Round firstRound)
         {
             CurrentRound = firstRound ?? throw new ArgumentNullException(nameof(firstRound));
             _scoresByPlayerId = new Dictionary<int, int> { { firstRound.DealerId, 0 }, { firstRound.NonDealerId, 0 } };
         }
 
-        public GameMatch(GameRound firstRound, IDictionary<int, int> scoresByPlayerId)
+        public Match(Round firstRound, IDictionary<int, int> scoresByPlayerId)
         {
             CurrentRound = firstRound ?? throw new ArgumentNullException(nameof(firstRound));
             if (scoresByPlayerId == null)
@@ -29,7 +29,7 @@ namespace GinRummy.Domain.Entities.Gameplay
             };
         }
 
-        public GameRound CurrentRound { get; private set; }
+        public Round CurrentRound { get; private set; }
 
         public int? WinnerId { get; private set; }
 
@@ -77,7 +77,7 @@ namespace GinRummy.Domain.Entities.Gameplay
                 throw new InvalidOperationException("A new round is dealt only after the last one was scored and while the match goes on.");
             }
 
-            CurrentRound = new GameRound(CurrentRound.NonDealerId, CurrentRound.DealerId, shuffledDeck);
+            CurrentRound = new Round(CurrentRound.NonDealerId, CurrentRound.DealerId, shuffledDeck);
             _isCurrentRoundScored = false;
         }
 

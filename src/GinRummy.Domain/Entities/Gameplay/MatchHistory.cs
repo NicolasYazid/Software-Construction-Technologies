@@ -4,11 +4,11 @@ using GinRummy.Domain.Entities.Authentication;
 
 namespace GinRummy.Domain.Entities.Gameplay
 {
-    public class GameHistory
+    public class MatchHistory
     {
         private const int MinimumScore = 0;
 
-        public GameHistory(int playerAccountId, int opponentId, MatchOutcome outcome)
+        public MatchHistory(int playerAccountId, int opponentId, MatchOutcome outcome)
         {
             if (outcome == null)
             {
@@ -25,7 +25,7 @@ namespace GinRummy.Domain.Entities.Gameplay
             PlayedAt = outcome.PlayedAt;
         }
 
-        protected GameHistory()
+        protected MatchHistory()
         {
         }
 

@@ -8,7 +8,7 @@ using NUnit.Framework;
 namespace GinRummy.Server.Tests.Domain.Gameplay
 {
     [TestFixture]
-    public class GameRoundTests
+    public class RoundTests
     {
         private const int NonDealerId = 1;
         private const int DealerId = 2;
@@ -20,7 +20,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         [Test]
         public void Test_Constructor_FullDeck_DealsTheCardsOfAHandToEachPlayer()
         {
-            GameRound round = new GameRound(DealerId, NonDealerId, StandardDeck.CreateOrdered());
+            Round round = new Round(DealerId, NonDealerId, StandardDeck.CreateOrdered());
 
             int dealerCardCount = round.GetHand(DealerId).Count;
 
@@ -32,7 +32,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         {
             int expectedStockCount = StandardDeck.CardCount - (HandsDealt * RoundRules.CardsPerHand) - 1;
 
-            GameRound round = new GameRound(DealerId, NonDealerId, StandardDeck.CreateOrdered());
+            Round round = new Round(DealerId, NonDealerId, StandardDeck.CreateOrdered());
 
             Assert.AreEqual(expectedStockCount, round.StockCount);
         }
@@ -42,7 +42,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         {
             IList<Card> incompleteDeck = StandardDeck.CreateOrdered().Skip(1).ToList();
 
-            TestDelegate createRound = () => new GameRound(DealerId, NonDealerId, incompleteDeck);
+            TestDelegate createRound = () => new Round(DealerId, NonDealerId, incompleteDeck);
 
             Assert.Throws<ArgumentException>(createRound);
         }
@@ -51,7 +51,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         public void Test_TakeFirstCard_NonDealer_AddsTheFaceUpCardToTheHand()
         {
             Card faceUpCard = new Card(CardSuit.Diamonds, RankValues.Two);
-            GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHand(), faceUpCard);
+            Round round = StartRound(CreateKnockerHand(), CreateDefenderHand(), faceUpCard);
 
             round.TakeFirstCard(NonDealerId);
 
@@ -61,7 +61,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         [Test]
         public void Test_PassFirstCard_ByBothPlayers_GivesTheTurnToTheNonDealer()
         {
-            GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
+            Round round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
             round.PassFirstCard(NonDealerId);
 
             round.PassFirstCard(DealerId);
@@ -72,7 +72,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         [Test]
         public void Test_DrawFromDiscardPile_AfterBothPlayersPass_RejectsTheMove()
         {
-            GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
+            Round round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
             round.PassFirstCard(NonDealerId);
             round.PassFirstCard(DealerId);
 
@@ -84,7 +84,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         [Test]
         public void Test_DrawFromStock_DealerAtTheStart_RejectsTheMove()
         {
-            GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
+            Round round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
 
             bool isAccepted = round.DrawFromStock(DealerId);
 
@@ -95,7 +95,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         public void Test_Discard_CardJustTakenFromDiscardPile_RejectsTheMove()
         {
             Card faceUpCard = new Card(CardSuit.Diamonds, RankValues.Two);
-            GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHand(), faceUpCard);
+            Round round = StartRound(CreateKnockerHand(), CreateDefenderHand(), faceUpCard);
             round.TakeFirstCard(NonDealerId);
 
             bool isAccepted = round.Discard(NonDealerId, faceUpCard);
@@ -106,7 +106,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         [Test]
         public void Test_Discard_CardOfTheOtherPlayer_RejectsTheMove()
         {
-            GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
+            Round round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
             round.TakeFirstCard(NonDealerId);
 
             bool isAccepted = round.Discard(NonDealerId, new Card(CardSuit.Spades, RankValues.Jack));
@@ -117,7 +117,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         [Test]
         public void Test_Discard_BeforeDrawing_RejectsTheMove()
         {
-            GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
+            Round round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
             round.PassFirstCard(NonDealerId);
             round.PassFirstCard(DealerId);
 
@@ -129,7 +129,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         [Test]
         public void Test_Discard_AfterDrawing_GivesTheTurnToTheOpponent()
         {
-            GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
+            Round round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
             round.PassFirstCard(NonDealerId);
             round.PassFirstCard(DealerId);
             round.DrawFromStock(NonDealerId);
@@ -142,7 +142,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         [Test]
         public void Test_Discard_WhenTheStockReachesTheCardsToVoid_VoidsTheHand()
         {
-            GameRound round = new GameRound(DealerId, NonDealerId, StandardDeck.CreateOrdered());
+            Round round = new Round(DealerId, NonDealerId, StandardDeck.CreateOrdered());
             round.PassFirstCard(NonDealerId);
             round.PassFirstCard(DealerId);
             int turnsBeforeTheLastDraw = round.StockCount - RoundRules.StockCardsToVoid - 1;
@@ -160,7 +160,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         [Test]
         public void Test_Knock_DeadwoodAboveThreshold_RejectsTheMove()
         {
-            GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Jack));
+            Round round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Jack));
             round.TakeFirstCard(NonDealerId);
             IList<IList<Card>> melds = new List<IList<Card>> { CreateSpadesRun(), CreateClubsRun() };
 
@@ -172,7 +172,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         [Test]
         public void Test_Knock_GroupThatIsNotAMeld_RejectsTheMove()
         {
-            GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
+            Round round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
             round.TakeFirstCard(NonDealerId);
             IList<Card> notAMeld = new List<Card>
             {
@@ -190,7 +190,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         [Test]
         public void Test_LayDownDefenderHand_KnockerWithLessDeadwood_ScoresTheDifference()
         {
-            GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
+            Round round = StartRound(CreateKnockerHand(), CreateDefenderHand(), new Card(CardSuit.Diamonds, RankValues.Two));
             round.TakeFirstCard(NonDealerId);
             round.Knock(NonDealerId, new Card(CardSuit.Diamonds, Card.KingRank), CreateKnockerMelds());
 
@@ -203,7 +203,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         public void Test_LayDownDefenderHand_KnockWithoutUnmatchedCards_AddsTheGinBonus()
         {
             Card tenOfClubs = new Card(CardSuit.Clubs, RankValues.Ten);
-            GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHand(), tenOfClubs);
+            Round round = StartRound(CreateKnockerHand(), CreateDefenderHand(), tenOfClubs);
             round.TakeFirstCard(NonDealerId);
             IList<Card> longClubsRun = CreateClubsRun();
             longClubsRun.Add(tenOfClubs);
@@ -218,7 +218,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         [Test]
         public void Test_LayDownDefenderHand_DefenderWithLessDeadwood_IsUndercut()
         {
-            GameRound round = StartRound(CreateKnockerHand(), CreateDefenderHandOfSets(), new Card(CardSuit.Diamonds, RankValues.Nine));
+            Round round = StartRound(CreateKnockerHand(), CreateDefenderHandOfSets(), new Card(CardSuit.Diamonds, RankValues.Nine));
             round.TakeFirstCard(NonDealerId);
             round.Knock(NonDealerId, new Card(CardSuit.Diamonds, Card.KingRank), CreateKnockerMelds());
 
@@ -232,7 +232,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         {
             IList<Card> defenderHand = CreateDefenderHand();
             defenderHand[defenderHand.Count - 1] = new Card(CardSuit.Clubs, RankValues.Ten);
-            GameRound round = StartRound(CreateKnockerHand(), defenderHand, new Card(CardSuit.Diamonds, RankValues.Two));
+            Round round = StartRound(CreateKnockerHand(), defenderHand, new Card(CardSuit.Diamonds, RankValues.Two));
             round.TakeFirstCard(NonDealerId);
             round.Knock(NonDealerId, new Card(CardSuit.Diamonds, Card.KingRank), CreateKnockerMelds());
 
@@ -246,7 +246,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         {
             IList<Card> defenderHand = CreateDefenderHand();
             defenderHand[defenderHand.Count - 1] = new Card(CardSuit.Clubs, RankValues.Ten);
-            GameRound round = StartRound(CreateKnockerHand(), defenderHand, new Card(CardSuit.Diamonds, RankValues.Two));
+            Round round = StartRound(CreateKnockerHand(), defenderHand, new Card(CardSuit.Diamonds, RankValues.Two));
             round.TakeFirstCard(NonDealerId);
             round.Knock(NonDealerId, new Card(CardSuit.Diamonds, Card.KingRank), CreateKnockerMelds());
 
@@ -255,7 +255,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
             Assert.AreEqual(DefenderDeadwood - LaidOffTenDeadwood, round.DefenderDeadwood);
         }
 
-        private static GameRound StartRound(IList<Card> nonDealerHand, IList<Card> dealerHand, Card faceUpCard)
+        private static Round StartRound(IList<Card> nonDealerHand, IList<Card> dealerHand, Card faceUpCard)
         {
             List<Card> deck = new List<Card>();
             for (int index = 0; index < nonDealerHand.Count; index++)
@@ -268,10 +268,10 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
             List<Card> stock = StandardDeck.CreateOrdered().Where(card => !deck.Contains(card)).ToList();
             deck.AddRange(stock);
 
-            return new GameRound(DealerId, NonDealerId, deck);
+            return new Round(DealerId, NonDealerId, deck);
         }
 
-        private static void DrawAndDiscardTheDrawnCard(GameRound round)
+        private static void DrawAndDiscardTheDrawnCard(Round round)
         {
             int playerId = round.CurrentPlayerId;
             round.DrawFromStock(playerId);

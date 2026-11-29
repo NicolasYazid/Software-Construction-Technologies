@@ -66,14 +66,14 @@ namespace GinRummy.Services.Services.Gameplay
 
         public bool Discard(string accessToken, PlayingCard card)
         {
-            Card discardedCard = GameMapper.MapToCard(card);
+            Card discardedCard = MatchMapper.MapToCard(card);
 
             return RunAsPlayer(accessToken, playerId => _playRoundUseCase.Discard(playerId, discardedCard));
         }
 
         public bool Knock(string accessToken, PlayingCard discardedCard)
         {
-            Card knockCard = GameMapper.MapToCard(discardedCard);
+            Card knockCard = MatchMapper.MapToCard(discardedCard);
 
             return RunAsPlayer(accessToken, playerId => _playRoundUseCase.Knock(playerId, knockCard));
         }

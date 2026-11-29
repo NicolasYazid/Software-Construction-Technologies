@@ -31,9 +31,9 @@ namespace GinRummy.Application.UseCases.Gameplay
         {
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                GameSession gameSession = FindGameSession(unitOfWork, activeMatch);
-                RecordScores(gameSession, activeMatch);
-                gameSession.GiveTurnTo(FindParticipant(gameSession, activeMatch.Round.NonDealerId).GameParticipantId);
+                MatchSession matchSession = FindMatchSession(unitOfWork, activeMatch);
+                RecordScores(matchSession, activeMatch);
+                matchSession.GiveTurnTo(FindParticipant(matchSession, activeMatch.Round.NonDealerId).MatchParticipantId);
                 unitOfWork.Commit();
             }
         }
@@ -44,16 +44,16 @@ namespace GinRummy.Application.UseCases.Gameplay
             DateTime endedAt = _clock.UtcNow;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                GameSession gameSession = FindGameSession(unitOfWork, activeMatch);
-                RecordScores(gameSession, activeMatch);
-                gameSession.Finish(endedAt);
+                MatchSession matchSession = FindMatchSession(unitOfWork, activeMatch);
+                RecordScores(matchSession, activeMatch);
+                matchSession.Finish(endedAt);
                 if (!activeMatch.FindPlayer(winnerId).IsGuest && !loser.IsGuest)
                 {
                     RecordCareers(unitOfWork, winnerId, loser.Id, endedAt);
                 }
 
                 unitOfWork.Commit();
-                _chatHistory.RemoveMatchMessages(gameSession.GameSessionId);
+                _chatHistory.RemoveMatchMessages(matchSession.MatchSessionId);
             }
         }
 
@@ -61,10 +61,10 @@ namespace GinRummy.Application.UseCases.Gameplay
         {
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                GameSession gameSession = FindGameSession(unitOfWork, activeMatch);
-                gameSession.Finish(_clock.UtcNow);
+                MatchSession matchSession = FindMatchSession(unitOfWork, activeMatch);
+                matchSession.Finish(_clock.UtcNow);
                 unitOfWork.Commit();
-                _chatHistory.RemoveMatchMessages(gameSession.GameSessionId);
+                _chatHistory.RemoveMatchMessages(matchSession.MatchSessionId);
             }
         }
 
@@ -74,15 +74,15 @@ namespace GinRummy.Application.UseCases.Gameplay
             DateTime endedAt = _clock.UtcNow;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                foreach (GameSession gameSession in unitOfWork.GameRepository.GetActiveGameSessions())
+                foreach (MatchSession matchSession in unitOfWork.MatchRepository.GetActiveMatchSessions())
                 {
-                    if (IsResumable(gameSession))
+                    if (IsResumable(matchSession))
                     {
-                        snapshots.Add(TakeSnapshot(unitOfWork, gameSession));
+                        snapshots.Add(TakeSnapshot(unitOfWork, matchSession));
                     }
                     else
                     {
-                        gameSession.Finish(endedAt);
+                        matchSession.Finish(endedAt);
                     }
                 }
 
@@ -97,67 +97,69 @@ namespace GinRummy.Application.UseCases.Gameplay
         {
             MatchOutcome victory = new MatchOutcome(true, PlayerStats.PointsPerMatch, endedAt);
             MatchOutcome defeat = new MatchOutcome(false, PlayerStats.PointsPerMatch, endedAt);
-            unitOfWork.GameRepository.AddHistory(new GameHistory(winnerId, loserId, victory));
-            unitOfWork.GameRepository.AddHistory(new GameHistory(loserId, winnerId, defeat));
+            unitOfWork.MatchRepository.AddHistory(new MatchHistory(winnerId, loserId, victory));
+            unitOfWork.MatchRepository.AddHistory(new MatchHistory(loserId, winnerId, defeat));
             unitOfWork.PlayerAccountRepository.FindStats(winnerId).RecordWin();
             unitOfWork.PlayerAccountRepository.FindStats(loserId).RecordLoss();
         }
 
-        private static GameSession FindGameSession(IUnitOfWork unitOfWork, ActiveMatch activeMatch)
+        private static MatchSession FindMatchSession(IUnitOfWork unitOfWork, ActiveMatch activeMatch)
         {
             DuelPlayer player = activeMatch.Players[0];
 
             return player.IsGuest
-                ? unitOfWork.GameRepository.FindOpenByGuestSessionId(player.GuestSessionId.Value)
-                : unitOfWork.GameRepository.FindActiveGameSessionByPlayerAccountId(player.Id);
+                ? unitOfWork.MatchRepository.FindOpenByGuestSessionId(player.GuestSessionId.Value)
+                : unitOfWork.MatchRepository.FindActiveMatchSessionByPlayerAccountId(player.Id);
         }
 
-        private static GameParticipant FindParticipant(GameSession gameSession, int playerId)
+        private static MatchParticipant FindParticipant(MatchSession matchSession, int playerId)
         {
-            return gameSession.Participants.First(participant => ToPlayerId(participant) == playerId);
+            return matchSession.Participants.First(participant => ToPlayerId(participant) == playerId);
         }
 
-        private static int ToPlayerId(GameParticipant participant)
+        private static int ToPlayerId(MatchParticipant participant)
         {
             return DuelPlayer.ToPlayerId(participant.PlayerAccountId, participant.GuestSessionId);
         }
 
-        private static bool IsResumable(GameSession gameSession)
+        private static bool IsResumable(MatchSession matchSession)
         {
-            bool hasCurrentTurnSeat = gameSession.Participants.Any(participant => participant.GameParticipantId == gameSession.CurrentTurn);
+            bool hasCurrentTurnSeat = matchSession.Participants
+                .Any(participant => participant.MatchParticipantId == matchSession.CurrentTurn);
 
-            return hasCurrentTurnSeat && (gameSession.Participants.Count == SeatsPerMatch) && gameSession.Participants.All(IsResumableSeat)
+            return hasCurrentTurnSeat && (matchSession.Participants.Count == SeatsPerMatch)
+                && matchSession.Participants.All(IsResumableSeat)
                 ? true
                 : false;
         }
 
-        private static bool IsResumableSeat(GameParticipant participant)
+        private static bool IsResumableSeat(MatchParticipant participant)
         {
             return participant.PlayerAccountId.HasValue && (participant.Score < RoundRules.TargetScore) ? true : false;
         }
 
-        private static MatchSnapshot TakeSnapshot(IUnitOfWork unitOfWork, GameSession gameSession)
+        private static MatchSnapshot TakeSnapshot(IUnitOfWork unitOfWork, MatchSession matchSession)
         {
-            GameParticipant nonDealer = gameSession.Participants.First(
-                participant => participant.GameParticipantId == gameSession.CurrentTurn);
-            GameParticipant dealer = gameSession.Participants.First(participant => participant != nonDealer);
-            Dictionary<int, int> scoresByPlayerId = gameSession.Participants.ToDictionary(
+            MatchParticipant nonDealer = matchSession.Participants.First(
+                participant => participant.MatchParticipantId == matchSession.CurrentTurn);
+            MatchParticipant dealer = matchSession.Participants.First(participant => participant != nonDealer);
+            Dictionary<int, int> scoresByPlayerId = matchSession.Participants.ToDictionary(
                 participant => participant.PlayerAccountId.Value,
                 participant => participant.Score);
 
             return new MatchSnapshot(ToDuelPlayer(unitOfWork, dealer), ToDuelPlayer(unitOfWork, nonDealer), scoresByPlayerId);
         }
 
-        private static DuelPlayer ToDuelPlayer(IUnitOfWork unitOfWork, GameParticipant participant)
+        private static DuelPlayer ToDuelPlayer(IUnitOfWork unitOfWork, MatchParticipant participant)
         {
             PlayerProfile profile = unitOfWork.PlayerAccountRepository.FindProfileByPlayerAccountId(participant.PlayerAccountId.Value);
 
             return new DuelPlayer(profile.PlayerAccountId, profile.Username, profile.PublicTag);
         }
 
-        private static void RecordScores(GameSession gameSession, ActiveMatch activeMatch)
+        private static void RecordScores(MatchSession matchSession, ActiveMatch activeMatch)
         {
-            foreach (GameParticipant participant in gameSession.Participants)
+            foreach (MatchParticipant participant in matchSession.Participants)
             {
                 participant.RecordScore(activeMatch.Match.GetScore(ToPlayerId(participant)));
             }

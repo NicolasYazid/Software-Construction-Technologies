@@ -65,7 +65,7 @@
     <Compile Include="Notifiers\WcfCallbackDispatcher.cs" />
     <Compile Include="Mappers\Authentication\SignUpFormMapper.cs" />
     <Compile Include="Mappers\Authentication\SignUpOutcomeMapper.cs" />
-    <Compile Include="Mappers\Gameplay\GameMapper.cs" />
+    <Compile Include="Mappers\Gameplay\MatchMapper.cs" />
     <Compile Include="Notifiers\ChallengeAnnouncer.cs" />
     <Compile Include="Notifiers\FriendshipAnnouncer.cs" />
     <Compile Include="Notifiers\RoundAnnouncer.cs" />

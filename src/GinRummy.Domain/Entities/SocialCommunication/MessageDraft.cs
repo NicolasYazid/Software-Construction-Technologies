@@ -2,17 +2,17 @@
 {
     public class MessageDraft
     {
-        public MessageDraft(string content, MessageChannel channel, int? gameSessionId)
+        public MessageDraft(string content, MessageChannel channel, int? matchSessionId)
         {
             Content = content;
             Channel = channel;
-            GameSessionId = gameSessionId;
+            MatchSessionId = matchSessionId;
         }
 
         public string Content { get; private set; }
 
         public MessageChannel Channel { get; private set; }
 
-        public int? GameSessionId { get; private set; }
+        public int? MatchSessionId { get; private set; }
     }
 }

@@ -4,23 +4,23 @@ using GinRummy.Domain.Entities.Authentication;
 
 namespace GinRummy.Domain.Entities.Gameplay
 {
-    public class GameParticipant
+    public class MatchParticipant
     {
         private const int InitialScore = 0;
 
-        protected GameParticipant()
+        protected MatchParticipant()
         {
         }
 
-        private GameParticipant(int gameSessionId)
+        private MatchParticipant(int matchSessionId)
         {
-            GameSessionId = gameSessionId;
+            MatchSessionId = matchSessionId;
             Score = InitialScore;
         }
 
-        public int GameParticipantId { get; private set; }
+        public int MatchParticipantId { get; private set; }
 
-        public int GameSessionId { get; private set; }
+        public int MatchSessionId { get; private set; }
 
         public int? PlayerAccountId { get; private set; }
 
@@ -39,23 +39,23 @@ namespace GinRummy.Domain.Entities.Gameplay
             get { return GuestSessionId.HasValue; }
         }
 
-        public static GameParticipant ForPlayer(int gameSessionId, int playerAccountId)
+        public static MatchParticipant ForPlayer(int matchSessionId, int playerAccountId)
         {
-            ValidateIdentifier(gameSessionId, nameof(gameSessionId));
+            ValidateIdentifier(matchSessionId, nameof(matchSessionId));
             ValidateIdentifier(playerAccountId, nameof(playerAccountId));
 
-            GameParticipant participant = new GameParticipant(gameSessionId);
+            MatchParticipant participant = new MatchParticipant(matchSessionId);
             participant.PlayerAccountId = playerAccountId;
 
             return participant;
         }
 
-        public static GameParticipant ForGuest(int gameSessionId, int guestSessionId)
+        public static MatchParticipant ForGuest(int matchSessionId, int guestSessionId)
         {
-            ValidateIdentifier(gameSessionId, nameof(gameSessionId));
+            ValidateIdentifier(matchSessionId, nameof(matchSessionId));
             ValidateIdentifier(guestSessionId, nameof(guestSessionId));
 
-            GameParticipant participant = new GameParticipant(gameSessionId);
+            MatchParticipant participant = new MatchParticipant(matchSessionId);
             participant.GuestSessionId = guestSessionId;
 
             return participant;

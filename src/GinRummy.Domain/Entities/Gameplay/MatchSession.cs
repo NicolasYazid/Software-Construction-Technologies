@@ -3,19 +3,19 @@ using System.Collections.Generic;
 
 namespace GinRummy.Domain.Entities.Gameplay
 {
-    public class GameSession
+    public class MatchSession
     {
-        public const int GameStateNameMaxLength = 20;
+        public const int MatchStateNameMaxLength = 20;
 
-        public GameSession()
+        public MatchSession()
         {
-            GameStateName = GameState.Waiting.ToString();
-            Participants = new List<GameParticipant>();
+            MatchStateName = MatchState.Waiting.ToString();
+            Participants = new List<MatchParticipant>();
         }
 
-        public int GameSessionId { get; private set; }
+        public int MatchSessionId { get; private set; }
 
-        public string GameStateName { get; private set; }
+        public string MatchStateName { get; private set; }
 
         public string DeckState { get; private set; }
 
@@ -27,38 +27,38 @@ namespace GinRummy.Domain.Entities.Gameplay
 
         public DateTime? EndedAt { get; private set; }
 
-        public virtual ICollection<GameParticipant> Participants { get; private set; }
+        public virtual ICollection<MatchParticipant> Participants { get; private set; }
 
-        public GameState GameState
+        public MatchState MatchState
         {
-            get { return (GameState)Enum.Parse(typeof(GameState), GameStateName); }
+            get { return (MatchState)Enum.Parse(typeof(MatchState), MatchStateName); }
         }
 
         public void Start(DateTime startedAt)
         {
-            RequireState(GameState.Waiting);
+            RequireState(MatchState.Waiting);
 
-            GameStateName = GameState.InProgress.ToString();
+            MatchStateName = MatchState.InProgress.ToString();
             StartedAt = startedAt;
         }
 
         public void Pause()
         {
-            RequireState(GameState.InProgress);
+            RequireState(MatchState.InProgress);
 
-            GameStateName = GameState.Paused.ToString();
+            MatchStateName = MatchState.Paused.ToString();
         }
 
         public void Resume()
         {
-            RequireState(GameState.Paused);
+            RequireState(MatchState.Paused);
 
-            GameStateName = GameState.InProgress.ToString();
+            MatchStateName = MatchState.InProgress.ToString();
         }
 
         public void Finish(DateTime endedAt)
         {
-            if ((GameState != GameState.InProgress) && (GameState != GameState.Paused))
+            if ((MatchState != MatchState.InProgress) && (MatchState != MatchState.Paused))
             {
                 throw new InvalidOperationException("Only a match in progress or paused can finish.");
             }
@@ -68,7 +68,7 @@ namespace GinRummy.Domain.Entities.Gameplay
                 throw new ArgumentOutOfRangeException(nameof(endedAt), "A match cannot end before it started.");
             }
 
-            GameStateName = GameState.Finished.ToString();
+            MatchStateName = MatchState.Finished.ToString();
             EndedAt = endedAt;
         }
 
@@ -82,28 +82,28 @@ namespace GinRummy.Domain.Entities.Gameplay
             DiscardPileState = discardPileState;
         }
 
-        public void GiveTurnTo(int gameParticipantId)
+        public void GiveTurnTo(int matchParticipantId)
         {
             RejectWhenFinished();
-            if (gameParticipantId <= 0)
+            if (matchParticipantId <= 0)
             {
-                throw new ArgumentException("Participant id must be positive.", nameof(gameParticipantId));
+                throw new ArgumentException("Participant id must be positive.", nameof(matchParticipantId));
             }
 
-            CurrentTurn = gameParticipantId;
+            CurrentTurn = matchParticipantId;
         }
 
-        private void RequireState(GameState gameState)
+        private void RequireState(MatchState matchState)
         {
-            if (GameState != gameState)
+            if (MatchState != matchState)
             {
-                throw new InvalidOperationException("The match is not in the " + gameState + " stage.");
+                throw new InvalidOperationException("The match is not in the " + matchState + " stage.");
             }
         }
 
         private void RejectWhenFinished()
         {
-            if (GameState == GameState.Finished)
+            if (MatchState == MatchState.Finished)
             {
                 throw new InvalidOperationException("The match is already over.");
             }

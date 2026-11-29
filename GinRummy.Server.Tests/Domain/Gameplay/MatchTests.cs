@@ -8,7 +8,7 @@ using NUnit.Framework;
 namespace GinRummy.Server.Tests.Domain.Gameplay
 {
     [TestFixture]
-    public class GameMatchTests
+    public class MatchTests
     {
         private const int KnockerId = 1;
         private const int DefenderId = 2;
@@ -19,7 +19,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         [Test]
         public void Test_ScoreFinishedRound_Knock_AddsThePointsToTheWinner()
         {
-            GameMatch match = new GameMatch(BuildRoundWithKnockerAsNonDealer());
+            Match match = new Match(BuildRoundWithKnockerAsNonDealer());
             KnockAsNonDealer(match.CurrentRound);
 
             match.ScoreFinishedRound();
@@ -30,7 +30,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         [Test]
         public void Test_ScoreFinishedRound_WinnerReachesTheTarget_EndsTheMatchWithThatWinner()
         {
-            GameMatch match = new GameMatch(BuildRoundWithKnockerAsNonDealer());
+            Match match = new Match(BuildRoundWithKnockerAsNonDealer());
             KnockAsNonDealer(match.CurrentRound);
             match.ScoreFinishedRound();
             match.DealNextRound(BuildDeck(CreateDefenderHand(), CreateKnockerHand()));
@@ -44,7 +44,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         [Test]
         public void Test_ScoreFinishedRound_VoidRound_LeavesTheScoreAtZero()
         {
-            GameMatch match = new GameMatch(new GameRound(DefenderId, KnockerId, StandardDeck.CreateOrdered()));
+            Match match = new Match(new Round(DefenderId, KnockerId, StandardDeck.CreateOrdered()));
             PlayUntilTheStockRunsOut(match.CurrentRound);
 
             match.ScoreFinishedRound();
@@ -55,7 +55,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         [Test]
         public void Test_ScoreFinishedRound_RoundInProgress_ThrowsInvalidOperationException()
         {
-            GameMatch match = new GameMatch(new GameRound(DefenderId, KnockerId, StandardDeck.CreateOrdered()));
+            Match match = new Match(new Round(DefenderId, KnockerId, StandardDeck.CreateOrdered()));
 
             TestDelegate scoreFinishedRound = () => match.ScoreFinishedRound();
 
@@ -65,7 +65,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         [Test]
         public void Test_DealNextRound_AfterScoring_SwapsTheDealer()
         {
-            GameMatch match = new GameMatch(new GameRound(DefenderId, KnockerId, StandardDeck.CreateOrdered()));
+            Match match = new Match(new Round(DefenderId, KnockerId, StandardDeck.CreateOrdered()));
             PlayUntilTheStockRunsOut(match.CurrentRound);
             match.ScoreFinishedRound();
 
@@ -77,7 +77,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         [Test]
         public void Test_DealNextRound_RoundNotScored_ThrowsInvalidOperationException()
         {
-            GameMatch match = new GameMatch(new GameRound(DefenderId, KnockerId, StandardDeck.CreateOrdered()));
+            Match match = new Match(new Round(DefenderId, KnockerId, StandardDeck.CreateOrdered()));
 
             TestDelegate dealNextRound = () => match.DealNextRound(StandardDeck.CreateOrdered());
 
@@ -93,7 +93,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
                 { DefenderId, DefenderResumedScore }
             };
 
-            GameMatch match = new GameMatch(new GameRound(DefenderId, KnockerId, StandardDeck.CreateOrdered()), scoresByPlayerId);
+            Match match = new Match(new Round(DefenderId, KnockerId, StandardDeck.CreateOrdered()), scoresByPlayerId);
 
             Assert.AreEqual(DefenderResumedScore, match.GetScore(DefenderId));
         }
@@ -102,9 +102,9 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         public void Test_Constructor_ResumedScoreAtTheTarget_ThrowsArgumentException()
         {
             Dictionary<int, int> scoresByPlayerId = new Dictionary<int, int> { { KnockerId, RoundRules.TargetScore }, { DefenderId, 0 } };
-            GameRound round = new GameRound(DefenderId, KnockerId, StandardDeck.CreateOrdered());
+            Round round = new Round(DefenderId, KnockerId, StandardDeck.CreateOrdered());
 
-            TestDelegate resumeMatch = () => new GameMatch(round, scoresByPlayerId);
+            TestDelegate resumeMatch = () => new Match(round, scoresByPlayerId);
 
             Assert.Throws<ArgumentException>(resumeMatch);
         }
@@ -113,16 +113,16 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         public void Test_Constructor_ResumedScoresWithoutAPlayer_ThrowsArgumentException()
         {
             Dictionary<int, int> scoresByPlayerId = new Dictionary<int, int> { { KnockerId, KnockerResumedScore } };
-            GameRound round = new GameRound(DefenderId, KnockerId, StandardDeck.CreateOrdered());
+            Round round = new Round(DefenderId, KnockerId, StandardDeck.CreateOrdered());
 
-            TestDelegate resumeMatch = () => new GameMatch(round, scoresByPlayerId);
+            TestDelegate resumeMatch = () => new Match(round, scoresByPlayerId);
 
             Assert.Throws<ArgumentException>(resumeMatch);
         }
 
-        private static GameRound BuildRoundWithKnockerAsNonDealer()
+        private static Round BuildRoundWithKnockerAsNonDealer()
         {
-            return new GameRound(DefenderId, KnockerId, BuildDeck(CreateKnockerHand(), CreateDefenderHand()));
+            return new Round(DefenderId, KnockerId, BuildDeck(CreateKnockerHand(), CreateDefenderHand()));
         }
 
         private static IList<Card> BuildDeck(IList<Card> nonDealerHand, IList<Card> dealerHand)
@@ -140,27 +140,27 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
             return deck;
         }
 
-        private static void KnockAsNonDealer(GameRound round)
+        private static void KnockAsNonDealer(Round round)
         {
             round.TakeFirstCard(KnockerId);
             Knock(round);
         }
 
-        private static void KnockAsDealer(GameRound round)
+        private static void KnockAsDealer(Round round)
         {
             round.PassFirstCard(DefenderId);
             round.TakeFirstCard(KnockerId);
             Knock(round);
         }
 
-        private static void Knock(GameRound round)
+        private static void Knock(Round round)
         {
             List<Card> remainingCards = round.GetHand(KnockerId).Where(card => card.Rank != Card.KingRank).ToList();
             round.Knock(KnockerId, new Card(CardSuit.Diamonds, Card.KingRank), MeldFinder.FindBestMelds(remainingCards));
             round.LayDownDefenderHand(DefenderId, new List<IList<Card>>());
         }
 
-        private static void PlayUntilTheStockRunsOut(GameRound round)
+        private static void PlayUntilTheStockRunsOut(Round round)
         {
             round.PassFirstCard(round.CurrentPlayerId);
             round.PassFirstCard(round.CurrentPlayerId);

@@ -18,12 +18,12 @@ namespace GinRummy.Domain.Entities.SocialCommunication
 
             ValidatePlayerAccountId(playerAccountId);
             ValidateContent(draft.Content);
-            ValidateChannel(draft.Channel, draft.GameSessionId);
+            ValidateChannel(draft.Channel, draft.MatchSessionId);
 
             PlayerAccountId = playerAccountId;
             Content = draft.Content;
             ChannelName = draft.Channel.ToString();
-            GameSessionId = draft.GameSessionId;
+            MatchSessionId = draft.MatchSessionId;
             SentAt = sentAt;
         }
 
@@ -35,7 +35,7 @@ namespace GinRummy.Domain.Entities.SocialCommunication
         public int PlayerAccountId { get; private set; }
         public string Content { get; private set; }
         public string ChannelName { get; private set; }
-        public int? GameSessionId { get; private set; }
+        public int? MatchSessionId { get; private set; }
         public DateTime SentAt { get; private set; }
         public virtual PlayerAccount PlayerAccount { get; private set; }
 
@@ -65,18 +65,18 @@ namespace GinRummy.Domain.Entities.SocialCommunication
             }
         }
 
-        private static void ValidateChannel(MessageChannel channel, int? gameSessionId)
+        private static void ValidateChannel(MessageChannel channel, int? matchSessionId)
         {
             if (!Enum.IsDefined(typeof(MessageChannel), channel))
             {
                 throw new ArgumentOutOfRangeException(nameof(channel), "Channel is not valid.");
             }
 
-            bool isMatchWithoutSession = (channel == MessageChannel.Match) && !gameSessionId.HasValue ? true : false;
-            bool isLobbyWithSession = (channel == MessageChannel.Lobby) && gameSessionId.HasValue ? true : false;
+            bool isMatchWithoutSession = (channel == MessageChannel.Match) && !matchSessionId.HasValue ? true : false;
+            bool isLobbyWithSession = (channel == MessageChannel.Lobby) && matchSessionId.HasValue ? true : false;
             if (isMatchWithoutSession || isLobbyWithSession)
             {
-                throw new ArgumentException("The game session must be set only for match messages.", nameof(gameSessionId));
+                throw new ArgumentException("The match session must be set only for match messages.", nameof(matchSessionId));
             }
         }
     }

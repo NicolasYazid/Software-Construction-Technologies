@@ -59,11 +59,11 @@ namespace GinRummy.Application.UseCases.DirectDuel
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 DateTime acceptedAt = _clock.UtcNow;
-                int gameSessionId = StartGameSession(unitOfWork, challenge, acceptedAt);
+                int matchSessionId = StartMatchSession(unitOfWork, challenge, acceptedAt);
                 Challenge storedChallenge = !challenge.HasGuest ? FindPendingChallenge(unitOfWork, challenge) : null;
                 if (storedChallenge != null)
                 {
-                    storedChallenge.Accept(gameSessionId, acceptedAt);
+                    storedChallenge.Accept(matchSessionId, acceptedAt);
                 }
 
                 unitOfWork.Commit();
@@ -88,24 +88,24 @@ namespace GinRummy.Application.UseCases.DirectDuel
             }
         }
 
-        private static int StartGameSession(IUnitOfWork unitOfWork, PendingChallenge challenge, DateTime startedAt)
+        private static int StartMatchSession(IUnitOfWork unitOfWork, PendingChallenge challenge, DateTime startedAt)
         {
-            GameSession gameSession = new GameSession();
-            gameSession.Start(startedAt);
-            unitOfWork.GameRepository.Add(gameSession);
-            unitOfWork.GameRepository.AddParticipant(CreateParticipant(gameSession.GameSessionId, challenge.Challenger));
-            GameParticipant firstToPlay = CreateParticipant(gameSession.GameSessionId, challenge.Challenged);
-            unitOfWork.GameRepository.AddParticipant(firstToPlay);
-            gameSession.GiveTurnTo(firstToPlay.GameParticipantId);
+            MatchSession matchSession = new MatchSession();
+            matchSession.Start(startedAt);
+            unitOfWork.MatchRepository.Add(matchSession);
+            unitOfWork.MatchRepository.AddParticipant(CreateParticipant(matchSession.MatchSessionId, challenge.Challenger));
+            MatchParticipant firstToPlay = CreateParticipant(matchSession.MatchSessionId, challenge.Challenged);
+            unitOfWork.MatchRepository.AddParticipant(firstToPlay);
+            matchSession.GiveTurnTo(firstToPlay.MatchParticipantId);
 
-            return gameSession.GameSessionId;
+            return matchSession.MatchSessionId;
         }
 
-        private static GameParticipant CreateParticipant(int gameSessionId, DuelPlayer player)
+        private static MatchParticipant CreateParticipant(int matchSessionId, DuelPlayer player)
         {
             return player.IsGuest
-                ? GameParticipant.ForGuest(gameSessionId, player.GuestSessionId.Value)
-                : GameParticipant.ForPlayer(gameSessionId, player.Id);
+                ? MatchParticipant.ForGuest(matchSessionId, player.GuestSessionId.Value)
+                : MatchParticipant.ForPlayer(matchSessionId, player.Id);
         }
 
         private static Challenge FindPendingChallenge(IUnitOfWork unitOfWork, PendingChallenge challenge)

@@ -19,7 +19,7 @@ namespace GinRummy.Application.UseCases.SocialCommunication
         public PlayerProfile AuthorProfile { get; private set; }
         public string Content { get; private set; }
         public MessageChannel Channel { get; private set; }
-        public int? GameSessionId { get; private set; }
+        public int? MatchSessionId { get; private set; }
         public PlayerProfile AddresseeProfile { get; private set; }
         public DateTime SentAt { get; private set; }
 
@@ -38,7 +38,7 @@ namespace GinRummy.Application.UseCases.SocialCommunication
             return new SentChatMessage(authorProfile, content, MessageChannel.Lobby);
         }
 
-        public static SentChatMessage ForMatch(PlayerProfile authorProfile, string content, int gameSessionId)
+        public static SentChatMessage ForMatch(PlayerProfile authorProfile, string content, int matchSessionId)
         {
             if (authorProfile == null)
             {
@@ -51,7 +51,7 @@ namespace GinRummy.Application.UseCases.SocialCommunication
             }
 
             SentChatMessage matchMessage = new SentChatMessage(authorProfile, content, MessageChannel.Match);
-            matchMessage.GameSessionId = gameSessionId;
+            matchMessage.MatchSessionId = matchSessionId;
 
             return matchMessage;
         }

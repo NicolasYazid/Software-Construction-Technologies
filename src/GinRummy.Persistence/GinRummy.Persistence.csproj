@@ -56,9 +56,9 @@
     <Compile Include="Configurations\EmailConfiguration.cs" />
     <Compile Include="Configurations\FriendRequestConfiguration.cs" />
     <Compile Include="Configurations\FriendshipConfiguration.cs" />
-    <Compile Include="Configurations\GameHistoryConfiguration.cs" />
-    <Compile Include="Configurations\GameParticipantConfiguration.cs" />
-    <Compile Include="Configurations\GameSessionConfiguration.cs" />
+    <Compile Include="Configurations\MatchHistoryConfiguration.cs" />
+    <Compile Include="Configurations\MatchParticipantConfiguration.cs" />
+    <Compile Include="Configurations\MatchSessionConfiguration.cs" />
     <Compile Include="Configurations\GuestSessionConfiguration.cs" />
     <Compile Include="Configurations\LocaleConfiguration.cs" />
     <Compile Include="Configurations\MessageConfiguration.cs" />
@@ -81,7 +81,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Repositories\ChallengeRepository.cs" />
     <Compile Include="Repositories\FriendshipRepository.cs" />
-    <Compile Include="Repositories\GameRepository.cs" />
+    <Compile Include="Repositories\MatchRepository.cs" />
     <Compile Include="Repositories\GuestSessionRepository.cs" />
     <Compile Include="Repositories\LocaleRepository.cs" />
     <Compile Include="Repositories\MessageRepository.cs" />

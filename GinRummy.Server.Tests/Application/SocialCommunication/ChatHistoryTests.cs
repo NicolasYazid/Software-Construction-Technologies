@@ -14,8 +14,8 @@ namespace GinRummy.Server.Tests.Application.SocialCommunication
         private const int LobbyMessageLimit = 50;
         private const int MatchMessageLimit = 20;
         private const int FriendMessageLimit = 20;
-        private const int FirstGameSessionId = 1;
-        private const int SecondGameSessionId = 2;
+        private const int FirstMatchSessionId = 1;
+        private const int SecondMatchSessionId = 2;
         private const int AliceId = 1;
         private const int BobId = 2;
         private const int ElenaId = 3;
@@ -67,7 +67,7 @@ namespace GinRummy.Server.Tests.Application.SocialCommunication
         [Test]
         public void Test_GetLobbyHistoryMessages_OnlyMatchMessage_ReturnsEmptyList()
         {
-            AddMatchMessage(FirstGameSessionId);
+            AddMatchMessage(FirstMatchSessionId);
 
             List<SentChatMessage> lobbyMessages = _chatHistory.GetLobbyHistoryMessages();
 
@@ -88,8 +88,8 @@ namespace GinRummy.Server.Tests.Application.SocialCommunication
         [Test]
         public void Test_FindMessageById_OldestMatchMessageAfterLimit_ReturnsNull()
         {
-            SentChatMessage oldestMessage = AddMatchMessage(FirstGameSessionId);
-            AddMatchMessages(FirstGameSessionId, MatchMessageLimit);
+            SentChatMessage oldestMessage = AddMatchMessage(FirstMatchSessionId);
+            AddMatchMessages(FirstMatchSessionId, MatchMessageLimit);
 
             SentChatMessage foundMessage = _chatHistory.FindMessageById(oldestMessage.MessageId);
 
@@ -99,8 +99,8 @@ namespace GinRummy.Server.Tests.Application.SocialCommunication
         [Test]
         public void Test_FindMessageById_OtherMatchReachedLimit_ReturnsMessage()
         {
-            SentChatMessage matchMessage = AddMatchMessage(SecondGameSessionId);
-            AddMatchMessages(FirstGameSessionId, MatchMessageLimit);
+            SentChatMessage matchMessage = AddMatchMessage(SecondMatchSessionId);
+            AddMatchMessages(FirstMatchSessionId, MatchMessageLimit);
 
             SentChatMessage foundMessage = _chatHistory.FindMessageById(matchMessage.MessageId);
 
@@ -132,8 +132,8 @@ namespace GinRummy.Server.Tests.Application.SocialCommunication
         [Test]
         public void Test_FindMessageById_MatchMessagesRemoved_ReturnsNull()
         {
-            SentChatMessage matchMessage = AddMatchMessage(FirstGameSessionId);
-            _chatHistory.RemoveMatchMessages(FirstGameSessionId);
+            SentChatMessage matchMessage = AddMatchMessage(FirstMatchSessionId);
+            _chatHistory.RemoveMatchMessages(FirstMatchSessionId);
 
             SentChatMessage foundMessage = _chatHistory.FindMessageById(matchMessage.MessageId);
 
@@ -143,8 +143,8 @@ namespace GinRummy.Server.Tests.Application.SocialCommunication
         [Test]
         public void Test_FindMessageById_OtherMatchMessagesRemoved_ReturnsMessage()
         {
-            SentChatMessage matchMessage = AddMatchMessage(SecondGameSessionId);
-            _chatHistory.RemoveMatchMessages(FirstGameSessionId);
+            SentChatMessage matchMessage = AddMatchMessage(SecondMatchSessionId);
+            _chatHistory.RemoveMatchMessages(FirstMatchSessionId);
 
             SentChatMessage foundMessage = _chatHistory.FindMessageById(matchMessage.MessageId);
 
@@ -167,19 +167,19 @@ namespace GinRummy.Server.Tests.Application.SocialCommunication
             }
         }
 
-        private SentChatMessage AddMatchMessage(int gameSessionId)
+        private SentChatMessage AddMatchMessage(int matchSessionId)
         {
-            SentChatMessage matchMessage = SentChatMessage.ForMatch(_alice, MessageContent, gameSessionId);
+            SentChatMessage matchMessage = SentChatMessage.ForMatch(_alice, MessageContent, matchSessionId);
             _chatHistory.AddMessage(matchMessage);
 
             return matchMessage;
         }
 
-        private void AddMatchMessages(int gameSessionId, int messageCount)
+        private void AddMatchMessages(int matchSessionId, int messageCount)
         {
             for (int i = 0; i < messageCount; i++)
             {
-                AddMatchMessage(gameSessionId);
+                AddMatchMessage(matchSessionId);
             }
         }
 

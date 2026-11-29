@@ -190,19 +190,19 @@ namespace GinRummy.Persistence.Persistence
         }
 
         /// <summary>
-        /// Gets the GameSession set.
+        /// Gets the MatchSession set.
         /// </summary>
-        public DbSet<GameSession> GameSessions
+        public DbSet<MatchSession> MatchSessions
         {
-            get { return Set<GameSession>(); }
+            get { return Set<MatchSession>(); }
         }
 
         /// <summary>
-        /// Gets the GameParticipant set.
+        /// Gets the MatchParticipant set.
         /// </summary>
-        public DbSet<GameParticipant> GameParticipants
+        public DbSet<MatchParticipant> MatchParticipants
         {
-            get { return Set<GameParticipant>(); }
+            get { return Set<MatchParticipant>(); }
         }
 
         /// <summary>
@@ -214,11 +214,11 @@ namespace GinRummy.Persistence.Persistence
         }
 
         /// <summary>
-        /// Gets the GameHistory set.
+        /// Gets the MatchHistory set.
         /// </summary>
-        public DbSet<GameHistory> GameHistories
+        public DbSet<MatchHistory> MatchHistories
         {
-            get { return Set<GameHistory>(); }
+            get { return Set<MatchHistory>(); }
         }
 
         /// <summary>
@@ -234,9 +234,9 @@ namespace GinRummy.Persistence.Persistence
             modelBuilder.Configurations.Add(new EmailConfiguration());
             modelBuilder.Configurations.Add(new FriendRequestConfiguration());
             modelBuilder.Configurations.Add(new FriendshipConfiguration());
-            modelBuilder.Configurations.Add(new GameHistoryConfiguration());
-            modelBuilder.Configurations.Add(new GameParticipantConfiguration());
-            modelBuilder.Configurations.Add(new GameSessionConfiguration());
+            modelBuilder.Configurations.Add(new MatchHistoryConfiguration());
+            modelBuilder.Configurations.Add(new MatchParticipantConfiguration());
+            modelBuilder.Configurations.Add(new MatchSessionConfiguration());
             modelBuilder.Configurations.Add(new GuestSessionConfiguration());
             modelBuilder.Configurations.Add(new LocaleConfiguration());
             modelBuilder.Configurations.Add(new MessageConfiguration());

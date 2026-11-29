@@ -32,7 +32,7 @@ namespace GinRummy.Domain.Shared
 
         IChallengeRepository ChallengeRepository { get; }
 
-        IGameRepository GameRepository { get; }
+        IMatchRepository MatchRepository { get; }
 
         IRankingRepository RankingRepository { get; }
 

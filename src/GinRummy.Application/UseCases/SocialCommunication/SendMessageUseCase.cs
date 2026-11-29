@@ -103,20 +103,20 @@ namespace GinRummy.Application.UseCases.SocialCommunication
         private void SendMatchMessage(int authorId, string content)
         {
             PlayerProfile authorProfile;
-            GameSession gameSessionInProgress;
+            MatchSession matchSessionInProgress;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 authorProfile = FindAuthorProfile(unitOfWork, authorId);
-                gameSessionInProgress = unitOfWork.GameRepository.FindGameSessionInProgressByPlayerAccountId(authorId);
+                matchSessionInProgress = unitOfWork.MatchRepository.FindMatchSessionInProgressByPlayerAccountId(authorId);
             }
 
-            if (gameSessionInProgress == null)
+            if (matchSessionInProgress == null)
             {
                 return;
             }
 
-            int rivalId = FindRivalId(gameSessionInProgress, authorId);
-            SentChatMessage matchMessage = SentChatMessage.ForMatch(authorProfile, content, gameSessionInProgress.GameSessionId);
+            int rivalId = FindRivalId(matchSessionInProgress, authorId);
+            SentChatMessage matchMessage = SentChatMessage.ForMatch(authorProfile, content, matchSessionInProgress.MatchSessionId);
             _chatHistory.AddMessage(matchMessage);
             _chatMessageAnnouncer.SendMessageToAuthorAndAddressee(authorId, rivalId, matchMessage);
         }
@@ -165,10 +165,10 @@ namespace GinRummy.Application.UseCases.SocialCommunication
             return authorProfile;
         }
 
-        private static int FindRivalId(GameSession gameSessionInProgress, int authorId)
+        private static int FindRivalId(MatchSession matchSessionInProgress, int authorId)
         {
             int rivalId = NoRivalPlayerAccountId;
-            foreach (GameParticipant participant in gameSessionInProgress.Participants)
+            foreach (MatchParticipant participant in matchSessionInProgress.Participants)
             {
                 bool isRegisteredRival = participant.PlayerAccountId.HasValue && (participant.PlayerAccountId.Value != authorId)
                     ? true

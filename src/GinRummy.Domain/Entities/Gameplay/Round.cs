@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace GinRummy.Domain.Entities.Gameplay
 {
-    public class GameRound
+    public class Round
     {
         private readonly int _dealerId;
         private readonly int _nonDealerId;
@@ -14,7 +14,7 @@ namespace GinRummy.Domain.Entities.Gameplay
         private bool _isDiscardPileClosed;
         private KnockedHand _knockedHand;
 
-        public GameRound(int dealerId, int nonDealerId, IList<Card> shuffledDeck)
+        public Round(int dealerId, int nonDealerId, IList<Card> shuffledDeck)
         {
             if (shuffledDeck == null)
             {

@@ -1,6 +1,6 @@
 ﻿namespace GinRummy.Domain.Entities.Gameplay
 {
-    public enum GameState
+    public enum MatchState
     {
         Waiting,
         InProgress,

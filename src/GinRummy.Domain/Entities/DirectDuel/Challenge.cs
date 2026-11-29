@@ -44,7 +44,7 @@ namespace GinRummy.Domain.Entities.DirectDuel
 
         public DateTime? ResolvedAt { get; private set; }
 
-        public int? GameSessionId { get; private set; }
+        public int? MatchSessionId { get; private set; }
 
         public virtual PlayerAccount Challenger { get; private set; }
 
@@ -65,15 +65,15 @@ namespace GinRummy.Domain.Entities.DirectDuel
             return IsPending && (moment >= ExpiresAt) ? true : false;
         }
 
-        public void Accept(int gameSessionId, DateTime resolvedAt)
+        public void Accept(int matchSessionId, DateTime resolvedAt)
         {
-            if (gameSessionId <= 0)
+            if (matchSessionId <= 0)
             {
-                throw new ArgumentException("Game session id must be positive.", nameof(gameSessionId));
+                throw new ArgumentException("Match session id must be positive.", nameof(matchSessionId));
             }
 
             Resolve(ChallengeState.Accepted, resolvedAt);
-            GameSessionId = gameSessionId;
+            MatchSessionId = matchSessionId;
         }
 
         public void Decline(DateTime resolvedAt)

@@ -19,19 +19,19 @@ namespace GinRummy.Services.Notifiers
 
         public void AnnounceRoundStarted(int playerId, ActiveMatch match)
         {
-            RoundDetails details = GameMapper.MapToRoundDetails(match, playerId);
+            RoundDetails details = MatchMapper.MapToRoundDetails(match, playerId);
             EnqueueNotice(playerId, callback => callback.OnRoundStarted(details));
         }
 
         public void AnnounceRoundChanged(int playerId, ActiveMatch match)
         {
-            RoundDetails details = GameMapper.MapToRoundDetails(match, playerId);
+            RoundDetails details = MatchMapper.MapToRoundDetails(match, playerId);
             EnqueueNotice(playerId, callback => callback.OnRoundChanged(details));
         }
 
         public void AnnounceRoundFinished(int playerId, ActiveMatch match)
         {
-            RoundSummary summary = GameMapper.MapToRoundSummary(match, playerId);
+            RoundSummary summary = MatchMapper.MapToRoundSummary(match, playerId);
             EnqueueNotice(playerId, callback => callback.OnRoundFinished(summary));
         }
 

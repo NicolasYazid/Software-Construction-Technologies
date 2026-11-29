@@ -25,15 +25,15 @@ namespace GinRummy.Application.UseCases.Gameplay
 
         public ActiveMatch Start(DuelPlayer dealer, DuelPlayer nonDealer)
         {
-            GameRound firstRound = new GameRound(dealer.Id, nonDealer.Id, ShuffleDeck());
+            Round firstRound = new Round(dealer.Id, nonDealer.Id, ShuffleDeck());
 
-            return Register(new ActiveMatch(new GameMatch(firstRound), dealer, nonDealer));
+            return Register(new ActiveMatch(new Match(firstRound), dealer, nonDealer));
         }
 
         public void Resume(MatchSnapshot snapshot)
         {
-            GameRound firstRound = new GameRound(snapshot.Dealer.Id, snapshot.NonDealer.Id, ShuffleDeck());
-            GameMatch resumedMatch = new GameMatch(firstRound, snapshot.ScoresByPlayerId);
+            Round firstRound = new Round(snapshot.Dealer.Id, snapshot.NonDealer.Id, ShuffleDeck());
+            Match resumedMatch = new Match(firstRound, snapshot.ScoresByPlayerId);
             Register(new ActiveMatch(resumedMatch, snapshot.Dealer, snapshot.NonDealer));
         }
 

@@ -109,10 +109,10 @@ namespace GinRummy.Server.Tests.Application.Gameplay
 
             deck.Add(faceUpCard);
             deck.AddRange(StandardDeck.CreateOrdered().Where(card => !deck.Contains(card)));
-            GameRound round = new GameRound(DealerId, NonDealerId, deck);
+            Round round = new Round(DealerId, NonDealerId, deck);
 
             return new ActiveMatch(
-                new GameMatch(round),
+                new Match(round),
                 new DuelPlayer(DealerId, "Dealer", DealerPublicTag),
                 new DuelPlayer(NonDealerId, "Non-dealer", NonDealerPublicTag));
         }

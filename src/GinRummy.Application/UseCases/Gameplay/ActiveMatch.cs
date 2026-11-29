@@ -13,7 +13,7 @@ namespace GinRummy.Application.UseCases.Gameplay
         private readonly List<DuelPlayer> _players;
         private readonly Dictionary<int, Timer> _reconnectionTimersByPlayerId;
 
-        public ActiveMatch(GameMatch match, DuelPlayer dealer, DuelPlayer nonDealer)
+        public ActiveMatch(Match match, DuelPlayer dealer, DuelPlayer nonDealer)
         {
             Match = match ?? throw new ArgumentNullException(nameof(match));
             _players = new List<DuelPlayer> { dealer, nonDealer };
@@ -22,9 +22,9 @@ namespace GinRummy.Application.UseCases.Gameplay
             Record(RoundMoveKind.Dealt, dealer.Id, null);
         }
 
-        public GameMatch Match { get; private set; }
+        public Match Match { get; private set; }
 
-        public GameRound Round
+        public Round Round
         {
             get { return Match.CurrentRound; }
         }

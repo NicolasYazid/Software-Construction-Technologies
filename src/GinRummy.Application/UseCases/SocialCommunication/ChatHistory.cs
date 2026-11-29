@@ -15,14 +15,14 @@ namespace GinRummy.Application.UseCases.SocialCommunication
         private const string FriendPairKeySeparator = "-";
         private readonly IClock _sentAtClock;
         private readonly ConcurrentQueue<SentChatMessage> _lobbyMessages;
-        private readonly ConcurrentDictionary<int, ConcurrentQueue<SentChatMessage>> _matchMessagesByGameSessionId;
+        private readonly ConcurrentDictionary<int, ConcurrentQueue<SentChatMessage>> _matchMessagesByMatchSessionId;
         private readonly ConcurrentDictionary<string, ConcurrentQueue<SentChatMessage>> _friendMessagesByPairKey;
 
         public ChatHistory(IClock sentAtClock)
         {
             _sentAtClock = sentAtClock ?? throw new ArgumentNullException(nameof(sentAtClock));
             _lobbyMessages = new ConcurrentQueue<SentChatMessage>();
-            _matchMessagesByGameSessionId = new ConcurrentDictionary<int, ConcurrentQueue<SentChatMessage>>();
+            _matchMessagesByMatchSessionId = new ConcurrentDictionary<int, ConcurrentQueue<SentChatMessage>>();
             _friendMessagesByPairKey = new ConcurrentDictionary<string, ConcurrentQueue<SentChatMessage>>();
         }
 
@@ -37,7 +37,7 @@ namespace GinRummy.Application.UseCases.SocialCommunication
             switch (newMessage.Channel)
             {
                 case MessageChannel.Match:
-                    AddMessageToQueue(GetMatchMessages(newMessage.GameSessionId.Value), newMessage, MaxMatchMessages);
+                    AddMessageToQueue(GetMatchMessages(newMessage.MatchSessionId.Value), newMessage, MaxMatchMessages);
                     break;
                 case MessageChannel.Friend:
                     AddMessageToQueue(GetFriendMessages(newMessage), newMessage, MaxFriendMessages);
@@ -58,7 +58,7 @@ namespace GinRummy.Application.UseCases.SocialCommunication
             SentChatMessage foundMessage = FindMessageInQueue(_lobbyMessages, messageId);
             if (foundMessage == null)
             {
-                foundMessage = FindMessageInQueues(_matchMessagesByGameSessionId.Values, messageId);
+                foundMessage = FindMessageInQueues(_matchMessagesByMatchSessionId.Values, messageId);
             }
 
             if (foundMessage == null)
@@ -69,10 +69,10 @@ namespace GinRummy.Application.UseCases.SocialCommunication
             return foundMessage;
         }
 
-        public void RemoveMatchMessages(int gameSessionId)
+        public void RemoveMatchMessages(int matchSessionId)
         {
             ConcurrentQueue<SentChatMessage> removedMessages;
-            _matchMessagesByGameSessionId.TryRemove(gameSessionId, out removedMessages);
+            _matchMessagesByMatchSessionId.TryRemove(matchSessionId, out removedMessages);
         }
 
         private static void AddMessageToQueue(ConcurrentQueue<SentChatMessage> messages, SentChatMessage newMessage, int maxMessages)
@@ -121,9 +121,9 @@ namespace GinRummy.Application.UseCases.SocialCommunication
             return foundMessage;
         }
 
-        private ConcurrentQueue<SentChatMessage> GetMatchMessages(int gameSessionId)
+        private ConcurrentQueue<SentChatMessage> GetMatchMessages(int matchSessionId)
         {
-            return _matchMessagesByGameSessionId.GetOrAdd(gameSessionId, new ConcurrentQueue<SentChatMessage>());
+            return _matchMessagesByMatchSessionId.GetOrAdd(matchSessionId, new ConcurrentQueue<SentChatMessage>());
         }
 
         private ConcurrentQueue<SentChatMessage> GetFriendMessages(SentChatMessage friendMessage)
