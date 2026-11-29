@@ -30,11 +30,11 @@ namespace GinRummy.Application.UseCases.Authentication
             LogInSummary logInSummary;
             if (!TypedFieldValidator.AreTyped(email, verificationCode))
             {
-                logInSummary = LogInSummary.ForRejected(LogInResult.RequiredField);
+                logInSummary = LogInSummary.ForRejected(ValidateFieldsResult.RequiredField);
             }
             else if (TypedFieldValidator.HaveForbiddenCharacters(email))
             {
-                logInSummary = LogInSummary.ForRejected(LogInResult.DisallowedCharacters);
+                logInSummary = LogInSummary.ForRejected(ValidateFieldsResult.DisallowedCharacters);
             }
             else
             {
@@ -60,12 +60,13 @@ namespace GinRummy.Application.UseCases.Authentication
                 if (checkVerificationCodeResult != CheckVerificationCodeResult.Valid)
                 {
                     unitOfWork.Commit();
-                    logInSummary = LogInSummary.ForRejected(MapRejectedCode(checkVerificationCodeResult));
+                    logInSummary = LogInSummary.ForRejected(checkVerificationCodeResult);
                 }
                 else
                 {
                     logInSummary = _accessPolicy.FindAccessRejection(account, unitOfWork.Moderation.GetBansOf(account.PlayerAccountId))
                         ?? GrantAccess(unitOfWork, account);
+                    logInSummary.RegisterValidCode();
                 }
             }
 
@@ -89,31 +90,6 @@ namespace GinRummy.Application.UseCases.Authentication
             }
 
             return storedCode;
-        }
-
-        private static LogInResult MapRejectedCode(CheckVerificationCodeResult checkVerificationCodeResult)
-        {
-            LogInResult logInResult;
-            switch (checkVerificationCodeResult)
-            {
-                case CheckVerificationCodeResult.InvalidFormat:
-                    logInResult = LogInResult.CodeInvalidFormat;
-                    break;
-                case CheckVerificationCodeResult.AlreadyUsed:
-                    logInResult = LogInResult.CodeAlreadyUsed;
-                    break;
-                case CheckVerificationCodeResult.Expired:
-                    logInResult = LogInResult.CodeExpired;
-                    break;
-                case CheckVerificationCodeResult.TooManyAttempts:
-                    logInResult = LogInResult.CodeTooManyAttempts;
-                    break;
-                default:
-                    logInResult = LogInResult.CodeIncorrect;
-                    break;
-            }
-
-            return logInResult;
         }
     }
 }

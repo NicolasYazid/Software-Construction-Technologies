@@ -63,23 +63,24 @@ namespace GinRummy.Services.Services.Authentication
 
         private void LogLogInResult(LogInSummary logInSummary, string email)
         {
-            switch (logInSummary.LogInResult)
+            LogInStatus logInStatus = LogInOutcomeMapper.MapToLogInStatus(logInSummary);
+            switch (logInStatus)
             {
-                case LogInResult.Accepted:
+                case LogInStatus.Accepted:
                     LogAcceptedLogIn(logInSummary);
                     break;
-                case LogInResult.DisallowedCharacters:
+                case LogInStatus.DisallowedCharacters:
                     _logger.LogWarning(
                         "A sign-in from {Caller} arrived with characters that are not allowed.",
                         CallerAddressCommon.DescribeCaller());
                     break;
-                case LogInResult.RequiredField:
-                case LogInResult.EmailNotVerified:
-                case LogInResult.AccountBanned:
-                    _logger.LogInformation("A sign-in was refused as {LogInResult}.", logInSummary.LogInResult);
+                case LogInStatus.RequiredField:
+                case LogInStatus.EmailNotVerified:
+                case LogInStatus.AccountBanned:
+                    _logger.LogInformation("A sign-in was refused as {LogInStatus}.", logInStatus);
                     break;
                 default:
-                    _logger.LogWarning("A sign-in with the email {Email} was refused as {LogInResult}.", email, logInSummary.LogInResult);
+                    _logger.LogWarning("A sign-in with the email {Email} was refused as {LogInStatus}.", email, logInStatus);
                     break;
             }
         }

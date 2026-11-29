@@ -12,17 +12,17 @@ namespace GinRummy.Server.Tests.Domain.Authentication
         private static readonly DateTime s_sanctionExpiresAt = new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc);
 
         [Test]
-        public void Test_ForRejected_InvalidCredentials_KeepsTheStatus()
+        public void Test_ForRejected_InvalidCredentials_KeepsTheResult()
         {
-            LogInSummary logInSummary = LogInSummary.ForRejected(LogInResult.InvalidCredentials);
+            LogInSummary logInSummary = LogInSummary.ForRejected(CheckCredentialsResult.InvalidCredentials);
 
-            Assert.AreEqual(LogInResult.InvalidCredentials, logInSummary.LogInResult);
+            Assert.AreEqual(CheckCredentialsResult.InvalidCredentials, logInSummary.CheckCredentialsResult);
         }
 
         [Test]
         public void Test_ForRejected_InvalidCredentials_DoesNotRequireTwoFactor()
         {
-            LogInSummary logInSummary = LogInSummary.ForRejected(LogInResult.InvalidCredentials);
+            LogInSummary logInSummary = LogInSummary.ForRejected(CheckCredentialsResult.InvalidCredentials);
 
             Assert.IsFalse(logInSummary.IsTwoFactorRequired);
         }

@@ -34,11 +34,11 @@ namespace GinRummy.Application.UseCases.Authentication
             LogInSummary logInSummary;
             if (!TypedFieldValidator.AreTyped(email, password))
             {
-                logInSummary = LogInSummary.ForRejected(LogInResult.RequiredField);
+                logInSummary = LogInSummary.ForRejected(ValidateFieldsResult.RequiredField);
             }
             else if (TypedFieldValidator.HaveForbiddenCharacters(email, password))
             {
-                logInSummary = LogInSummary.ForRejected(LogInResult.DisallowedCharacters);
+                logInSummary = LogInSummary.ForRejected(ValidateFieldsResult.DisallowedCharacters);
             }
             else
             {
@@ -70,12 +70,13 @@ namespace GinRummy.Application.UseCases.Authentication
                 PlayerAccount account = unitOfWork.PlayerAccounts.FindByEmail(PlayerAccount.NormalizeEmail(email));
                 if (!_accessPolicy.AreCredentialsValid(account, password))
                 {
-                    logInSummary = LogInSummary.ForRejected(LogInResult.InvalidCredentials);
+                    logInSummary = LogInSummary.ForRejected(CheckCredentialsResult.InvalidCredentials);
                 }
                 else
                 {
                     logInSummary = _accessPolicy.FindAccessRejection(account, unitOfWork.Moderation.GetBansOf(account.PlayerAccountId))
                         ?? AdmitAccount(unitOfWork, account);
+                    logInSummary.RegisterValidCredentials();
                 }
             }
 
@@ -93,7 +94,7 @@ namespace GinRummy.Application.UseCases.Authentication
             }
             else if (!_codeSender.CanSend(unitOfWork, account, VerificationPurpose.TwoFactorLogin))
             {
-                logInSummary = LogInSummary.ForRejected(LogInResult.ResendLimitReached);
+                logInSummary = LogInSummary.ForRejected(CheckSendLimitResult.ResendLimitReached);
             }
             else
             {
