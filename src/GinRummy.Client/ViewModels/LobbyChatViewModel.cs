@@ -31,7 +31,8 @@ namespace GinRummy.Client.ViewModels
         private bool _isChatBlocked;
         private bool _isChatUnavailable;
         private bool _hasNoFriends;
-        private string _banReasonName;
+        private string _banReasonKey;
+        private string _banMessageKey;
         private bool _hasBanEnd;
         private string _searchText;
         private string _searchNoticeKey;
@@ -109,12 +110,22 @@ namespace GinRummy.Client.ViewModels
             get { return !_isChatBlocked && !_isChatUnavailable ? true : false; }
         }
 
-        public string BanReasonName
+        public string BanReasonKey
         {
-            get { return _banReasonName; }
+            get { return _banReasonKey; }
             private set
             {
-                _banReasonName = value;
+                _banReasonKey = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public string BanMessageKey
+        {
+            get { return _banMessageKey; }
+            private set
+            {
+                _banMessageKey = value;
                 OnPropertyChanged();
             }
         }
@@ -345,12 +356,13 @@ namespace GinRummy.Client.ViewModels
         // A sanction without an end shows no countdown, because it never runs out.
         private void HandleChatRestricted(object sender, ChatAccessOutcome access)
         {
-            BanReasonName = access.RestrictionReasonName;
-            HasBanEnd = access.RestrictionExpiresAt.HasValue;
+            BanReasonKey = access.RestrictionReasonKey;
+            BanMessageKey = access.RestrictionMessageKey;
+            HasBanEnd = access.RestrictionEndsAt.HasValue;
             IsChatBlocked = true;
-            if (access.RestrictionExpiresAt.HasValue)
+            if (access.RestrictionEndsAt.HasValue)
             {
-                TimeSpan timeLeft = access.RestrictionExpiresAt.Value - DateTime.UtcNow;
+                TimeSpan timeLeft = access.RestrictionEndsAt.Value - DateTime.UtcNow;
                 BanCountdown.Restart((timeLeft > TimeSpan.Zero) ? timeLeft : TimeSpan.Zero);
             }
         }

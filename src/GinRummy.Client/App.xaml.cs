@@ -128,14 +128,9 @@ namespace GinRummy.Client
                 _loggerFactory.CreateLogger<SignUpVerifyEmailViewModel>());
         }
 
-        public AccountBannedViewModel CreateAccountBannedViewModel(string reasonName)
+        public AccountBannedViewModel CreateAccountBannedViewModel(string banReasonKey, string banMessageKey)
         {
-            return new AccountBannedViewModel(reasonName);
-        }
-
-        public AccountSuspendedViewModel CreateAccountSuspendedViewModel(string reasonName, TimeSpan remainingTime)
-        {
-            return new AccountSuspendedViewModel(reasonName, remainingTime);
+            return new AccountBannedViewModel(banReasonKey, banMessageKey);
         }
 
         public ConfirmDialogViewModel CreateConfirmDialogViewModel(ConfirmDialogKind kind)

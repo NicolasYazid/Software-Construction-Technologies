@@ -1,21 +1,14 @@
-﻿using System;
-
-namespace GinRummy.Client.Models
+﻿namespace GinRummy.Client.Models
 {
     public sealed class AccountRestriction
     {
-        public AccountRestriction(string reasonName, TimeSpan? remainingTime)
+        public AccountRestriction(string reasonKey, string messageKey)
         {
-            ReasonName = reasonName;
-            RemainingTime = remainingTime;
+            ReasonKey = reasonKey;
+            MessageKey = messageKey;
         }
 
-        public string ReasonName { get; private set; }
-        public TimeSpan? RemainingTime { get; private set; }
-
-        public bool IsPermanent
-        {
-            get { return !RemainingTime.HasValue ? true : false; }
-        }
+        public string ReasonKey { get; private set; }
+        public string MessageKey { get; private set; }
     }
 }

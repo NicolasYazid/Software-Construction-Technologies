@@ -117,10 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AccountBanned_LblMessage" xml:space="preserve">
-    <value>Tu cuenta quedó bloqueada de forma permanente por faltas graves o repetidas.</value>
-    <comment>Contenido de GuiAccountBanned</comment>
-  </data>
   <data name="AccountBanned_LblTitle" xml:space="preserve">
     <value>Cuenta bloqueada</value>
     <comment>Encabezado de GuiAccountBanned</comment>
@@ -136,18 +132,6 @@
   <data name="AccountCreated_LblTitle" xml:space="preserve">
     <value>Cuenta creada</value>
     <comment>Encabezado de GuiAccountCreated</comment>
-  </data>
-  <data name="AccountSuspended_LblMessage" xml:space="preserve">
-    <value>Tu cuenta está suspendida temporalmente por reportes verificados.</value>
-    <comment>Contenido de GuiAccountSuspended</comment>
-  </data>
-  <data name="AccountSuspended_LblTimeRemaining" xml:space="preserve">
-    <value>Tiempo restante: {0}</value>
-    <comment>Contenido de GuiAccountSuspended</comment>
-  </data>
-  <data name="AccountSuspended_LblTitle" xml:space="preserve">
-    <value>Cuenta suspendida</value>
-    <comment>Encabezado de GuiAccountSuspended</comment>
   </data>
   <data name="Card_A11yFormat" xml:space="preserve">
     <value>{0} de {1}</value>
@@ -1056,6 +1040,21 @@ Tú: {0}   -   Rival: {1}</value>
   <data name="MainMenu_LblTagline" xml:space="preserve">
     <value>Tu jugada. Tu victoria.</value>
     <comment>Contenido de GuiMainMenu</comment>
+  </data>
+  <data name="Moderation_BanMessage" xml:space="preserve">
+    <value>Tu cuenta ha sido baneada permanentemente por faltas repetidas a las reglas de comportamiento.</value>
+  </data>
+  <data name="Moderation_BanReason" xml:space="preserve">
+    <value>Violación a las reglas de comportamiento.</value>
+  </data>
+  <data name="Moderation_SanctionMessageAllChats" xml:space="preserve">
+    <value>Tus chats estarán bloqueados durante 5 minutos por mal comportamiento.</value>
+  </data>
+  <data name="Moderation_SanctionMessageLobbyAndMatch" xml:space="preserve">
+    <value>Tu chat en el lobby y en las partidas estará bloqueado durante 5 minutos por mal comportamiento.</value>
+  </data>
+  <data name="Moderation_SanctionReason" xml:space="preserve">
+    <value>Lenguaje ofensivo</value>
   </data>
   <data name="NewPassword_BtnUpdate" xml:space="preserve">
     <value>Actualizar contraseña</value>

@@ -1,6 +1,4 @@
-﻿using System;
-
-using GinRummy.Client.LogInServiceReference;
+﻿using GinRummy.Client.LogInServiceReference;
 using GinRummy.Client.Models;
 
 namespace GinRummy.Client.ViewModels
@@ -55,18 +53,9 @@ namespace GinRummy.Client.ViewModels
             return code == ServiceFaultCode.CodeNotSent ? CodeNotSentKey : ServiceUnavailableKey;
         }
 
-        // The remaining time is measured on this computer because the server sends the end of the ban, in UTC.
-        // A ban that ended while the answer travelled is shown with no time left instead of a negative one.
         public static AccountRestriction ToRestriction(LogInOutcome outcome)
         {
-            TimeSpan? remainingTime = null;
-            if (outcome.SanctionExpiresAt.HasValue)
-            {
-                TimeSpan timeLeft = outcome.SanctionExpiresAt.Value - DateTime.UtcNow;
-                remainingTime = (timeLeft > TimeSpan.Zero) ? timeLeft : TimeSpan.Zero;
-            }
-
-            return new AccountRestriction(outcome.SanctionReasonName, remainingTime);
+            return new AccountRestriction(outcome.BanReasonKey, outcome.BanMessageKey);
         }
 
         private static string ResolveCodeMessageKey(LogInStatus status)

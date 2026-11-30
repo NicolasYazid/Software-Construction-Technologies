@@ -7,17 +7,7 @@ namespace GinRummy.Client.Views
     {
         public static GuiModalBase CreateScreen(AccountRestriction restriction)
         {
-            GuiModalBase screen;
-            if (restriction.IsPermanent)
-            {
-                screen = new GuiAccountBanned(restriction.ReasonName);
-            }
-            else
-            {
-                screen = new GuiAccountSuspended(restriction.ReasonName, restriction.RemainingTime.Value);
-            }
-
-            return screen;
+            return new GuiAccountBanned(restriction);
         }
     }
 }

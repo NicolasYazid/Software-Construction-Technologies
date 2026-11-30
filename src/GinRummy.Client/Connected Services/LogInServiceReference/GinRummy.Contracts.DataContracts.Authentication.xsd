@@ -4,13 +4,13 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="AccessToken" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="AccessTokenExpiresAt" nillable="true" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="BanMessageKey" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BanReasonKey" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="IsChatFilterEnabled" type="xs:boolean" />
       <xs:element minOccurs="0" name="IsTwoFactorRequired" type="xs:boolean" />
       <xs:element minOccurs="0" name="LocaleCode" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="PlayerAccountId" type="xs:int" />
       <xs:element minOccurs="0" name="PublicTag" type="xs:int" />
-      <xs:element minOccurs="0" name="SanctionExpiresAt" nillable="true" type="xs:dateTime" />
-      <xs:element minOccurs="0" name="SanctionReasonName" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Status" type="tns:LogInStatus" />
       <xs:element minOccurs="0" name="Username" nillable="true" type="xs:string" />
     </xs:sequence>

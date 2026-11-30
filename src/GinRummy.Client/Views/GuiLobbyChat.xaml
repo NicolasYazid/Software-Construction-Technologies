@@ -362,9 +362,22 @@
                     <StackPanel>
                         <StackPanel Margin="0,0,0,12" Visibility="{Binding Visibility, ElementName=lblErrorMessage}">
                             <TextBlock x:Name="lblErrorMessage" Style="{StaticResource StyStatusDanger}"
-                                       Visibility="{Binding IsChatBlocked, Converter={StaticResource CnvBooleanToVisibility}}"
-                                       Text="{Binding [Error_ModAccountSuspended], Source={StaticResource PrvLocalization}}" />
-                            <TextBlock x:Name="lblReasonBan" Style="{StaticResource StyStatusText}" Text="{Binding BanReasonName}" />
+                                       Visibility="{Binding IsChatBlocked, Converter={StaticResource CnvBooleanToVisibility}}">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource CnvResourceText}">
+                                        <Binding Path="BanMessageKey" />
+                                        <Binding Path="CurrentCulture" Source="{StaticResource PrvLocalization}" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                            <TextBlock x:Name="lblReasonBan" Style="{StaticResource StyStatusText}">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource CnvResourceText}">
+                                        <Binding Path="BanReasonKey" />
+                                        <Binding Path="CurrentCulture" Source="{StaticResource PrvLocalization}" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
                             <TextBlock x:Name="lblTimeRemaining" Style="{StaticResource StyStatusText}" Margin="0,2,0,0"
                                        Visibility="{Binding HasBanEnd, Converter={StaticResource CnvBooleanToVisibility}}">
                                 <TextBlock.Text>

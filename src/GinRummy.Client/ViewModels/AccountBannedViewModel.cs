@@ -4,11 +4,13 @@ namespace GinRummy.Client.ViewModels
 {
     public class AccountBannedViewModel : ViewModelBase
     {
-        public AccountBannedViewModel(string reasonName)
+        public AccountBannedViewModel(string banReasonKey, string banMessageKey)
         {
-            ReasonName = reasonName;
+            BanReasonKey = banReasonKey;
+            BanMessageKey = banMessageKey;
         }
 
-        public string ReasonName { get; private set; }
+        public string BanReasonKey { get; private set; }
+        public string BanMessageKey { get; private set; }
     }
 }
