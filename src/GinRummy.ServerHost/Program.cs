@@ -14,6 +14,7 @@ using GinRummy.Application.UseCases.Friendships;
 using GinRummy.Application.UseCases.Gameplay;
 using GinRummy.Application.UseCases.PlayerCareer;
 using GinRummy.Application.UseCases.PlayerCustomization;
+using GinRummy.Application.UseCases.PlayerModeration;
 using GinRummy.Application.UseCases.PlayerPresence;
 using GinRummy.Application.UseCases.SocialCommunication;
 using GinRummy.Contracts.Services.DirectDuel;
@@ -41,6 +42,7 @@ using GinRummy.Services.Services.Friendships;
 using GinRummy.Services.Services.Gameplay;
 using GinRummy.Services.Services.PlayerCareer;
 using GinRummy.Services.Services.PlayerCustomization;
+using GinRummy.Services.Services.PlayerModeration;
 using GinRummy.Services.Services.PlayerPresence;
 using GinRummy.Services.Services.SocialCommunication;
 using Microsoft.Extensions.Logging;
@@ -82,6 +84,15 @@ namespace GinRummy.ServerHost
                     tokenSigner,
                     new SystemClock());
                 SendMessageUseCase sendMessageUseCase = ComposeSendMessageUseCase(chatOnlinePlayers, chatHistory, chatAccessPolicy);
+                ReportMessageUseCase reportMessageUseCase = new ReportMessageUseCase(
+                    () => new EntityFrameworkUnitOfWork(ConnectionStringName),
+                    chatHistory,
+                    new ReportTimeLimits(new SystemClock()));
+                AccountAccessPolicy moderationAccessPolicy = new AccountAccessPolicy(
+                    new Argon2PasswordHasher(),
+                    tokenSigner,
+                    new SystemClock());
+                ILogger<PlayerModerationService> playerModerationLogger = loggerFactory.CreateLogger<PlayerModerationService>();
 
                 OnlinePlayers<IDirectDuelCallback> duelOnlinePlayers = new OnlinePlayers<IDirectDuelCallback>(
                     loggerFactory.CreateLogger<WcfCallbackDispatcher<IDirectDuelCallback>>());
@@ -159,6 +170,10 @@ namespace GinRummy.ServerHost
                 hostGroup.Add(CreateIsolatedHost(
                     typeof(LeaderboardService),
                     () => ComposeLeaderboardService(tokenSigner),
+                    faultShieldBehavior));
+                hostGroup.Add(CreateIsolatedHost(
+                    typeof(PlayerModerationService),
+                    () => new PlayerModerationService(moderationAccessPolicy, reportMessageUseCase, playerModerationLogger),
                     faultShieldBehavior));
                 hostGroup.Add(CreateIsolatedHost(
                     typeof(LogInService),

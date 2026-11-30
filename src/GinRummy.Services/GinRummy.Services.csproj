@@ -80,6 +80,7 @@
     <Compile Include="Services\Authentication\CallerAddressCommon.cs" />
     <Compile Include="Services\SocialCommunication\ChatMessageService.cs" />
     <Compile Include="Services\PlayerCareer\LeaderboardService.cs" />
+    <Compile Include="Services\PlayerModeration\PlayerModerationService.cs" />
     <Compile Include="Services\Authentication\LogInService.cs" />
     <Compile Include="Services\PlayerPresence\PlayerPresenceService.cs" />
     <Compile Include="Services\PlayerCustomization\PlayerProfileService.cs" />
@@ -112,7 +113,6 @@
     <Folder Include="Services\Matchmaking\" />
     <Folder Include="Services\PlayerCareer\" />
     <Folder Include="Services\PlayerCustomization\" />
-    <Folder Include="Services\PlayerModeration\" />
     <Folder Include="Services\PlayerPreferences\" />
     <Folder Include="Services\PlayerPresence\" />
     <Folder Include="Services\Shared\" />
