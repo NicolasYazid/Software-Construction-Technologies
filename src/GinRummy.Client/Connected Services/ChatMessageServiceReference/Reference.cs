@@ -15,6 +15,112 @@ namespace GinRummy.Client.ChatMessageServiceReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ChatAccessOutcome", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.SocialCo" +
+        "mmunication")]
+    [System.SerializableAttribute()]
+    public partial class ChatAccessOutcome : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+        
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private System.Nullable<System.DateTime> RestrictionEndsAtField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string RestrictionMessageKeyField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string RestrictionReasonKeyField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private GinRummy.Client.ChatMessageServiceReference.ChatAccessStatus StatusField;
+        
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public System.Nullable<System.DateTime> RestrictionEndsAt {
+            get {
+                return this.RestrictionEndsAtField;
+            }
+            set {
+                if ((this.RestrictionEndsAtField.Equals(value) != true)) {
+                    this.RestrictionEndsAtField = value;
+                    this.RaisePropertyChanged("RestrictionEndsAt");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string RestrictionMessageKey {
+            get {
+                return this.RestrictionMessageKeyField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.RestrictionMessageKeyField, value) != true)) {
+                    this.RestrictionMessageKeyField = value;
+                    this.RaisePropertyChanged("RestrictionMessageKey");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string RestrictionReasonKey {
+            get {
+                return this.RestrictionReasonKeyField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.RestrictionReasonKeyField, value) != true)) {
+                    this.RestrictionReasonKeyField = value;
+                    this.RaisePropertyChanged("RestrictionReasonKey");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public GinRummy.Client.ChatMessageServiceReference.ChatAccessStatus Status {
+            get {
+                return this.StatusField;
+            }
+            set {
+                if ((this.StatusField.Equals(value) != true)) {
+                    this.StatusField = value;
+                    this.RaisePropertyChanged("Status");
+                }
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="ChatAccessStatus", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.SocialCo" +
+        "mmunication")]
+    public enum ChatAccessStatus : int {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Allowed = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        Restricted = 1,
+    }
+    
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
     [System.Runtime.Serialization.DataContractAttribute(Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
     [System.SerializableAttribute()]
     public partial class ServiceFault : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
@@ -70,96 +176,6 @@ namespace GinRummy.Client.ChatMessageServiceReference {
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
         MessageNotFound = 2,
-    }
-    
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="ChatAccessOutcome", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.SocialCo" +
-        "mmunication")]
-    [System.SerializableAttribute()]
-    public partial class ChatAccessOutcome : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
-        
-        [System.NonSerializedAttribute()]
-        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private System.Nullable<System.DateTime> RestrictionExpiresAtField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private string RestrictionReasonNameField;
-        
-        [System.Runtime.Serialization.OptionalFieldAttribute()]
-        private GinRummy.Client.ChatMessageServiceReference.ChatAccessStatus StatusField;
-        
-        [global::System.ComponentModel.BrowsableAttribute(false)]
-        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
-            get {
-                return this.extensionDataField;
-            }
-            set {
-                this.extensionDataField = value;
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public System.Nullable<System.DateTime> RestrictionExpiresAt {
-            get {
-                return this.RestrictionExpiresAtField;
-            }
-            set {
-                if ((this.RestrictionExpiresAtField.Equals(value) != true)) {
-                    this.RestrictionExpiresAtField = value;
-                    this.RaisePropertyChanged("RestrictionExpiresAt");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public string RestrictionReasonName {
-            get {
-                return this.RestrictionReasonNameField;
-            }
-            set {
-                if ((object.ReferenceEquals(this.RestrictionReasonNameField, value) != true)) {
-                    this.RestrictionReasonNameField = value;
-                    this.RaisePropertyChanged("RestrictionReasonName");
-                }
-            }
-        }
-        
-        [System.Runtime.Serialization.DataMemberAttribute()]
-        public GinRummy.Client.ChatMessageServiceReference.ChatAccessStatus Status {
-            get {
-                return this.StatusField;
-            }
-            set {
-                if ((this.StatusField.Equals(value) != true)) {
-                    this.StatusField = value;
-                    this.RaisePropertyChanged("Status");
-                }
-            }
-        }
-        
-        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
-        
-        protected void RaisePropertyChanged(string propertyName) {
-            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
-            if ((propertyChanged != null)) {
-                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
-            }
-        }
-    }
-    
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
-    [System.Runtime.Serialization.DataContractAttribute(Name="ChatAccessStatus", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.SocialCo" +
-        "mmunication")]
-    public enum ChatAccessStatus : int {
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        Allowed = 0,
-        
-        [System.Runtime.Serialization.EnumMemberAttribute()]
-        Restricted = 1,
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]

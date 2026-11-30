@@ -76,6 +76,7 @@
     <Compile Include="Services\PlayerPresence\IPlayerPresenceService.cs" />
     <Compile Include="Services\AccountProtection\IAccountSettingsService.cs" />
     <Compile Include="Services\PlayerCareer\ILeaderboardService.cs" />
+    <Compile Include="Services\PlayerModeration\IPlayerModerationService.cs" />
     <Compile Include="DataContracts\PlayerCareer\LeaderboardType.cs" />
     <Compile Include="DataContracts\PlayerCareer\PlayerRanking.cs" />
     <Compile Include="DataContracts\PlayerCustomization\PlayerProfileDetails.cs" />
@@ -139,7 +140,6 @@
     <Folder Include="Services\Matchmaking\" />
     <Folder Include="Services\PlayerCareer\" />
     <Folder Include="Services\PlayerCustomization\" />
-    <Folder Include="Services\PlayerModeration\" />
     <Folder Include="Services\PlayerPreferences\" />
     <Folder Include="Services\PlayerPresence\" />
     <Folder Include="Services\SocialCommunication\" />

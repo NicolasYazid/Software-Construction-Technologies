@@ -95,7 +95,10 @@
     <Compile Include="Entities\AccountProtection\VerificationCode.cs" />
     <Compile Include="Entities\AccountProtection\VerificationPurpose.cs" />
     <Compile Include="Entities\PlayerModeration\Report.cs" />
+    <Compile Include="Entities\PlayerModeration\ReportedMessage.cs" />
+    <Compile Include="Entities\PlayerModeration\ReportMessageResult.cs" />
     <Compile Include="Entities\PlayerModeration\Sanction.cs" />
+    <Compile Include="Entities\PlayerModeration\SanctionSchedule.cs" />
     <Compile Include="Entities\PlayerModeration\PermanentBan.cs" />
     <Compile Include="Entities\PlayerModeration\Warning.cs" />
     <Compile Include="Entities\PlayerCustomization\UsernameRequirement.cs" />
@@ -141,6 +144,7 @@
     <Compile Include="Shared\ForbiddenCharacterCommon.cs" />
     <Compile Include="Entities\PlayerCustomization\ProfilePictureCommon.cs" />
     <Compile Include="Entities\PlayerModeration\ProhibitedWordDetector.cs" />
+    <Compile Include="Entities\PlayerModeration\ModerationRules.cs" />
     <Compile Include="Entities\PlayerCareer\RankResolver.cs" />
     <Compile Include="Shared\SecureRandom.cs" />
     <Compile Include="Shared\TypedFieldValidator.cs" />

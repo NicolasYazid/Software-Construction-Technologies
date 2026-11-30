@@ -1,11 +1,34 @@
 ﻿using System;
 
+using GinRummy.Domain.Entities.SocialCommunication;
+
 namespace GinRummy.Domain.Entities.PlayerModeration
 {
     public class Sanction
     {
         public const int ReasonKeyMaxLength = 100;
         public const int MessageKeyMaxLength = 100;
+
+        public Sanction(Warning warning, MessageChannel origin, SanctionSchedule sanctionSchedule)
+        {
+            if (warning == null)
+            {
+                throw new ArgumentNullException(nameof(warning));
+            }
+
+            if (sanctionSchedule == null)
+            {
+                throw new ArgumentNullException(nameof(sanctionSchedule));
+            }
+
+            PlayerAccountId = warning.PlayerAccountId;
+            WarningId = warning.WarningId;
+            ReasonKey = ModerationRules.SanctionReasonKey;
+            MessageKey = ModerationRules.FindSanctionMessageKey(origin);
+            CreatedAt = sanctionSchedule.CreatedAt;
+            StartsAt = sanctionSchedule.StartsAt;
+            EndsAt = sanctionSchedule.EndsAt;
+        }
 
         protected Sanction()
         {

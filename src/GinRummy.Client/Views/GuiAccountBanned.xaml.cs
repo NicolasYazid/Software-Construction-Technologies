@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 
+using GinRummy.Client.Models;
 using GinRummy.Client.ViewModels;
 
 namespace GinRummy.Client.Views
@@ -9,10 +10,10 @@ namespace GinRummy.Client.Views
     /// </summary>
     public partial class GuiAccountBanned : GuiModalBase
     {
-        public GuiAccountBanned(string reasonName)
+        public GuiAccountBanned(AccountRestriction restriction)
         {
             InitializeComponent();
-            DataContext = ((App)Application.Current).CreateAccountBannedViewModel(reasonName);
+            DataContext = ((App)Application.Current).CreateAccountBannedViewModel(restriction.ReasonKey, restriction.MessageKey);
         }
 
         private void HandleLogOutClick(object sender, RoutedEventArgs e)

@@ -3,8 +3,9 @@
   <xs:import namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
   <xs:complexType name="ChatAccessOutcome">
     <xs:sequence>
-      <xs:element minOccurs="0" name="RestrictionExpiresAt" nillable="true" type="xs:dateTime" />
-      <xs:element minOccurs="0" name="RestrictionReasonName" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="RestrictionEndsAt" nillable="true" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="RestrictionMessageKey" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="RestrictionReasonKey" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="Status" type="tns:ChatAccessStatus" />
     </xs:sequence>
   </xs:complexType>

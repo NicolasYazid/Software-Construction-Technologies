@@ -7,6 +7,20 @@ namespace GinRummy.Domain.Entities.PlayerModeration
         public const int ReasonKeyMaxLength = 100;
         public const int MessageKeyMaxLength = 100;
 
+        public PermanentBan(Sanction sanction, DateTime createdAt)
+        {
+            if (sanction == null)
+            {
+                throw new ArgumentNullException(nameof(sanction));
+            }
+
+            PlayerAccountId = sanction.PlayerAccountId;
+            SanctionId = sanction.SanctionId;
+            ReasonKey = ModerationRules.BanReasonKey;
+            MessageKey = ModerationRules.BanMessageKey;
+            CreatedAt = createdAt;
+        }
+
         protected PermanentBan()
         {
         }

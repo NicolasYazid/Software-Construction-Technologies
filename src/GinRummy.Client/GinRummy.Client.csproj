@@ -110,10 +110,6 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\GuiAccountSuspended.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
     <Page Include="Views\GuiTermsOfService.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -313,9 +309,6 @@
     <Compile Include="Views\GuiNewPassword.xaml.cs">
       <DependentUpon>GuiNewPassword.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\GuiAccountSuspended.xaml.cs">
-      <DependentUpon>GuiAccountSuspended.xaml</DependentUpon>
-    </Compile>
     <Compile Include="Views\GuiTermsOfService.xaml.cs">
       <DependentUpon>GuiTermsOfService.xaml</DependentUpon>
     </Compile>
@@ -377,7 +370,6 @@
     <Compile Include="ViewModels\ErrorDialogViewModel.cs" />
     <Compile Include="ViewModels\ConfirmDialogViewModel.cs" />
     <Compile Include="ViewModels\AccountBannedViewModel.cs" />
-    <Compile Include="ViewModels\AccountSuspendedViewModel.cs" />
     <Compile Include="ViewModels\ReconnectingViewModel.cs" />
     <Compile Include="ViewModels\HouseRulesViewModel.cs" />
     <Compile Include="ViewModels\RecoverPasswordViewModel.cs" />

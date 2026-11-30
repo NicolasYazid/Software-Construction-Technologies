@@ -12,12 +12,24 @@
                 <TextBlock x:Name="lblTitle" Style="{StaticResource StyDialogTitle}"
                            Text="{Binding [AccountBanned_LblTitle], Source={StaticResource PrvLocalization}}" />
                 <TextBlock x:Name="lblMessage" Style="{StaticResource StyDialogMessage}"
-                           TextAlignment="Left" Margin="0,20,0,0"
-                           Text="{Binding [AccountBanned_LblMessage], Source={StaticResource PrvLocalization}}" />
+                           TextAlignment="Left" Margin="0,20,0,0">
+                    <TextBlock.Text>
+                        <MultiBinding Converter="{StaticResource CnvResourceText}">
+                            <Binding Path="BanMessageKey" />
+                            <Binding Path="CurrentCulture" Source="{StaticResource PrvLocalization}" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
 
-                <!-- The reason arrives as text because the server resolves the catalogue of the database to the active language. -->
                 <TextBlock x:Name="lblReasonBan" Style="{StaticResource StyDialogEmphasis}"
-                           TextAlignment="Left" Margin="0,8,0,0" Text="{Binding ReasonName}" />
+                           TextAlignment="Left" Margin="0,8,0,0">
+                    <TextBlock.Text>
+                        <MultiBinding Converter="{StaticResource CnvResourceText}">
+                            <Binding Path="BanReasonKey" />
+                            <Binding Path="CurrentCulture" Source="{StaticResource PrvLocalization}" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
 
                 <Button x:Name="btnLogOut" Style="{StaticResource StyDialogPrimaryButton}"
                         Margin="0,24,0,0"
