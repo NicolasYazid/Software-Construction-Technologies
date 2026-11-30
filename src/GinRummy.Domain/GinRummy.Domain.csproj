@@ -162,10 +162,6 @@
     <Compile Include="Exceptions\VerificationEmailNotSentException.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Entities\AccountRecovery\" />
-    <Folder Include="Entities\Matchmaking\" />
-    <Folder Include="Ports\AccountRecovery\" />
-    <Folder Include="Ports\Matchmaking\" />
     <Folder Include="Ports\PlayerPresence\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

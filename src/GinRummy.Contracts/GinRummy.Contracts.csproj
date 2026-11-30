@@ -108,12 +108,10 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="DataContracts\AccountProtection\" />
-    <Folder Include="DataContracts\AccountRecovery\" />
     <Folder Include="DataContracts\Authentication\" />
     <Folder Include="DataContracts\DirectDuel\" />
     <Folder Include="DataContracts\Friendship\" />
     <Folder Include="DataContracts\Gameplay\" />
-    <Folder Include="DataContracts\Matchmaking\" />
     <Folder Include="DataContracts\PlayerCareer\" />
     <Folder Include="DataContracts\PlayerCustomization\" />
     <Folder Include="DataContracts\PlayerModeration\" />
@@ -121,12 +119,10 @@
     <Folder Include="DataContracts\PlayerPresence\" />
     <Folder Include="DataContracts\SocialCommunication\" />
     <Folder Include="Faults\AccountProtection\" />
-    <Folder Include="Faults\AccountRecovery\" />
     <Folder Include="Faults\Authentication\" />
     <Folder Include="Faults\DirectDuel\" />
     <Folder Include="Faults\Friendship\" />
     <Folder Include="Faults\Gameplay\" />
-    <Folder Include="Faults\Matchmaking\" />
     <Folder Include="Faults\PlayerCareer\" />
     <Folder Include="Faults\PlayerCustomization\" />
     <Folder Include="Faults\PlayerModeration\" />
@@ -135,12 +131,10 @@
     <Folder Include="Faults\Shared\" />
     <Folder Include="Faults\SocialCommunication\" />
     <Folder Include="Services\AccountProtection\" />
-    <Folder Include="Services\AccountRecovery\" />
     <Folder Include="Services\Authentication\" />
     <Folder Include="Services\DirectDuel\" />
     <Folder Include="Services\Friendship\" />
     <Folder Include="Services\Gameplay\" />
-    <Folder Include="Services\Matchmaking\" />
     <Folder Include="Services\PlayerCareer\" />
     <Folder Include="Services\PlayerCustomization\" />
     <Folder Include="Services\PlayerPreferences\" />

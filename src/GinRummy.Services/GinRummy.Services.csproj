@@ -95,12 +95,10 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Mappers\AccountProtection\" />
-    <Folder Include="Mappers\AccountRecovery\" />
     <Folder Include="Mappers\Authentication\" />
     <Folder Include="Mappers\DirectDuel\" />
     <Folder Include="Mappers\Friendships\" />
     <Folder Include="Mappers\Gameplay\" />
-    <Folder Include="Mappers\Matchmaking\" />
     <Folder Include="Mappers\PlayerCareer\" />
     <Folder Include="Mappers\PlayerCustomization\" />
     <Folder Include="Mappers\PlayerModeration\" />
@@ -108,12 +106,10 @@
     <Folder Include="Mappers\PlayerPresence\" />
     <Folder Include="Mappers\SocialCommunication\" />
     <Folder Include="Services\AccountProtection\" />
-    <Folder Include="Services\AccountRecovery\" />
     <Folder Include="Services\Authentication\" />
     <Folder Include="Services\DirectDuel\" />
     <Folder Include="Services\Friendships\" />
     <Folder Include="Services\Gameplay\" />
-    <Folder Include="Services\Matchmaking\" />
     <Folder Include="Services\PlayerCareer\" />
     <Folder Include="Services\PlayerCustomization\" />
     <Folder Include="Services\PlayerPreferences\" />
