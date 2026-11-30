@@ -18,6 +18,10 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         private const int SixthWarningsCount = 6;
         private const int FourthSanctionsCount = 4;
         private const int SixthSanctionsCount = 6;
+        private const int SanctionedPlayerId = 3;
+        private const int ReportId = 4;
+
+        private static readonly DateTime s_moment = new DateTime(2026, 11, 30, 12, 0, 0, DateTimeKind.Utc);
 
         [Test]
         public void Test_CheckReportedMessage_OwnMessage_ReturnsOwnMessage()
@@ -137,6 +141,67 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
             string messageKey = ModerationRules.FindSanctionMessageKey(MessageChannel.Match);
 
             Assert.AreEqual(ModerationRules.SanctionMessageLobbyAndMatchKey, messageKey);
+        }
+
+        [Test]
+        public void Test_IsChannelBlocked_FriendOriginAndFriendChannel_ReturnsTrue()
+        {
+            bool isChannelBlocked = ModerationRules.IsChannelBlocked(CreateSanction(MessageChannel.Friend), MessageChannel.Friend);
+
+            Assert.IsTrue(isChannelBlocked);
+        }
+
+        [Test]
+        public void Test_IsChannelBlocked_FriendOriginAndLobbyChannel_ReturnsTrue()
+        {
+            bool isChannelBlocked = ModerationRules.IsChannelBlocked(CreateSanction(MessageChannel.Friend), MessageChannel.Lobby);
+
+            Assert.IsTrue(isChannelBlocked);
+        }
+
+        [Test]
+        public void Test_IsChannelBlocked_LobbyOriginAndFriendChannel_ReturnsFalse()
+        {
+            bool isChannelBlocked = ModerationRules.IsChannelBlocked(CreateSanction(MessageChannel.Lobby), MessageChannel.Friend);
+
+            Assert.IsFalse(isChannelBlocked);
+        }
+
+        [Test]
+        public void Test_IsChannelBlocked_LobbyOriginAndMatchChannel_ReturnsTrue()
+        {
+            bool isChannelBlocked = ModerationRules.IsChannelBlocked(CreateSanction(MessageChannel.Lobby), MessageChannel.Match);
+
+            Assert.IsTrue(isChannelBlocked);
+        }
+
+        [Test]
+        public void Test_IsChannelBlocked_MatchOriginAndFriendChannel_ReturnsFalse()
+        {
+            bool isChannelBlocked = ModerationRules.IsChannelBlocked(CreateSanction(MessageChannel.Match), MessageChannel.Friend);
+
+            Assert.IsFalse(isChannelBlocked);
+        }
+
+        [Test]
+        public void Test_IsChannelBlocked_MatchOriginAndLobbyChannel_ReturnsTrue()
+        {
+            bool isChannelBlocked = ModerationRules.IsChannelBlocked(CreateSanction(MessageChannel.Match), MessageChannel.Lobby);
+
+            Assert.IsTrue(isChannelBlocked);
+        }
+
+        [Test]
+        public void Test_IsChannelBlocked_NullSanction_ThrowsArgumentNullException()
+        {
+            Assert.Throws<ArgumentNullException>(() => ModerationRules.IsChannelBlocked(null, MessageChannel.Lobby));
+        }
+
+        private static Sanction CreateSanction(MessageChannel origin)
+        {
+            Warning warning = new Warning(SanctionedPlayerId, ReportId, s_moment);
+
+            return new Sanction(warning, origin, SanctionSchedule.ScheduleAfter(s_moment, null));
         }
     }
 }

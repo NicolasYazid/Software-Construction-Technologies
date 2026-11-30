@@ -79,6 +79,20 @@ namespace GinRummy.Server.Tests.Application.PlayerModeration
         }
 
         [Test]
+        public void Test_HandleSanctionRecorded_RecordedSanction_AnnouncesTheSanctionToThePlayer()
+        {
+            _reportConsequencesHandler.HandleSanctionRecorded(this, CreateSanction());
+
+            CollectionAssert.AreEqual(new[] { ReportedId }, _fakePlayerModerationAnnouncer.SanctionedPlayerIds);
+        }
+
+        [Test]
+        public void Test_HandleSanctionRecorded_NullSanction_ThrowsArgumentNullException()
+        {
+            Assert.Throws<ArgumentNullException>(() => _reportConsequencesHandler.HandleSanctionRecorded(this, null));
+        }
+
+        [Test]
         public void Test_HandlePermanentBanRecorded_RecordedBan_BansThePlayerAccount()
         {
             _reportConsequencesHandler.HandlePermanentBanRecorded(this, CreatePermanentBan());
@@ -125,12 +139,16 @@ namespace GinRummy.Server.Tests.Application.PlayerModeration
             return new Report(ReporterId, ReportedId, reportedMessage);
         }
 
-        private static PermanentBan CreatePermanentBan()
+        private static Sanction CreateSanction()
         {
             Warning warning = new Warning(ReportedId, ReportId, s_moment);
-            Sanction sanction = new Sanction(warning, MessageChannel.Match, SanctionSchedule.ScheduleAfter(s_moment, null));
 
-            return new PermanentBan(sanction, s_moment);
+            return new Sanction(warning, MessageChannel.Match, SanctionSchedule.ScheduleAfter(s_moment, null));
+        }
+
+        private static PermanentBan CreatePermanentBan()
+        {
+            return new PermanentBan(CreateSanction(), s_moment);
         }
     }
 }
