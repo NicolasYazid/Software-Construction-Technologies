@@ -19,8 +19,8 @@ namespace GinRummy.Services.Mappers.Authentication
                 AccessToken = string.Empty,
                 Username = string.Empty,
                 LocaleCode = string.Empty,
-                SanctionReasonName = logInSummary.SanctionReasonName ?? string.Empty,
-                SanctionExpiresAt = logInSummary.SanctionExpiresAt
+                BanReasonKey = logInSummary.BanReasonKey ?? string.Empty,
+                BanMessageKey = logInSummary.BanMessageKey ?? string.Empty
             };
             bool isSignedIn = (logInSummary.LogInResult == LogInResult.Accepted) && !logInSummary.IsTwoFactorRequired ? true : false;
             if (isSignedIn)

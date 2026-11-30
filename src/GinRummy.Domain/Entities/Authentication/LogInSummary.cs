@@ -21,8 +21,8 @@ namespace GinRummy.Domain.Entities.Authentication
         public CheckSendLimitResult? CheckSendLimitResult { get; private set; }
         public PlayerAccount Account { get; private set; }
         public AccessToken AccessToken { get; private set; }
-        public string SanctionReasonName { get; private set; }
-        public DateTime? SanctionExpiresAt { get; private set; }
+        public string BanReasonKey { get; private set; }
+        public string BanMessageKey { get; private set; }
 
         public bool IsTwoFactorRequired
         {
@@ -89,13 +89,13 @@ namespace GinRummy.Domain.Entities.Authentication
             return new LogInSummary { CheckSendLimitResult = checkSendLimitResult };
         }
 
-        public static LogInSummary ForBanned(string reasonName, DateTime? expiresAt)
+        public static LogInSummary ForBanned(string reasonKey, string messageKey)
         {
             LogInSummary logInSummary = new LogInSummary
             {
                 LogInResult = Authentication.LogInResult.AccountBanned,
-                SanctionReasonName = reasonName,
-                SanctionExpiresAt = expiresAt
+                BanReasonKey = reasonKey,
+                BanMessageKey = messageKey
             };
 
             return logInSummary;

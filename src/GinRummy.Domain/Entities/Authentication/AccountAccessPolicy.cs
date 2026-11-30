@@ -29,27 +29,16 @@ namespace GinRummy.Domain.Entities.Authentication
             return (account != null) && _passwordHasher.VerifyPassword(password, account.PasswordHash) ? true : false;
         }
 
-        /// <summary>
-        /// Finds why an account whose credentials are valid cannot enter yet.
-        /// </summary>
-        /// <param name="account">The account that is signing in.</param>
-        /// <param name="bans">The bans of the account.</param>
-        /// <returns>The rejection of the sign-in, or null when the account can enter.</returns>
-        public LogInSummary FindAccessRejection(PlayerAccount account, IEnumerable<Ban> bans)
+        public LogInSummary FindAccessRejection(PlayerAccount account, PermanentBan permanentBan)
         {
             LogInSummary logInSummary = null;
             if (!account.IsEmailVerified)
             {
                 logInSummary = LogInSummary.ForRejected(LogInResult.EmailNotVerified);
             }
-            else
+            else if (permanentBan != null)
             {
-                Ban blockingBan = FindBlockingBan(bans);
-                if (blockingBan != null)
-                {
-                    string reasonName = blockingBan.ReasonBan.GetNameFor(account.PlayerPreferences.LocaleId);
-                    logInSummary = LogInSummary.ForBanned(reasonName, blockingBan.ExpiresAt);
-                }
+                logInSummary = LogInSummary.ForBanned(permanentBan.ReasonKey, permanentBan.MessageKey);
             }
 
             return logInSummary;
@@ -118,36 +107,19 @@ namespace GinRummy.Domain.Entities.Authentication
             return owner.PlayerAccountId.Value;
         }
 
-        public bool IsSuspended(IEnumerable<Ban> bans)
+        public bool IsBanned(PermanentBan permanentBan)
         {
-            return FindBlockingBan(bans) != null ? true : false;
+            return permanentBan != null ? true : false;
         }
 
-        // The ban that ends last is the one that keeps the player out of the chats the longest, so it is the one reported.
-        public Ban FindChatRestriction(IEnumerable<Ban> bans)
+        public Sanction FindChatRestriction(IEnumerable<Sanction> sanctions)
         {
             DateTime now = _clock.UtcNow;
 
-            return bans
-                .Where(ban => ban.ReasonBan.IsChatRestricted && ban.IsActiveAt(now))
-                .OrderByDescending(ban => ban.ExpiresAt ?? DateTime.MaxValue)
+            return sanctions
+                .Where(sanction => sanction.IsActiveAt(now))
+                .OrderByDescending(sanction => sanction.EndsAt)
                 .FirstOrDefault();
-        }
-
-        private Ban FindBlockingBan(IEnumerable<Ban> bans)
-        {
-            DateTime now = _clock.UtcNow;
-            Ban blockingBan = bans
-                .Where(ban => IsBlocking(ban, now))
-                .OrderByDescending(ban => ban.ExpiresAt ?? DateTime.MaxValue)
-                .FirstOrDefault();
-
-            return blockingBan;
-        }
-
-        private static bool IsBlocking(Ban ban, DateTime moment)
-        {
-            return ban.ReasonBan.IsAccountRestricted && ban.IsActiveAt(moment) ? true : false;
         }
     }
 }

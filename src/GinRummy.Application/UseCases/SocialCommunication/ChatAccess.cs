@@ -4,27 +4,29 @@ namespace GinRummy.Application.UseCases.SocialCommunication
 {
     public sealed class ChatAccess
     {
-        private ChatAccess(bool isRestricted, string restrictionReasonName, DateTime? restrictionExpiresAt)
+        private ChatAccess()
         {
-            IsRestricted = isRestricted;
-            RestrictionReasonName = restrictionReasonName;
-            RestrictionExpiresAt = restrictionExpiresAt;
         }
 
         public bool IsRestricted { get; private set; }
-
-        public string RestrictionReasonName { get; private set; }
-
-        public DateTime? RestrictionExpiresAt { get; private set; }
+        public string RestrictionReasonKey { get; private set; }
+        public string RestrictionMessageKey { get; private set; }
+        public DateTime? RestrictionEndsAt { get; private set; }
 
         public static ChatAccess ForAllowed()
         {
-            return new ChatAccess(false, null, null);
+            return new ChatAccess();
         }
 
-        public static ChatAccess ForRestricted(string reasonName, DateTime? expiresAt)
+        public static ChatAccess ForRestricted(string reasonKey, string messageKey, DateTime endsAt)
         {
-            return new ChatAccess(true, reasonName, expiresAt);
+            return new ChatAccess
+            {
+                IsRestricted = true,
+                RestrictionReasonKey = reasonKey,
+                RestrictionMessageKey = messageKey,
+                RestrictionEndsAt = endsAt
+            };
         }
     }
 }

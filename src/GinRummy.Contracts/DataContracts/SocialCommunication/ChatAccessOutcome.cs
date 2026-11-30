@@ -10,9 +10,12 @@ namespace GinRummy.Contracts.DataContracts.SocialCommunication
         public ChatAccessStatus Status { get; set; }
 
         [DataMember]
-        public string RestrictionReasonName { get; set; }
+        public string RestrictionReasonKey { get; set; }
 
         [DataMember]
-        public DateTime? RestrictionExpiresAt { get; set; }
+        public string RestrictionMessageKey { get; set; }
+
+        [DataMember]
+        public DateTime? RestrictionEndsAt { get; set; }
     }
 }

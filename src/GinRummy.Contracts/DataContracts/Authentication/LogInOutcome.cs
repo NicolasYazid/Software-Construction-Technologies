@@ -34,9 +34,9 @@ namespace GinRummy.Contracts.DataContracts.Authentication
         public bool IsChatFilterEnabled { get; set; }
 
         [DataMember]
-        public string SanctionReasonName { get; set; }
+        public string BanReasonKey { get; set; }
 
         [DataMember]
-        public DateTime? SanctionExpiresAt { get; set; }
+        public string BanMessageKey { get; set; }
     }
 }

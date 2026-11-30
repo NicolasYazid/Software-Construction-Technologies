@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 
 using GinRummy.Domain;
 using GinRummy.Domain.Entities.Authentication;
@@ -45,19 +44,18 @@ namespace GinRummy.Application.UseCases.DirectDuel
             return challenge;
         }
 
-        // A guest has no account to sanction, so only the bans of an account can keep a player out of the duels.
         public bool CanDuel(int playerId)
         {
             bool canDuel = true;
             if (!DuelPlayer.IsGuestId(playerId))
             {
-                IList<Ban> bans;
+                PermanentBan permanentBan;
                 using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
                 {
-                    bans = unitOfWork.ModerationRepository.GetBansOf(playerId);
+                    permanentBan = unitOfWork.ModerationRepository.FindPermanentBanOf(playerId);
                 }
 
-                canDuel = !_accessPolicy.IsSuspended(bans) ? true : false;
+                canDuel = !_accessPolicy.IsBanned(permanentBan) ? true : false;
             }
 
             return canDuel;

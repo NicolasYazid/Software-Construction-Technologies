@@ -52,11 +52,10 @@ namespace GinRummy.Application.UseCases.SocialCommunication
             ChatAccess access = ChatAccess.ForAllowed();
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                Ban restriction = _accessPolicy.FindChatRestriction(unitOfWork.ModerationRepository.GetBansOf(playerId));
-                if (restriction != null)
+                Sanction sanction = _accessPolicy.FindChatRestriction(unitOfWork.ModerationRepository.GetSanctionsOf(playerId));
+                if (sanction != null)
                 {
-                    int localeId = unitOfWork.PlayerPreferencesRepository.FindById(playerId).LocaleId;
-                    access = ChatAccess.ForRestricted(restriction.ReasonBan.GetNameFor(localeId), restriction.ExpiresAt);
+                    access = ChatAccess.ForRestricted(sanction.ReasonKey, sanction.MessageKey, sanction.EndsAt);
                 }
             }
 
@@ -152,7 +151,7 @@ namespace GinRummy.Application.UseCases.SocialCommunication
 
         private static bool IsContentValid(string content)
         {
-            return !string.IsNullOrWhiteSpace(content) && (content.Length <= Message.ContentMaxLength) ? true : false;
+            return !string.IsNullOrWhiteSpace(content) && (content.Length <= ChatMessageRules.ContentMaxLength) ? true : false;
         }
 
         // The account is read with its profile, because the message shows the picture that the profile keeps.

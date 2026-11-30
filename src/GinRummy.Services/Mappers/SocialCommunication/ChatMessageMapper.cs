@@ -72,8 +72,9 @@ namespace GinRummy.Services.Mappers.SocialCommunication
             return new ChatAccessOutcome
             {
                 Status = access.IsRestricted ? ChatAccessStatus.Restricted : ChatAccessStatus.Allowed,
-                RestrictionReasonName = access.RestrictionReasonName ?? string.Empty,
-                RestrictionExpiresAt = access.RestrictionExpiresAt
+                RestrictionReasonKey = access.RestrictionReasonKey ?? string.Empty,
+                RestrictionMessageKey = access.RestrictionMessageKey ?? string.Empty,
+                RestrictionEndsAt = access.RestrictionEndsAt
             };
         }
 

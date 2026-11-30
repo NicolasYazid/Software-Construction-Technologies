@@ -65,7 +65,7 @@ namespace GinRummy.Application.UseCases.Authentication
                 else
                 {
                     logInSummary = _accessPolicy.FindAccessRejection(account,
-                            unitOfWork.ModerationRepository.GetBansOf(account.PlayerAccountId))
+                            unitOfWork.ModerationRepository.FindPermanentBanOf(account.PlayerAccountId))
                         ?? GrantAccess(unitOfWork, account);
                     logInSummary.RegisterValidCode();
                 }
