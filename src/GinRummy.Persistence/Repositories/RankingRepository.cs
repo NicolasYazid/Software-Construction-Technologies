@@ -153,6 +153,29 @@ namespace GinRummy.Persistence.Repositories
             return usernames;
         }
 
+        public IDictionary<int, int> GetPublicTagsOfPlayers(IList<int> playerAccountIds)
+        {
+            if (playerAccountIds == null)
+            {
+                throw new ArgumentNullException(nameof(playerAccountIds));
+            }
+
+            IDictionary<int, int> publicTags;
+            if (_sharedContext != null)
+            {
+                publicTags = ReadPublicTagsOfPlayers(_sharedContext, playerAccountIds);
+            }
+            else
+            {
+                using (GinRummyContext context = new GinRummyContext(_connectionStringName))
+                {
+                    publicTags = ReadPublicTagsOfPlayers(context, playerAccountIds);
+                }
+            }
+
+            return publicTags;
+        }
+
         private static IList<PlayerStats> ReadStatsRankedByScore(GinRummyContext context)
         {
             IList<PlayerStats> rankedStats = context.PlayerStats
@@ -194,6 +217,18 @@ namespace GinRummy.Persistence.Repositories
                 .ToDictionary(row => row.PlayerAccountId, row => row.Username);
 
             return usernames;
+        }
+
+        private static IDictionary<int, int> ReadPublicTagsOfPlayers(GinRummyContext context, IList<int> playerAccountIds)
+        {
+            List<int> searchedPlayerAccountIds = new List<int>(playerAccountIds);
+            IDictionary<int, int> publicTags = context.PlayerAccounts
+                .Where(account => searchedPlayerAccountIds.Contains(account.PlayerAccountId))
+                .Select(account => new { account.PlayerAccountId, account.PublicTag })
+                .ToList()
+                .ToDictionary(row => row.PlayerAccountId, row => row.PublicTag);
+
+            return publicTags;
         }
     }
 }

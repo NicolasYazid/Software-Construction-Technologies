@@ -9,6 +9,9 @@ namespace GinRummy.Contracts.DataContracts.PlayerCareer
         public int Position { get; set; }
 
         [DataMember]
+        public int PublicTag { get; set; }
+
+        [DataMember]
         public string Username { get; set; }
 
         [DataMember]

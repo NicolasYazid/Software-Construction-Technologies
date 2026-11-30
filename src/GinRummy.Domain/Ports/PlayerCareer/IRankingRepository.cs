@@ -15,5 +15,7 @@ namespace GinRummy.Domain.Ports.PlayerCareer
         IList<PlayerStats> GetStatsOfPlayers(IList<int> playerAccountIds);
 
         IDictionary<int, string> GetUsernamesOfPlayers(IList<int> playerAccountIds);
+
+        IDictionary<int, int> GetPublicTagsOfPlayers(IList<int> playerAccountIds);
     }
 }

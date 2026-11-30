@@ -30,6 +30,7 @@ namespace GinRummy.Services.Mappers.Gameplay
             RoundDetails details = new RoundDetails
             {
                 OpponentName = opponent.Name,
+                OpponentPublicTag = opponent.PublicTag,
                 IsYourTurn = round.CurrentPlayerId == viewerId,
                 Step = MapToRoundStep(round.RoundState),
                 Hand = MapToPlayingCards(hand),

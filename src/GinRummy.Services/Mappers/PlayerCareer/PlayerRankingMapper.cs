@@ -31,6 +31,7 @@ namespace GinRummy.Services.Mappers.PlayerCareer
             PlayerRanking ranking = new PlayerRanking
             {
                 Position = position.Place,
+                PublicTag = position.PublicTag,
                 Username = position.Username,
                 RankName = ResolveRankName(position.Rank),
                 Wins = position.Stats.Wins,

@@ -189,7 +189,7 @@ namespace GinRummy.ServerHost
                     faultShieldBehavior));
                 hostGroup.Add(CreateIsolatedHost(
                     typeof(PlayerProfileService),
-                    () => ComposePlayerProfileService(tokenSigner, playerProfileLogger),
+                    () => ComposePlayerProfileService(tokenSigner, presenceAnnouncer, playerProfileLogger),
                     faultShieldBehavior));
                 hostGroup.Add(CreateIsolatedHost(
                     typeof(AccountSettingsService),
@@ -376,6 +376,7 @@ namespace GinRummy.ServerHost
 
         private static PlayerProfileService ComposePlayerProfileService(
             IAccessTokenSigner tokenSigner,
+            PlayerPresenceAnnouncer presenceAnnouncer,
             ILogger<PlayerProfileService> logger)
         {
             Func<IUnitOfWork> unitOfWorkFactory = () => new EntityFrameworkUnitOfWork(ConnectionStringName);
@@ -388,7 +389,8 @@ namespace GinRummy.ServerHost
             EditPlayerProfileUseCase editUseCase = new EditPlayerProfileUseCase(
                 unitOfWorkFactory,
                 accessPolicy,
-                new FileProfilePictureStorage(pictureFolderPath));
+                new FileProfilePictureStorage(pictureFolderPath),
+                presenceAnnouncer);
             PlayerProfileService playerProfileService = new PlayerProfileService(viewUseCase, editUseCase, logger);
 
             return playerProfileService;

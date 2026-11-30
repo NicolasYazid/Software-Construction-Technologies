@@ -2,6 +2,7 @@
 using System.Linq;
 
 using GinRummy.Application.Ports.PlayerCustomization;
+using GinRummy.Application.Ports.PlayerPresence;
 using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Domain.Entities.PlayerCustomization;
 using GinRummy.Domain.Entities.PlayerPreferences;
@@ -15,15 +16,18 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
         private readonly Func<IUnitOfWork> _unitOfWorkFactory;
         private readonly AccountAccessPolicy _accessPolicy;
         private readonly IProfilePictureStorage _pictureStorage;
+        private readonly IPlayerPresenceAnnouncer _presenceAnnouncer;
 
         public EditPlayerProfileUseCase(
             Func<IUnitOfWork> unitOfWorkFactory,
             AccountAccessPolicy accessPolicy,
-            IProfilePictureStorage pictureStorage)
+            IProfilePictureStorage pictureStorage,
+            IPlayerPresenceAnnouncer presenceAnnouncer)
         {
             _unitOfWorkFactory = unitOfWorkFactory ?? throw new ArgumentNullException(nameof(unitOfWorkFactory));
             _accessPolicy = accessPolicy ?? throw new ArgumentNullException(nameof(accessPolicy));
             _pictureStorage = pictureStorage ?? throw new ArgumentNullException(nameof(pictureStorage));
+            _presenceAnnouncer = presenceAnnouncer ?? throw new ArgumentNullException(nameof(presenceAnnouncer));
         }
 
         // The bio is optional, so only the username has to be typed.
@@ -40,20 +44,25 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
                 bio);
             if (editProfileResult == EditProfileResult.Done)
             {
+                PlayerAccount playerAccount;
                 using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
                 {
-                    unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(playerAccountId).ChangeUsername(typedUsername);
+                    playerAccount = unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(playerAccountId);
+                    playerAccount.ChangeUsername(typedUsername);
                     unitOfWork.PlayerAccountRepository.FindProfile(playerAccountId).ChangeBio(bio);
                     unitOfWork.Commit();
                 }
+
+                _presenceAnnouncer.AnnouncePlayerProfileChange(playerAccount.PublicTag, playerAccount.Username);
             }
 
             return editProfileResult;
         }
 
+        // A guest sees the avatars of the players too, so any valid token may read a picture.
         public byte[] GetProfilePicture(string accessToken, int publicTag)
         {
-            _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
+            _accessPolicy.IdentifyByAccessToken(accessToken);
             string storedPath = null;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
@@ -185,13 +194,17 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
         private string UpdateProfilePicture(int playerAccountId, Action<PlayerProfile> pictureChange)
         {
             string previousPath;
+            PlayerAccount playerAccount;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
+                playerAccount = unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(playerAccountId);
                 PlayerProfile profile = unitOfWork.PlayerAccountRepository.FindProfile(playerAccountId);
                 previousPath = profile.ProfilePicture;
                 pictureChange(profile);
                 unitOfWork.Commit();
             }
+
+            _presenceAnnouncer.AnnouncePlayerProfileChange(playerAccount.PublicTag, playerAccount.Username);
 
             return previousPath;
         }

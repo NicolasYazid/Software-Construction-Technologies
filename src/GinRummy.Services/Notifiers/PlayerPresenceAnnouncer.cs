@@ -83,6 +83,15 @@ namespace GinRummy.Services.Notifiers
                 PlayerPresenceMapper.MapToPlayerPresence(change.Player, change.PlayerPresenceState, change.IsFriend));
         }
 
+        // Any connected client may be showing the name or the picture of the player, so every one of them is told.
+        public void AnnouncePlayerProfileChange(int publicTag, string username)
+        {
+            foreach (PlayerConnection playerConnection in _playerConnections.Values)
+            {
+                playerConnection.SendPlayerProfileChange(publicTag, username);
+            }
+        }
+
         private PlayerConnection FindPlayerConnection(AccessTokenOwner accessTokenOwner)
         {
             PlayerConnection foundConnection;

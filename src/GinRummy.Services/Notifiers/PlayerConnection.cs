@@ -44,6 +44,11 @@ namespace GinRummy.Services.Notifiers
             AddNotice(() => _callback.OnPlayerPresenceChanged(presence));
         }
 
+        public void SendPlayerProfileChange(int publicTag, string username)
+        {
+            AddNotice(() => _callback.OnPlayerProfileChanged(publicTag, username));
+        }
+
         public void Stop()
         {
             _pendingNotices.CompleteAdding();

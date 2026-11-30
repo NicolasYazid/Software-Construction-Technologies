@@ -10,6 +10,9 @@ namespace GinRummy.Contracts.DataContracts.Gameplay
         public string OpponentName { get; set; }
 
         [DataMember]
+        public int? OpponentPublicTag { get; set; }
+
+        [DataMember]
         public bool IsYourTurn { get; set; }
 
         [DataMember]

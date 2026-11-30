@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using GinRummy.Application.Ports.PlayerCareer;
 using GinRummy.Domain.Entities.Friendships;
@@ -41,7 +42,9 @@ namespace GinRummy.Application.UseCases.PlayerCareer
             }
 
             IList<Rank> ranks = _rankingRepository.GetAllRanks();
-            IReadOnlyList<LeaderboardPlayerPosition> leaderboard = BuildLeaderboard(stats, usernames, ranks);
+            IDictionary<int, int> publicTags = _rankingRepository.GetPublicTagsOfPlayers(
+                stats.Select(playerStats => playerStats.PlayerAccountId).ToList());
+            IReadOnlyList<LeaderboardPlayerPosition> leaderboard = BuildLeaderboard(stats, usernames, publicTags, ranks);
 
             return leaderboard;
         }
@@ -64,6 +67,7 @@ namespace GinRummy.Application.UseCases.PlayerCareer
         private IReadOnlyList<LeaderboardPlayerPosition> BuildLeaderboard(
             IList<PlayerStats> stats,
             IDictionary<int, string> usernames,
+            IDictionary<int, int> publicTags,
             IList<Rank> ranks)
         {
             List<LeaderboardPlayerPosition> leaderboard = new List<LeaderboardPlayerPosition>();
@@ -73,7 +77,8 @@ namespace GinRummy.Application.UseCases.PlayerCareer
             {
                 Rank rank = _rankResolver.ResolveRank(playerStats.Score, ranks);
                 string username = usernames[playerStats.PlayerAccountId];
-                leaderboard.Add(new LeaderboardPlayerPosition(place, playerStats, new RankedUsername(username, rank)));
+                int publicTag = publicTags[playerStats.PlayerAccountId];
+                leaderboard.Add(new LeaderboardPlayerPosition(place, publicTag, playerStats, new RankedUsername(username, rank)));
                 place++;
             }
 

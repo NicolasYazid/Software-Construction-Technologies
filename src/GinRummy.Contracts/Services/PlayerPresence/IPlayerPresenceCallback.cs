@@ -11,5 +11,8 @@ namespace GinRummy.Contracts.Services.PlayerPresence
 
         [OperationContract(IsOneWay = true)]
         void OnPlayerPresenceChanged(DataContracts.PlayerPresence.PlayerPresence presence);
+
+        [OperationContract(IsOneWay = true)]
+        void OnPlayerProfileChanged(int publicTag, string username);
     }
 }

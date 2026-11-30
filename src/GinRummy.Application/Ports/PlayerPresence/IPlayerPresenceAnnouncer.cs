@@ -8,5 +8,7 @@ namespace GinRummy.Application.Ports.PlayerPresence
         void SendCurrentPresenceStateOfPlayers(AccessTokenOwner playerToNotify, PlayersByState lists);
 
         void SendPlayerPresenceChange(AccessTokenOwner playerToNotify, PlayerPresenceChange change);
+
+        void AnnouncePlayerProfileChange(int publicTag, string username);
     }
 }
