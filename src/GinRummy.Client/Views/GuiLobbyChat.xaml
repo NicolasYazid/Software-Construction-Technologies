@@ -86,7 +86,8 @@
             <ContextMenu x:Key="CtxMessageActions" Style="{StaticResource StyPlayerMenu}"
                          DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
                 <MenuItem x:Name="mniReport" Style="{StaticResource StyMessageMenuItem}"
-                          Header="{Binding [LobbyChat_MniReport], Source={StaticResource PrvLocalization}}">
+                          Header="{Binding [LobbyChat_MniReport], Source={StaticResource PrvLocalization}}"
+                          Click="HandleReportMessageClick">
                     <MenuItem.Icon>
                         <Image Source="{StaticResource IcoAlert}" Width="16" Height="16" />
                     </MenuItem.Icon>
@@ -307,6 +308,46 @@
                             </TextBlock>
                         </DockPanel>
                     </ctl:PixelBorder>
+
+                    <ctl:PixelBorder x:Name="pnlWarningNotice" Style="{StaticResource StyLobbyStatusCard}"
+                            Visibility="{Binding HasWarningNotice, Converter={StaticResource CnvBooleanToVisibility}}">
+                        <DockPanel LastChildFill="True">
+                            <Button x:Name="btnDismissWarningNotice" DockPanel.Dock="Right" Style="{StaticResource StyNoticeButton}"
+                                    VerticalAlignment="Center"
+                                    Content="{Binding [Shared_BtnClose], Source={StaticResource PrvLocalization},
+                                              Converter={StaticResource CnvUpperCase}}"
+                                    Command="{Binding DismissWarningNoticeCommand}" />
+                            <TextBlock x:Name="lblWarningNotice" Style="{StaticResource StyStatusTitle}" VerticalAlignment="Center">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource CnvResourceText}">
+                                        <Binding Path="WarningNoticeKey" />
+                                        <Binding Path="CurrentCulture" Source="{StaticResource PrvLocalization}" />
+                                        <Binding Path="WarningSentAt" />
+                                        <Binding Path="WarningContent" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </DockPanel>
+                    </ctl:PixelBorder>
+
+                    <ctl:PixelBorder x:Name="pnlReportNotice" Style="{StaticResource StyLobbyStatusCard}"
+                            Visibility="{Binding HasReportNotice, Converter={StaticResource CnvBooleanToVisibility}}">
+                        <DockPanel LastChildFill="True">
+                            <Button x:Name="btnDismissReportNotice" DockPanel.Dock="Right" Style="{StaticResource StyNoticeButton}"
+                                    VerticalAlignment="Center"
+                                    Content="{Binding [Shared_BtnClose], Source={StaticResource PrvLocalization},
+                                              Converter={StaticResource CnvUpperCase}}"
+                                    Command="{Binding DismissReportNoticeCommand}" />
+                            <TextBlock x:Name="lblReportNotice" Style="{StaticResource StyStatusTitle}" VerticalAlignment="Center">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource CnvResourceText}">
+                                        <Binding Path="ReportNoticeKey" />
+                                        <Binding Path="CurrentCulture" Source="{StaticResource PrvLocalization}" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </DockPanel>
+                    </ctl:PixelBorder>
                 </StackPanel>
 
                 <ctl:PixelBorder x:Name="pnlFriendChat" Grid.RowSpan="3" Width="340" HorizontalAlignment="Right"
@@ -360,7 +401,7 @@
                             </Border>
                         </Border>
                         <ListBox x:Name="lstFriendMessages" Style="{StaticResource StyChatList}"
-                                 ItemsSource="{Binding Messages}" ItemContainerStyle="{StaticResource StyChatListItem}" />
+                                 ItemsSource="{Binding Messages}" ItemContainerStyle="{StaticResource StyChatMessageHost}" />
                     </DockPanel>
                 </ctl:PixelBorder>
 

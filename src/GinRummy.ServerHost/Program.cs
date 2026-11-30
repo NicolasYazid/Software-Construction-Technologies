@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.IO;
@@ -20,6 +21,7 @@ using GinRummy.Application.UseCases.SocialCommunication;
 using GinRummy.Contracts.Services.DirectDuel;
 using GinRummy.Contracts.Services.Friendship;
 using GinRummy.Contracts.Services.Gameplay;
+using GinRummy.Contracts.Services.PlayerModeration;
 using GinRummy.Contracts.Services.SocialCommunication;
 using GinRummy.Domain.Entities.AccountProtection;
 using GinRummy.Domain.Entities.Authentication;
@@ -67,7 +69,8 @@ namespace GinRummy.ServerHost
                 ILogger<Program> hostLogger = loggerFactory.CreateLogger<Program>();
                 AppDomain.CurrentDomain.UnhandledException += (sender, e) => HandleDomainUnhandledException(hostLogger, e);
                 IEmailSender emailSender = CreateEmailSender(hostLogger);
-                IAccessTokenSigner tokenSigner = CreateAccessTokenSigner(hostLogger);
+                BannedPlayerAccounts bannedPlayerAccounts = LoadBannedPlayerAccounts(hostLogger);
+                IAccessTokenSigner tokenSigner = new BannedAccountTokenSigner(CreateAccessTokenSigner(hostLogger), bannedPlayerAccounts);
                 ILogger<LogInService> logInLogger = loggerFactory.CreateLogger<LogInService>();
                 ILogger<SignUpService> signUpLogger = loggerFactory.CreateLogger<SignUpService>();
                 ILogger<PlayerProfileService> playerProfileLogger = loggerFactory.CreateLogger<PlayerProfileService>();
@@ -92,6 +95,9 @@ namespace GinRummy.ServerHost
                     new Argon2PasswordHasher(),
                     tokenSigner,
                     new SystemClock());
+                OnlinePlayers<IPlayerModerationCallback> moderationOnlinePlayers = new OnlinePlayers<IPlayerModerationCallback>(
+                    loggerFactory.CreateLogger<WcfCallbackDispatcher<IPlayerModerationCallback>>());
+                PlayerModerationAccess playerModerationAccess = new PlayerModerationAccess(moderationAccessPolicy, moderationOnlinePlayers);
                 ILogger<PlayerModerationService> playerModerationLogger = loggerFactory.CreateLogger<PlayerModerationService>();
 
                 OnlinePlayers<IDirectDuelCallback> duelOnlinePlayers = new OnlinePlayers<IDirectDuelCallback>(
@@ -105,6 +111,13 @@ namespace GinRummy.ServerHost
                 MatchRecorder matchRecorder = new MatchRecorder(duelUnitOfWorkFactory, new SystemClock(), chatHistory);
                 PlayRoundUseCase playRoundUseCase = new PlayRoundUseCase(matchRegistry, roundAnnouncer, matchRecorder);
                 ResumeInterruptedMatches(matchRecorder, matchRegistry, hostLogger);
+                ReportConsequencesHandler reportConsequencesHandler = new ReportConsequencesHandler(
+                    new PlayerModerationAnnouncer(moderationOnlinePlayers),
+                    bannedPlayerAccounts,
+                    playRoundUseCase);
+                reportMessageUseCase.WarningRecorded += reportConsequencesHandler.HandleWarningRecorded;
+                reportMessageUseCase.SanctionRecorded += reportConsequencesHandler.HandleSanctionRecorded;
+                reportMessageUseCase.PermanentBanRecorded += reportConsequencesHandler.HandlePermanentBanRecorded;
                 AccountAccessPolicy duelAccessPolicy = new AccountAccessPolicy(
                     new Argon2PasswordHasher(),
                     tokenSigner,
@@ -173,7 +186,7 @@ namespace GinRummy.ServerHost
                     faultShieldBehavior));
                 hostGroup.Add(CreateIsolatedHost(
                     typeof(PlayerModerationService),
-                    () => new PlayerModerationService(moderationAccessPolicy, reportMessageUseCase, playerModerationLogger),
+                    () => new PlayerModerationService(playerModerationAccess, reportMessageUseCase, playerModerationLogger),
                     faultShieldBehavior));
                 hostGroup.Add(CreateIsolatedHost(
                     typeof(LogInService),
@@ -240,6 +253,24 @@ namespace GinRummy.ServerHost
             {
                 logger.LogWarning(ex, "The matches left in progress by the previous run could not be recovered.");
             }
+        }
+
+        private static BannedPlayerAccounts LoadBannedPlayerAccounts(ILogger<Program> logger)
+        {
+            IList<int> bannedPlayerAccountIds = new List<int>();
+            try
+            {
+                using (IUnitOfWork unitOfWork = new EntityFrameworkUnitOfWork(ConnectionStringName))
+                {
+                    bannedPlayerAccountIds = unitOfWork.ModerationRepository.GetBannedPlayerAccountIds();
+                }
+            }
+            catch (DataException ex)
+            {
+                logger.LogWarning(ex, "The banned accounts could not be loaded, so the server starts without any banned account.");
+            }
+
+            return new BannedPlayerAccounts(bannedPlayerAccountIds);
         }
 
         private static IEmailSender CreateEmailSender(ILogger<Program> logger)

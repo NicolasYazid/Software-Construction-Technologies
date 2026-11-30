@@ -20,6 +20,8 @@ namespace GinRummy.Domain.Ports.PlayerModeration
 
         PermanentBan FindPermanentBanOf(int playerAccountId);
 
+        IList<int> GetBannedPlayerAccountIds();
+
         IList<ProhibitedWord> GetProhibitedWords();
     }
 }

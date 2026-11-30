@@ -7,16 +7,12 @@ using System.Windows.Threading;
 using GinRummy.Client.ChatMessageServiceReference;
 using GinRummy.Client.Controls;
 using GinRummy.Client.Models;
+using GinRummy.Client.PlayerModerationServiceReference;
 using GinRummy.Client.Services;
 using GinRummy.Client.ViewModels;
 
 namespace GinRummy.Client.Views
 {
-    /// <summary>
-    /// Lobby of a registered player (P11). Hosts the chat of CU-17 and the challenges of CU-23,
-    /// CU-24 and CU-25, and holds the panel of players from which CU-10, CU-11, CU-12, CU-16 and
-    /// CU-27 start.
-    /// </summary>
     public partial class GuiLobbyChat : GuiWindowBase
     {
         private readonly LobbyChatViewModel _viewModel;
@@ -26,7 +22,10 @@ namespace GinRummy.Client.Views
         private readonly FriendshipConnection _friendshipConnection;
         private readonly LobbyFriendshipViewModel _friendshipViewModel;
         private readonly LobbyFriendChatViewModel _friendChatViewModel;
+        private readonly PlayerModerationViewModel _playerModerationViewModel;
+        private readonly MessageReportCaller _messageReportCaller;
         private LobbyPlayerViewModel _friendToRemove;
+        private PlayerMessage _messageToReport;
 
         public GuiLobbyChat()
         {
@@ -49,8 +48,13 @@ namespace GinRummy.Client.Views
             _friendChatViewModel = _viewModel.FriendChat;
             _friendChatViewModel.OpenConversationChanged += HandleOpenConversationChanged;
             pnlFriendChat.DataContext = _friendChatViewModel;
+            _playerModerationViewModel = ((App)Application.Current).CreatePlayerModerationViewModel();
+            _playerModerationViewModel.SanctionReceived += HandleSanctionReceived;
+            _playerModerationViewModel.AccountBanned += HandleAccountBanned;
+            pnlWarningNotice.DataContext = _playerModerationViewModel;
+            _messageReportCaller = _playerModerationViewModel.MessageReportCaller;
+            pnlReportNotice.DataContext = _messageReportCaller;
 
-            // The rail, the profile screen and the panel share one own profile, so a new picture shows on all of them (CU-28).
             _ownProfile = _viewModel.GetOwnProfile();
             _ownProfileViewModel = ((App)Application.Current).CreatePlayerProfileViewModel(_ownProfile);
             imgMyProfilePicture.DataContext = _ownProfileViewModel;
@@ -58,7 +62,6 @@ namespace GinRummy.Client.Views
             Closed += HandleScreenClosed;
         }
 
-        // The follow-up of the players starts once the window is on screen, because a failure opens the error dialog over it.
         private void HandleScreenLoaded(object sender, RoutedEventArgs e)
         {
             ScrollToLatestEntry();
@@ -66,6 +69,7 @@ namespace GinRummy.Client.Views
             _viewModel.StartChat();
             _challengeViewModel.Start();
             _friendshipViewModel.Start();
+            _playerModerationViewModel.Start();
             _ownProfileViewModel.LoadProfile(((App)Application.Current).SignedInPlayer.AccessToken);
         }
 
@@ -82,8 +86,6 @@ namespace GinRummy.Client.Views
             ShowModal(new GuiErrorDialog(ErrorDialogKind.ServiceUnavailable));
         }
 
-        // A context menu lives outside the visual tree of the window, so its items cannot bind to the commands of the lobby.
-        // Each item hands the row it was opened on to the command instead.
         private void HandleChallengeClick(object sender, RoutedEventArgs e)
         {
             LobbyPlayerViewModel player = GetMenuPlayer(sender);
@@ -95,7 +97,7 @@ namespace GinRummy.Client.Views
 
         private void HandleRoundStarted(object sender, GameTableViewModel table)
         {
-            GuiGameTable gameTable = new GuiGameTable(table, _viewModel.MatchChat);
+            GuiGameTable gameTable = new GuiGameTable(table, _viewModel.MatchChat, _playerModerationViewModel);
             gameTable.Closed += HandleGameTableClosed;
             OpenOver(gameTable);
         }
@@ -117,6 +119,17 @@ namespace GinRummy.Client.Views
         private void HandleSessionExpiredDialogClosed(object sender, EventArgs e)
         {
             Close();
+            ((App)Application.Current).ForgetSignedInPlayer();
+        }
+
+        private void HandleSanctionReceived(object sender, PlayerModerationEvent playerModerationEvent)
+        {
+            _viewModel.ApplySanction(playerModerationEvent);
+        }
+
+        private void HandleAccountBanned(object sender, AccountRestriction restriction)
+        {
+            ReturnToMenuWith(AccountRestrictionScreenCommon.CreateScreen(restriction));
             ((App)Application.Current).ForgetSignedInPlayer();
         }
 
@@ -186,7 +199,25 @@ namespace GinRummy.Client.Views
         private void HandleMessageMenuOpening(object sender, ContextMenuEventArgs e)
         {
             PlayerMessage message = ((FrameworkElement)sender).DataContext as PlayerMessage;
-            e.Handled = !_viewModel.CanReport(message) ? true : false;
+            e.Handled = !_messageReportCaller.CanReport(message) ? true : false;
+        }
+
+        private void HandleReportMessageClick(object sender, RoutedEventArgs e)
+        {
+            _messageToReport = ((FrameworkElement)sender).DataContext as PlayerMessage;
+            GuiConfirmDialog confirmDialog = new GuiConfirmDialog(ConfirmDialogKind.ReportMessage);
+            confirmDialog.Closed += HandleReportMessageConfirmClosed;
+            ShowModal(confirmDialog);
+        }
+
+        private void HandleReportMessageConfirmClosed(object sender, EventArgs e)
+        {
+            if ((_messageToReport != null) && ((GuiConfirmDialog)sender).IsConfirmed)
+            {
+                _messageReportCaller.ReportMessage(_messageToReport);
+            }
+
+            _messageToReport = null;
         }
 
         private void HandleNotificationsClick(object sender, RoutedEventArgs e)
@@ -230,6 +261,9 @@ namespace GinRummy.Client.Views
             _viewModel.StopChat();
             _challengeViewModel.Stop();
             _friendshipViewModel.Stop();
+            _playerModerationViewModel.Stop();
+            _playerModerationViewModel.SanctionReceived -= HandleSanctionReceived;
+            _playerModerationViewModel.AccountBanned -= HandleAccountBanned;
             _friendshipViewModel.FriendshipCreated -= HandleFriendshipCreated;
             _friendshipViewModel.FriendRequestDeclined -= HandleFriendRequestDeclined;
             _friendshipViewModel.FriendRemoved -= HandleFriendRemoved;

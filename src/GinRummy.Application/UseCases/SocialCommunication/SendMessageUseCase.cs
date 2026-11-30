@@ -30,7 +30,6 @@ namespace GinRummy.Application.UseCases.SocialCommunication
             _accessPolicy = accessPolicy ?? throw new ArgumentNullException(nameof(accessPolicy));
         }
 
-        // A sanctioned player keeps reading and playing; the sanction only stops what it writes, in every chat.
         public ChatAccess SendMessage(int authorId, SendMessageRequest request)
         {
             if (request == null)
@@ -38,8 +37,14 @@ namespace GinRummy.Application.UseCases.SocialCommunication
                 throw new ArgumentNullException(nameof(request));
             }
 
-            ChatAccess access = FindChatAccess(authorId);
-            if (!access.IsRestricted && IsContentValid(request.Content))
+            ChatAccess access = ChatAccess.ForAllowed();
+            Sanction sanction = FindActiveSanction(authorId);
+            bool isChannelBlocked = (sanction != null) && ModerationRules.IsChannelBlocked(sanction, request.Channel) ? true : false;
+            if (isChannelBlocked)
+            {
+                access = ChatAccess.ForRestricted(sanction);
+            }
+            else if (IsContentValid(request.Content))
             {
                 DeliverMessage(authorId, request);
             }
@@ -50,13 +55,10 @@ namespace GinRummy.Application.UseCases.SocialCommunication
         public ChatAccess FindChatAccess(int playerId)
         {
             ChatAccess access = ChatAccess.ForAllowed();
-            using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
+            Sanction sanction = FindActiveSanction(playerId);
+            if (sanction != null)
             {
-                Sanction sanction = _accessPolicy.FindChatRestriction(unitOfWork.ModerationRepository.GetSanctionsOf(playerId));
-                if (sanction != null)
-                {
-                    access = ChatAccess.ForRestricted(sanction.ReasonKey, sanction.MessageKey, sanction.EndsAt);
-                }
+                access = ChatAccess.ForRestricted(sanction);
             }
 
             return access;
@@ -65,6 +67,17 @@ namespace GinRummy.Application.UseCases.SocialCommunication
         public void SendLobbyHistoryToPlayer(int playerId)
         {
             _chatMessageAnnouncer.SendLobbyHistoryToPlayer(playerId, _chatHistory.GetLobbyHistoryMessages());
+        }
+
+        private Sanction FindActiveSanction(int playerId)
+        {
+            Sanction sanction;
+            using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
+            {
+                sanction = _accessPolicy.FindChatRestriction(unitOfWork.ModerationRepository.GetSanctionsOf(playerId));
+            }
+
+            return sanction;
         }
 
         private void DeliverMessage(int authorId, SendMessageRequest request)
@@ -154,7 +167,6 @@ namespace GinRummy.Application.UseCases.SocialCommunication
             return !string.IsNullOrWhiteSpace(content) && (content.Length <= ChatMessageRules.ContentMaxLength) ? true : false;
         }
 
-        // The account is read with its profile, because the message shows the picture that the profile keeps.
         private static PlayerAccount FindAuthorPlayerAccount(IUnitOfWork unitOfWork, int authorId)
         {
             PlayerAccount authorPlayerAccount = unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(authorId);

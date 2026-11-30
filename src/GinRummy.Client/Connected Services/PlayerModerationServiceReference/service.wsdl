@@ -1,0 +1,143 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:wsap="http://schemas.xmlsoap.org/ws/2004/08/addressing/policy" xmlns:msc="http://schemas.microsoft.com/ws/2005/12/wsdl/contract" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:tns="http://tempuri.org/" xmlns:wsa10="http://www.w3.org/2005/08/addressing" xmlns:wsaw="http://www.w3.org/2006/05/addressing/wsdl" xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/08/addressing" name="PlayerModerationService" targetNamespace="http://tempuri.org/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsp:Policy wsu:Id="PlayerModerationService_policy">
+    <wsp:ExactlyOne>
+      <wsp:All>
+        <wsrm:RMAssertion xmlns:wsrm="http://schemas.xmlsoap.org/ws/2005/02/rm/policy">
+          <wsrm:InactivityTimeout Milliseconds="60000">
+          </wsrm:InactivityTimeout>
+          <wsrm:AcknowledgementInterval Milliseconds="200">
+          </wsrm:AcknowledgementInterval>
+        </wsrm:RMAssertion>
+        <msb:BinaryEncoding xmlns:msb="http://schemas.microsoft.com/ws/06/2004/mspolicy/netbinary1">
+        </msb:BinaryEncoding>
+        <sp:TransportBinding xmlns:sp="http://schemas.xmlsoap.org/ws/2005/07/securitypolicy">
+          <wsp:Policy>
+            <sp:TransportToken>
+              <wsp:Policy>
+                <msf:SslTransportSecurity xmlns:msf="http://schemas.microsoft.com/ws/2006/05/framing/policy">
+                </msf:SslTransportSecurity>
+              </wsp:Policy>
+            </sp:TransportToken>
+            <sp:AlgorithmSuite>
+              <wsp:Policy>
+                <sp:Basic256>
+                </sp:Basic256>
+              </wsp:Policy>
+            </sp:AlgorithmSuite>
+            <sp:Layout>
+              <wsp:Policy>
+                <sp:Strict>
+                </sp:Strict>
+              </wsp:Policy>
+            </sp:Layout>
+          </wsp:Policy>
+        </sp:TransportBinding>
+        <wsaw:UsingAddressing>
+        </wsaw:UsingAddressing>
+      </wsp:All>
+    </wsp:ExactlyOne>
+  </wsp:Policy>
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://tempuri.org/Imports">
+      <xsd:import namespace="http://tempuri.org/" />
+      <xsd:import namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared" />
+      <xsd:import namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+      <xsd:import namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.PlayerModeration" />
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="IPlayerModerationService_SubscribeToPlayerModeration_InputMessage">
+    <wsdl:part name="parameters" element="tns:SubscribeToPlayerModeration" />
+  </wsdl:message>
+  <wsdl:message name="IPlayerModerationService_SubscribeToPlayerModeration_OutputMessage">
+    <wsdl:part name="parameters" element="tns:SubscribeToPlayerModerationResponse" />
+  </wsdl:message>
+  <wsdl:message name="IPlayerModerationService_SubscribeToPlayerModeration_ServiceFaultFault_FaultMessage">
+    <wsdl:part xmlns:q1="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared" name="detail" element="q1:ServiceFault" />
+  </wsdl:message>
+  <wsdl:message name="IPlayerModerationService_ReportMessage_InputMessage">
+    <wsdl:part name="parameters" element="tns:ReportMessage" />
+  </wsdl:message>
+  <wsdl:message name="IPlayerModerationService_ReportMessage_OutputMessage">
+    <wsdl:part name="parameters" element="tns:ReportMessageResponse" />
+  </wsdl:message>
+  <wsdl:message name="IPlayerModerationService_ReportMessage_ServiceFaultFault_FaultMessage">
+    <wsdl:part xmlns:q2="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared" name="detail" element="q2:ServiceFault" />
+  </wsdl:message>
+  <wsdl:message name="IPlayerModerationService_UnsubscribeFromPlayerModeration_InputMessage">
+    <wsdl:part name="parameters" element="tns:UnsubscribeFromPlayerModeration" />
+  </wsdl:message>
+  <wsdl:message name="IPlayerModerationService_OnPlayerModerationEvent_OutputCallbackMessage">
+    <wsdl:part name="parameters" element="tns:OnPlayerModerationEvent" />
+  </wsdl:message>
+  <wsdl:portType msc:usingSession="true" name="IPlayerModerationService">
+    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="SubscribeToPlayerModeration">
+      <wsdl:input wsaw:Action="http://tempuri.org/IPlayerModerationService/SubscribeToPlayerModeration" message="tns:IPlayerModerationService_SubscribeToPlayerModeration_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IPlayerModerationService/SubscribeToPlayerModerationResponse" message="tns:IPlayerModerationService_SubscribeToPlayerModeration_OutputMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IPlayerModerationService/SubscribeToPlayerModerationServiceFaultFault" name="ServiceFaultFault" message="tns:IPlayerModerationService_SubscribeToPlayerModeration_ServiceFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="ReportMessage">
+      <wsdl:input wsaw:Action="http://tempuri.org/IPlayerModerationService/ReportMessage" message="tns:IPlayerModerationService_ReportMessage_InputMessage" />
+      <wsdl:output wsaw:Action="http://tempuri.org/IPlayerModerationService/ReportMessageResponse" message="tns:IPlayerModerationService_ReportMessage_OutputMessage" />
+      <wsdl:fault wsaw:Action="http://tempuri.org/IPlayerModerationService/ReportMessageServiceFaultFault" name="ServiceFaultFault" message="tns:IPlayerModerationService_ReportMessage_ServiceFaultFault_FaultMessage" />
+    </wsdl:operation>
+    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="UnsubscribeFromPlayerModeration">
+      <wsdl:input wsaw:Action="http://tempuri.org/IPlayerModerationService/UnsubscribeFromPlayerModeration" message="tns:IPlayerModerationService_UnsubscribeFromPlayerModeration_InputMessage" />
+    </wsdl:operation>
+    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="OnPlayerModerationEvent">
+      <wsdl:output wsaw:Action="http://tempuri.org/IPlayerModerationService/OnPlayerModerationEvent" message="tns:IPlayerModerationService_OnPlayerModerationEvent_OutputCallbackMessage" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="PlayerModerationService" type="tns:IPlayerModerationService">
+    <wsp:PolicyReference URI="#PlayerModerationService_policy">
+    </wsp:PolicyReference>
+    <soap12:binding transport="http://schemas.microsoft.com/soap/tcp" />
+    <wsdl:operation name="SubscribeToPlayerModeration">
+      <soap12:operation soapAction="http://tempuri.org/IPlayerModerationService/SubscribeToPlayerModeration" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="ServiceFaultFault">
+        <soap12:fault use="literal" name="ServiceFaultFault" namespace="" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="ReportMessage">
+      <soap12:operation soapAction="http://tempuri.org/IPlayerModerationService/ReportMessage" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+      <wsdl:fault name="ServiceFaultFault">
+        <soap12:fault use="literal" name="ServiceFaultFault" namespace="" />
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="UnsubscribeFromPlayerModeration">
+      <soap12:operation soapAction="http://tempuri.org/IPlayerModerationService/UnsubscribeFromPlayerModeration" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+    </wsdl:operation>
+    <wsdl:operation name="OnPlayerModerationEvent">
+      <soap12:operation soapAction="http://tempuri.org/IPlayerModerationService/OnPlayerModerationEvent" style="document" />
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="PlayerModerationService">
+    <wsdl:port name="PlayerModerationService" binding="tns:PlayerModerationService">
+      <soap12:address location="net.tcp://localhost:8000/PlayerModerationService" />
+      <wsa10:EndpointReference>
+        <wsa10:Address>net.tcp://localhost:8000/PlayerModerationService</wsa10:Address>
+        <Identity xmlns="http://schemas.xmlsoap.org/ws/2006/02/addressingidentity">
+          <Dns>GinRummyServer</Dns>
+        </Identity>
+      </wsa10:EndpointReference>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

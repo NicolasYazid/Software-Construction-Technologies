@@ -14,6 +14,31 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="pack://application:,,,/Styles/GameTemplates.xaml" />
             </ResourceDictionary.MergedDictionaries>
+
+            <ContextMenu x:Key="CtxMessageActions" Style="{StaticResource StyPlayerMenu}"
+                         DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                <MenuItem x:Name="mniReport" Style="{StaticResource StyMessageMenuItem}"
+                          Header="{Binding [LobbyChat_MniReport], Source={StaticResource PrvLocalization}}"
+                          Click="HandleReportMessageClick">
+                    <MenuItem.Icon>
+                        <Image Source="{StaticResource IcoAlert}" Width="16" Height="16" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </ContextMenu>
+
+            <Style x:Key="StyChatMessageHost" TargetType="ListBoxItem" BasedOn="{StaticResource StyChatListItem}">
+                <Setter Property="ContextMenu" Value="{StaticResource CtxMessageActions}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Border Background="Transparent">
+                                <ContentPresenter />
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <EventSetter Event="ContextMenuOpening" Handler="HandleMessageMenuOpening" />
+            </Style>
         </ResourceDictionary>
     </Window.Resources>
 
@@ -36,6 +61,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <TextBlock x:Name="lblChat" Style="{StaticResource StyGroupHeader}" Margin="20,18,20,10"
@@ -43,21 +69,96 @@
                                   Converter={StaticResource CnvUpperCase}}" />
 
                 <ListBox x:Name="lstMessages" Grid.Row="1" Style="{StaticResource StyChatList}"
-                         ItemsSource="{Binding Messages}" ItemTemplate="{StaticResource TplMatchChatMessage}" />
+                         ItemsSource="{Binding Messages}" ItemTemplate="{StaticResource TplMatchChatMessage}"
+                         ItemContainerStyle="{StaticResource StyChatMessageHost}" />
 
-                <Border Grid.Row="2" Style="{StaticResource StyChatComposer}" Padding="14,14,14,16"
-                        Visibility="{Binding CanWriteMessage, Converter={StaticResource CnvBooleanToVisibility}}">
+                <StackPanel Grid.Row="2">
+                    <ctl:PixelBorder x:Name="pnlChatBlockedNotice" Style="{StaticResource StyLobbyStatusCard}" Margin="14,0,14,10"
+                            Visibility="{Binding IsWritingBlocked, Converter={StaticResource CnvBooleanToVisibility}}">
+                        <StackPanel>
+                            <TextBlock x:Name="lblChatBlockedMessage" Style="{StaticResource StyStatusDanger}">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource CnvResourceText}">
+                                        <Binding Path="BanMessageKey" />
+                                        <Binding Path="CurrentCulture" Source="{StaticResource PrvLocalization}" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                            <TextBlock x:Name="lblChatBlockedReason" Style="{StaticResource StyStatusText}">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource CnvResourceText}">
+                                        <Binding Path="BanReasonKey" />
+                                        <Binding Path="CurrentCulture" Source="{StaticResource PrvLocalization}" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                            <TextBlock x:Name="lblChatBlockedTimeRemaining" Style="{StaticResource StyStatusText}" Margin="0,2,0,0">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource CnvLocalizedFormat}">
+                                        <Binding Path="[Sanctions_LblTimeRemaining]" Source="{StaticResource PrvLocalization}" />
+                                        <Binding Path="BanCountdown.RemainingTime" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </StackPanel>
+                    </ctl:PixelBorder>
+
+                    <ctl:PixelBorder x:Name="pnlWarningNotice" Style="{StaticResource StyLobbyStatusCard}" Margin="14,0,14,10"
+                            Visibility="{Binding HasWarningNotice, Converter={StaticResource CnvBooleanToVisibility}}">
+                        <DockPanel LastChildFill="True">
+                            <Button x:Name="btnDismissWarningNotice" DockPanel.Dock="Right" Style="{StaticResource StyNoticeButton}"
+                                    VerticalAlignment="Center"
+                                    Content="{Binding [Shared_BtnClose], Source={StaticResource PrvLocalization},
+                                              Converter={StaticResource CnvUpperCase}}"
+                                    Command="{Binding DismissWarningNoticeCommand}" />
+                            <TextBlock x:Name="lblWarningNotice" Style="{StaticResource StyStatusTitle}" VerticalAlignment="Center">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource CnvResourceText}">
+                                        <Binding Path="WarningNoticeKey" />
+                                        <Binding Path="CurrentCulture" Source="{StaticResource PrvLocalization}" />
+                                        <Binding Path="WarningSentAt" />
+                                        <Binding Path="WarningContent" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </DockPanel>
+                    </ctl:PixelBorder>
+
+                    <ctl:PixelBorder x:Name="pnlReportNotice" Style="{StaticResource StyLobbyStatusCard}" Margin="14,0,14,10"
+                            Visibility="{Binding HasReportNotice, Converter={StaticResource CnvBooleanToVisibility}}">
+                        <DockPanel LastChildFill="True">
+                            <Button x:Name="btnDismissReportNotice" DockPanel.Dock="Right" Style="{StaticResource StyNoticeButton}"
+                                    VerticalAlignment="Center"
+                                    Content="{Binding [Shared_BtnClose], Source={StaticResource PrvLocalization},
+                                              Converter={StaticResource CnvUpperCase}}"
+                                    Command="{Binding DismissReportNoticeCommand}" />
+                            <TextBlock x:Name="lblReportNotice" Style="{StaticResource StyStatusTitle}" VerticalAlignment="Center">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource CnvResourceText}">
+                                        <Binding Path="ReportNoticeKey" />
+                                        <Binding Path="CurrentCulture" Source="{StaticResource PrvLocalization}" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </DockPanel>
+                    </ctl:PixelBorder>
+                </StackPanel>
+
+                <Border Grid.Row="3" Style="{StaticResource StyChatComposer}" Padding="14,14,14,16"
+                        Visibility="{Binding IsRegisteredPlayer, Converter={StaticResource CnvBooleanToVisibility}}">
                     <ctl:PixelBorder Style="{StaticResource StyPanelSearchShell}">
                         <DockPanel LastChildFill="True">
                             <Button x:Name="btnSend" Effect="{StaticResource EfxCardShadow}"
                                     DockPanel.Dock="Right" Style="{StaticResource StyIconButton}"
                                     Width="28" Height="28" Margin="8,0,0,0" VerticalAlignment="Center"
                                     ToolTip="{Binding [LobbyChat_TipSend], Source={StaticResource PrvLocalization}}"
+                                    IsEnabled="{Binding CanWriteMessage}"
                                     Command="{Binding SendMessageCommand}">
                                 <Image Source="{StaticResource IcoSend}" Width="22" Height="22" />
                             </Button>
                             <Grid>
                                 <TextBox x:Name="txtMessage" Style="{StaticResource StyPanelSearchInput}" MaxLength="300"
+                                         IsEnabled="{Binding CanWriteMessage}"
                                          Text="{Binding MessageDraft, UpdateSourceTrigger=PropertyChanged}">
                                     <TextBox.InputBindings>
                                         <KeyBinding Key="Enter" Command="{Binding SendMessageCommand}" />

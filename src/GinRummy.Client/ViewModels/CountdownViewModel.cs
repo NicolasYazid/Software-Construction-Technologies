@@ -5,7 +5,6 @@ using GinRummy.Client.Mvvm;
 
 namespace GinRummy.Client.ViewModels
 {
-    // The time is counted on the dispatcher of the interface, so every tick may change a bound property directly.
     public class CountdownViewModel : ViewModelBase
     {
         private const int StepSeconds = 1;
@@ -20,6 +19,8 @@ namespace GinRummy.Client.ViewModels
             _timer.Interval = TimeSpan.FromSeconds(StepSeconds);
             _timer.Tick += HandleTimerTick;
         }
+
+        public event EventHandler Finished;
 
         public TimeSpan RemainingTime
         {
@@ -57,6 +58,10 @@ namespace GinRummy.Client.ViewModels
             }
 
             RemainingTime = remainingTime;
+            if (remainingTime == TimeSpan.Zero)
+            {
+                Finished?.Invoke(this, EventArgs.Empty);
+            }
         }
     }
 }

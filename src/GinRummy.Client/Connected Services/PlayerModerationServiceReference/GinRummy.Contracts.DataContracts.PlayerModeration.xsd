@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.PlayerModeration" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.PlayerModeration" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:complexType name="PlayerModerationEvent">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="BanMessageKey" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BanReasonKey" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="IsFriendChatBlocked" type="xs:boolean" />
+      <xs:element minOccurs="0" name="MessageSentAt" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="PlayerModerationEventKind" type="tns:PlayerModerationEventKind" />
+      <xs:element minOccurs="0" name="ReportedContent" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SanctionEndsAt" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="SanctionMessageKey" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SanctionReasonKey" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SanctionStartsAt" type="xs:dateTime" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="PlayerModerationEvent" nillable="true" type="tns:PlayerModerationEvent" />
+  <xs:simpleType name="PlayerModerationEventKind">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="WarningReceived" />
+      <xs:enumeration value="SanctionReceived" />
+      <xs:enumeration value="AccountBanned" />
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="PlayerModerationEventKind" nillable="true" type="tns:PlayerModerationEventKind" />
+</xs:schema>

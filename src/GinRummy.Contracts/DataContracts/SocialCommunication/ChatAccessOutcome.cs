@@ -17,5 +17,8 @@ namespace GinRummy.Contracts.DataContracts.SocialCommunication
 
         [DataMember]
         public DateTime? RestrictionEndsAt { get; set; }
+
+        [DataMember]
+        public bool IsFriendChatBlocked { get; set; }
     }
 }

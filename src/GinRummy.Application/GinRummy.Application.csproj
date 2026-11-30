@@ -51,6 +51,7 @@
     <Compile Include="Ports\SocialCommunication\IChatMessageAnnouncer.cs" />
     <Compile Include="Ports\Authentication\IEmailVerificationUseCase.cs" />
     <Compile Include="Ports\PlayerCareer\IViewLeaderboardUseCase.cs" />
+    <Compile Include="Ports\PlayerModeration\IPlayerModerationAnnouncer.cs" />
     <Compile Include="Ports\PlayerModeration\IReportMessageUseCase.cs" />
     <Compile Include="Ports\Authentication\ILogInUseCase.cs" />
     <Compile Include="Ports\PlayerCustomization\IViewPlayerProfileUseCase.cs" />
@@ -103,6 +104,9 @@
     <Compile Include="UseCases\Authentication\SignUpUseCase.cs" />
     <Compile Include="UseCases\Authentication\VerifyTwoFactorLogInUseCase.cs" />
     <Compile Include="UseCases\PlayerCareer\ViewLeaderboardUseCase.cs" />
+    <Compile Include="UseCases\PlayerModeration\BannedAccountTokenSigner.cs" />
+    <Compile Include="UseCases\PlayerModeration\BannedPlayerAccounts.cs" />
+    <Compile Include="UseCases\PlayerModeration\ReportConsequencesHandler.cs" />
     <Compile Include="UseCases\PlayerModeration\ReportMessageUseCase.cs" />
     <Compile Include="UseCases\PlayerModeration\ReportTimeLimits.cs" />
     <Compile Include="UseCases\PlayerCustomization\ViewedPlayerProfile.cs" />
@@ -115,12 +119,8 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Ports\AccountRecovery\" />
     <Folder Include="Ports\Friendships\" />
-    <Folder Include="Ports\Matchmaking\" />
     <Folder Include="Ports\PlayerPreferences\" />
-    <Folder Include="UseCases\AccountRecovery\" />
-    <Folder Include="UseCases\Matchmaking\" />
     <Folder Include="UseCases\PlayerPreferences\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

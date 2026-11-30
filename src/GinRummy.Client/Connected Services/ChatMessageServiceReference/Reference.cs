@@ -24,6 +24,9 @@ namespace GinRummy.Client.ChatMessageServiceReference {
         private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private bool IsFriendChatBlockedField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
         private System.Nullable<System.DateTime> RestrictionEndsAtField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
@@ -42,6 +45,19 @@ namespace GinRummy.Client.ChatMessageServiceReference {
             }
             set {
                 this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public bool IsFriendChatBlocked {
+            get {
+                return this.IsFriendChatBlockedField;
+            }
+            set {
+                if ((this.IsFriendChatBlockedField.Equals(value) != true)) {
+                    this.IsFriendChatBlockedField = value;
+                    this.RaisePropertyChanged("IsFriendChatBlocked");
+                }
             }
         }
         

@@ -62,5 +62,15 @@ namespace GinRummy.Domain.Entities.PlayerModeration
         {
             return origin == MessageChannel.Friend ? SanctionMessageAllChatsKey : SanctionMessageLobbyAndMatchKey;
         }
+
+        public static bool IsChannelBlocked(Sanction sanction, MessageChannel channel)
+        {
+            if (sanction == null)
+            {
+                throw new ArgumentNullException(nameof(sanction));
+            }
+
+            return (sanction.MessageKey == SanctionMessageAllChatsKey) || (channel != MessageChannel.Friend) ? true : false;
+        }
     }
 }

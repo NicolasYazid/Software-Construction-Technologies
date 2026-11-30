@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
+using GinRummy.Client.ChatMessageServiceReference;
 using GinRummy.Client.Controls;
 using GinRummy.Client.Models;
 using GinRummy.Client.ViewModels;
@@ -30,9 +31,15 @@ namespace GinRummy.Client.Views
 
         private readonly GameTableViewModel _viewModel;
         private readonly MatchChatViewModel _matchChat;
+        private readonly PlayerModerationViewModel _playerModerationViewModel;
+        private readonly MessageReportCaller _messageReportCaller;
         private GuiReconnecting _reconnecting;
+        private PlayerMessage _messageToReport;
 
-        public GuiGameTable(GameTableViewModel viewModel, MatchChatViewModel matchChat)
+        public GuiGameTable(
+            GameTableViewModel viewModel,
+            MatchChatViewModel matchChat,
+            PlayerModerationViewModel playerModerationViewModel)
         {
             InitializeComponent();
             _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
@@ -49,6 +56,11 @@ namespace GinRummy.Client.Views
             lstStock.ItemsSource = s_stockTopCard;
             DataContext = _viewModel;
             pnlMatchChat.DataContext = _matchChat;
+            _playerModerationViewModel = playerModerationViewModel
+                ?? throw new ArgumentNullException(nameof(playerModerationViewModel));
+            pnlWarningNotice.DataContext = _playerModerationViewModel;
+            _messageReportCaller = _playerModerationViewModel.MessageReportCaller;
+            pnlReportNotice.DataContext = _messageReportCaller;
             Loaded += HandleScreenLoaded;
             Closed += HandleScreenClosed;
         }
@@ -68,6 +80,30 @@ namespace GinRummy.Client.Views
         private void HandleChatMessagesChanged(object sender, NotifyCollectionChangedEventArgs e)
         {
             OverlayInsetCommon.ScrollToEnd(lstMessages);
+        }
+
+        private void HandleMessageMenuOpening(object sender, ContextMenuEventArgs e)
+        {
+            PlayerMessage message = ((FrameworkElement)sender).DataContext as PlayerMessage;
+            e.Handled = !_messageReportCaller.CanReport(message) ? true : false;
+        }
+
+        private void HandleReportMessageClick(object sender, RoutedEventArgs e)
+        {
+            _messageToReport = ((FrameworkElement)sender).DataContext as PlayerMessage;
+            GuiConfirmDialog confirmDialog = new GuiConfirmDialog(ConfirmDialogKind.ReportMessage);
+            confirmDialog.Closed += HandleReportMessageConfirmClosed;
+            ShowModal(confirmDialog);
+        }
+
+        private void HandleReportMessageConfirmClosed(object sender, EventArgs e)
+        {
+            if ((_messageToReport != null) && ((GuiConfirmDialog)sender).IsConfirmed)
+            {
+                _messageReportCaller.ReportMessage(_messageToReport);
+            }
+
+            _messageToReport = null;
         }
 
         private void HandleMatchLogChanged(object sender, NotifyCollectionChangedEventArgs e)

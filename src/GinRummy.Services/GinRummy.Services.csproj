@@ -58,9 +58,11 @@
     <Compile Include="Mappers\PlayerPresence\PlayerPresenceMapper.cs" />
     <Compile Include="Mappers\PlayerCustomization\PlayerProfileMapper.cs" />
     <Compile Include="Mappers\PlayerCareer\PlayerRankingMapper.cs" />
+    <Compile Include="Mappers\PlayerModeration\PlayerModerationMapper.cs" />
     <Compile Include="Notifiers\ChatMessageAnnouncer.cs" />
     <Compile Include="Notifiers\OnlinePlayers.cs" />
     <Compile Include="Notifiers\PlayerConnection.cs" />
+    <Compile Include="Notifiers\PlayerModerationAnnouncer.cs" />
     <Compile Include="Notifiers\PlayerPresenceAnnouncer.cs" />
     <Compile Include="Notifiers\WcfCallbackDispatcher.cs" />
     <Compile Include="Mappers\Authentication\SignUpFormMapper.cs" />
@@ -80,6 +82,7 @@
     <Compile Include="Services\Authentication\CallerAddressCommon.cs" />
     <Compile Include="Services\SocialCommunication\ChatMessageService.cs" />
     <Compile Include="Services\PlayerCareer\LeaderboardService.cs" />
+    <Compile Include="Services\PlayerModeration\PlayerModerationAccess.cs" />
     <Compile Include="Services\PlayerModeration\PlayerModerationService.cs" />
     <Compile Include="Services\Authentication\LogInService.cs" />
     <Compile Include="Services\PlayerPresence\PlayerPresenceService.cs" />
@@ -92,12 +95,10 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Mappers\AccountProtection\" />
-    <Folder Include="Mappers\AccountRecovery\" />
     <Folder Include="Mappers\Authentication\" />
     <Folder Include="Mappers\DirectDuel\" />
     <Folder Include="Mappers\Friendships\" />
     <Folder Include="Mappers\Gameplay\" />
-    <Folder Include="Mappers\Matchmaking\" />
     <Folder Include="Mappers\PlayerCareer\" />
     <Folder Include="Mappers\PlayerCustomization\" />
     <Folder Include="Mappers\PlayerModeration\" />
@@ -105,12 +106,10 @@
     <Folder Include="Mappers\PlayerPresence\" />
     <Folder Include="Mappers\SocialCommunication\" />
     <Folder Include="Services\AccountProtection\" />
-    <Folder Include="Services\AccountRecovery\" />
     <Folder Include="Services\Authentication\" />
     <Folder Include="Services\DirectDuel\" />
     <Folder Include="Services\Friendships\" />
     <Folder Include="Services\Gameplay\" />
-    <Folder Include="Services\Matchmaking\" />
     <Folder Include="Services\PlayerCareer\" />
     <Folder Include="Services\PlayerCustomization\" />
     <Folder Include="Services\PlayerPreferences\" />

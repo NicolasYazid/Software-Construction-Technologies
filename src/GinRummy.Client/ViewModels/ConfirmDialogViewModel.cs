@@ -20,6 +20,9 @@ namespace GinRummy.Client.ViewModels
         private const string RemoveFriendTitleKey = "ConfirmDialog_LblTitleRemoveFriend";
         private const string RemoveFriendMessageKey = "FriendsList_RemoveConfirm";
         private const string RemoveFriendConfirmKey = "FriendsList_BtnRemoveConfirm";
+        private const string ReportMessageTitleKey = "ConfirmDialog_LblTitleReportMessage";
+        private const string ReportMessageMessageKey = "LobbyChat_ReportConfirm";
+        private const string ReportMessageConfirmKey = "LobbyChat_BtnReportConfirm";
 
         public ConfirmDialogViewModel(ConfirmDialogKind kind)
         {
@@ -57,6 +60,9 @@ namespace GinRummy.Client.ViewModels
                     break;
                 case ConfirmDialogKind.TwoStepDisable:
                     ApplyTwoStepDisableKind();
+                    break;
+                case ConfirmDialogKind.ReportMessage:
+                    SetTextKeys(ReportMessageTitleKey, ReportMessageMessageKey, ReportMessageConfirmKey);
                     break;
                 default:
                     SetTextKeys(RemoveFriendTitleKey, RemoveFriendMessageKey, RemoveFriendConfirmKey);

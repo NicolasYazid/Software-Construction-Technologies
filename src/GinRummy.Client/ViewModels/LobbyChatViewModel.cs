@@ -11,6 +11,7 @@ using GinRummy.Client.ChatMessageServiceReference;
 using GinRummy.Client.LogInServiceReference;
 using GinRummy.Client.Models;
 using GinRummy.Client.Mvvm;
+using GinRummy.Client.PlayerModerationServiceReference;
 using GinRummy.Client.PlayerPresenceServiceReference;
 using GinRummy.Client.Services;
 
@@ -28,6 +29,8 @@ namespace GinRummy.Client.ViewModels
         private readonly ChatMessageConnection _chatConnection;
         private readonly ProfilePictureCache _pictureCache;
         private readonly LogInOutcome _signedInPlayer;
+        private readonly Queue<PlayerModerationEvent> _queuedSanctions;
+        private readonly CountdownViewModel _queuedSanctionCountdown;
         private string _messageDraft;
         private bool _isChatBlocked;
         private bool _isChatUnavailable;
@@ -35,10 +38,10 @@ namespace GinRummy.Client.ViewModels
         private string _banReasonKey;
         private string _banMessageKey;
         private bool _hasBanEnd;
+        private DateTime _banEndsAt;
         private string _searchText;
         private string _searchNoticeKey;
 
-        // The lobby of a player and the one of a guest show the same panel of players, so both screens use this view model.
         public LobbyChatViewModel(
             PlayerPresenceMonitor presenceMonitor,
             ChatMessageConnection chatConnection,
@@ -63,6 +66,10 @@ namespace GinRummy.Client.ViewModels
             _hasNoFriends = HasNoFriendsListed();
             SortPlayersByRank();
             BanCountdown = new CountdownViewModel(TimeSpan.Zero);
+            BanCountdown.Finished += HandleBanCountdownFinished;
+            _queuedSanctions = new Queue<PlayerModerationEvent>();
+            _queuedSanctionCountdown = new CountdownViewModel(TimeSpan.Zero);
+            _queuedSanctionCountdown.Finished += HandleQueuedSanctionCountdownFinished;
             SendMessageCommand = new RelayCommand(SendMessage);
         }
 
@@ -183,9 +190,29 @@ namespace GinRummy.Client.ViewModels
         public void StopCountdown()
         {
             BanCountdown.Stop();
+            _queuedSanctionCountdown.Stop();
         }
 
-        // The server reports the current status of the players once the subscription is made, and every change after that.
+        public void ApplySanction(PlayerModerationEvent playerModerationEvent)
+        {
+            if (playerModerationEvent == null)
+            {
+                throw new ArgumentNullException(nameof(playerModerationEvent));
+            }
+
+            bool isQueuedAfterCurrentBlock = _isChatBlocked && (playerModerationEvent.SanctionStartsAt > DateTime.UtcNow) ? true : false;
+            if (isQueuedAfterCurrentBlock)
+            {
+                QueueSanction(playerModerationEvent);
+            }
+            else
+            {
+                BanReasonKey = playerModerationEvent.SanctionReasonKey;
+                BanMessageKey = playerModerationEvent.SanctionMessageKey;
+                BlockChats(playerModerationEvent.SanctionEndsAt, playerModerationEvent.IsFriendChatBlocked);
+            }
+        }
+
         public void StartPresence()
         {
             _presenceMonitor.CurrentStatusReported += HandleCurrentStatusReported;
@@ -225,13 +252,6 @@ namespace GinRummy.Client.ViewModels
             _chatConnection.ChatRestricted -= HandleChatRestricted;
         }
 
-        // Only the messages of other players can be reported, so the own messages open no menu.
-        public bool CanReport(PlayerMessage message)
-        {
-            return (message != null) && (message.PublicTag != _signedInPlayer.PublicTag) ? true : false;
-        }
-
-        // Only the tag is needed, because the profile screen reads everything else from the server (CU-27 FA-02).
         public PlayerProfile GetOwnProfile()
         {
             PlayerProfile profile = new PlayerProfile();
@@ -242,8 +262,6 @@ namespace GinRummy.Client.ViewModels
             return profile;
         }
 
-        // The row already knows who the player is and how the two players are related.
-        // The profile screen therefore asks the server only for the rest.
         public PlayerProfile GetPlayerProfile(LobbyPlayerViewModel player)
         {
             PlayerProfile profile = new PlayerProfile();
@@ -336,7 +354,6 @@ namespace GinRummy.Client.ViewModels
             HasNoFriends = HasNoFriendsListed();
         }
 
-        // A player is listed in one status only, so its old row is removed before the new one is added.
         private void HandlePlayerPresenceChanged(object sender, PlayerPresence presence)
         {
             RemovePlayerRow(OnlinePlayers, presence.PublicTag, presence.GuestSessionId);
@@ -349,7 +366,6 @@ namespace GinRummy.Client.ViewModels
             }
             else if (!presence.IsGuest)
             {
-                // A guest has no account to come back to, so it leaves the panel instead of becoming unavailable.
                 AddPlayer(UnavailablePlayers, FriendsUnavailable, presence);
             }
 
@@ -371,19 +387,95 @@ namespace GinRummy.Client.ViewModels
             _pictureCache.Refresh(change.PublicTag);
         }
 
-        // The remaining time is measured on this computer because the server sends the end of the sanction, in UTC.
-        // A sanction without an end shows no countdown, because it never runs out.
         private void HandleChatRestricted(object sender, ChatAccessOutcome access)
         {
             BanReasonKey = access.RestrictionReasonKey;
             BanMessageKey = access.RestrictionMessageKey;
-            HasBanEnd = access.RestrictionEndsAt.HasValue;
-            IsChatBlocked = true;
-            if (access.RestrictionEndsAt.HasValue)
+            BlockChats(access.RestrictionEndsAt, access.IsFriendChatBlocked);
+        }
+
+        private void BlockChats(DateTime? endsAt, bool isFriendChatBlocked)
+        {
+            if (isFriendChatBlocked)
             {
-                TimeSpan timeLeft = access.RestrictionEndsAt.Value - DateTime.UtcNow;
-                BanCountdown.Restart((timeLeft > TimeSpan.Zero) ? timeLeft : TimeSpan.Zero);
+                FriendChat.BlockWriting();
             }
+
+            bool isLaterEnd = endsAt.HasValue && (endsAt.Value > _banEndsAt) ? true : false;
+            bool extendsTheBlock = !_isChatBlocked || isLaterEnd ? true : false;
+            if (extendsTheBlock)
+            {
+                HasBanEnd = endsAt.HasValue;
+                IsChatBlocked = true;
+                MatchChat.BlockWriting(BanReasonKey, BanMessageKey, BanCountdown);
+                RestartBanCountdown(endsAt);
+            }
+        }
+
+        private void RestartBanCountdown(DateTime? endsAt)
+        {
+            if (endsAt.HasValue)
+            {
+                _banEndsAt = endsAt.Value;
+                BanCountdown.Restart(FindTimeLeftUntil(endsAt.Value));
+            }
+        }
+
+        private void QueueSanction(PlayerModerationEvent playerModerationEvent)
+        {
+            _queuedSanctions.Enqueue(playerModerationEvent);
+            if (playerModerationEvent.SanctionEndsAt > _banEndsAt)
+            {
+                RestartBanCountdown(playerModerationEvent.SanctionEndsAt);
+            }
+
+            if (_queuedSanctions.Count == 1)
+            {
+                _queuedSanctionCountdown.Restart(FindTimeLeftUntil(playerModerationEvent.SanctionStartsAt));
+            }
+        }
+
+        private void HandleQueuedSanctionCountdownFinished(object sender, EventArgs e)
+        {
+            if (_queuedSanctions.Count == 0)
+            {
+                return;
+            }
+
+            PlayerModerationEvent startedSanction = _queuedSanctions.Dequeue();
+            BanReasonKey = startedSanction.SanctionReasonKey;
+            BanMessageKey = startedSanction.SanctionMessageKey;
+            MatchChat.BlockWriting(BanReasonKey, BanMessageKey, BanCountdown);
+            if (startedSanction.IsFriendChatBlocked)
+            {
+                FriendChat.BlockWriting();
+            }
+            else
+            {
+                FriendChat.UnblockWriting();
+            }
+
+            if (_queuedSanctions.Count > 0)
+            {
+                _queuedSanctionCountdown.Restart(FindTimeLeftUntil(_queuedSanctions.Peek().SanctionStartsAt));
+            }
+        }
+
+        private void HandleBanCountdownFinished(object sender, EventArgs e)
+        {
+            _queuedSanctions.Clear();
+            _queuedSanctionCountdown.Stop();
+            IsChatBlocked = false;
+            HasBanEnd = false;
+            MatchChat.UnblockWriting();
+            FriendChat.UnblockWriting();
+        }
+
+        private static TimeSpan FindTimeLeftUntil(DateTime moment)
+        {
+            TimeSpan timeLeft = moment - DateTime.UtcNow;
+
+            return (timeLeft > TimeSpan.Zero) ? timeLeft : TimeSpan.Zero;
         }
 
         private void HandleLobbyChatHistoryReceived(object sender, List<PlayerMessage> messages)
@@ -446,8 +538,6 @@ namespace GinRummy.Client.ViewModels
             HasNoFriends = HasNoFriendsListed();
         }
 
-        // Presence already sends every registered player with its relation, so the search filters the rows the panel has (CU-10).
-        // The filter goes on the shared view of each group, so the everyone tab and the friends tab show the same result.
         private void FilterPlayersByTag()
         {
             string typedTag = _searchText.Trim();
@@ -471,8 +561,6 @@ namespace GinRummy.Client.ViewModels
             SearchNoticeKey = noticeKey;
         }
 
-        // A higher score always falls in a higher rank, so the score orders the players from the highest rank to the lowest.
-        // The order goes on the shared view of each group, so a player who arrives later takes its place in the list.
         private void SortPlayersByRank()
         {
             foreach (IList<LobbyPlayerViewModel> players in GetPlayerGroups())
@@ -515,7 +603,6 @@ namespace GinRummy.Client.ViewModels
             return playerGroups;
         }
 
-        // The tag is compared from its start, so the row appears while the player is still typing the digits.
         private static bool TagStartsWith(LobbyPlayerViewModel player, string typedTag)
         {
             return player.PublicTag.HasValue
@@ -540,7 +627,6 @@ namespace GinRummy.Client.ViewModels
             }
         }
 
-        // A friend is listed in the group of everyone and in the one of friends, each with its own row.
         private static void AddPlayer(
             IList<LobbyPlayerViewModel> everyone,
             IList<LobbyPlayerViewModel> friends,
@@ -553,7 +639,6 @@ namespace GinRummy.Client.ViewModels
             }
         }
 
-        // A player with an account has a tag and no guest session, and a guest has the opposite, so the two never match each other.
         private static void RemovePlayerRow(IList<LobbyPlayerViewModel> players, int? publicTag, int? guestSessionId)
         {
             LobbyPlayerViewModel player = players.FirstOrDefault(
