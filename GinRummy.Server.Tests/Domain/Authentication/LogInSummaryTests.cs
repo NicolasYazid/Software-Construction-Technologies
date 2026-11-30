@@ -8,8 +8,8 @@ namespace GinRummy.Server.Tests.Domain.Authentication
     [TestFixture]
     public class LogInSummaryTests
     {
-        private const string SanctionReasonName = "Spam";
-        private static readonly DateTime s_sanctionExpiresAt = new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc);
+        private const string BanReasonKey = "Moderation_BanReason";
+        private const string BanMessageKey = "Moderation_BanMessage";
 
         [Test]
         public void Test_ForRejected_InvalidCredentials_KeepsTheResult()
@@ -28,27 +28,27 @@ namespace GinRummy.Server.Tests.Domain.Authentication
         }
 
         [Test]
-        public void Test_ForBanned_ReasonAndEnd_ReturnsAccountBanned()
+        public void Test_ForBanned_ReasonAndMessageKeys_ReturnsAccountBanned()
         {
-            LogInSummary logInSummary = LogInSummary.ForBanned(SanctionReasonName, s_sanctionExpiresAt);
+            LogInSummary logInSummary = LogInSummary.ForBanned(BanReasonKey, BanMessageKey);
 
             Assert.AreEqual(LogInResult.AccountBanned, logInSummary.LogInResult);
         }
 
         [Test]
-        public void Test_ForBanned_ReasonAndEnd_KeepsTheReason()
+        public void Test_ForBanned_ReasonAndMessageKeys_KeepsTheReasonKey()
         {
-            LogInSummary logInSummary = LogInSummary.ForBanned(SanctionReasonName, s_sanctionExpiresAt);
+            LogInSummary logInSummary = LogInSummary.ForBanned(BanReasonKey, BanMessageKey);
 
-            Assert.AreEqual(SanctionReasonName, logInSummary.SanctionReasonName);
+            Assert.AreEqual(BanReasonKey, logInSummary.BanReasonKey);
         }
 
         [Test]
-        public void Test_ForBanned_ReasonAndEnd_KeepsTheEnd()
+        public void Test_ForBanned_ReasonAndMessageKeys_KeepsTheMessageKey()
         {
-            LogInSummary logInSummary = LogInSummary.ForBanned(SanctionReasonName, s_sanctionExpiresAt);
+            LogInSummary logInSummary = LogInSummary.ForBanned(BanReasonKey, BanMessageKey);
 
-            Assert.AreEqual(s_sanctionExpiresAt, logInSummary.SanctionExpiresAt);
+            Assert.AreEqual(BanMessageKey, logInSummary.BanMessageKey);
         }
 
         [Test]
