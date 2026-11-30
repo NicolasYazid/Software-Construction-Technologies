@@ -5,7 +5,7 @@ using GinRummy.Domain.Entities.Gameplay;
 namespace GinRummy.Persistence.Configurations
 {
     /// <summary>
-    /// Maps the MatchSession entity to the GameSession table of GinRummy_Dev. Entity Framework only reads and
+    /// Maps the MatchSession entity to the MatchSession table of GinRummy_Dev. Entity Framework only reads and
     /// writes the table; the SQL scripts own its structure. The deck and the discard pile are JSON columns
     /// that the driver returns as text, so they map as plain strings.
     /// </summary>
@@ -16,11 +16,11 @@ namespace GinRummy.Persistence.Configurations
         /// </summary>
         public MatchSessionConfiguration()
         {
-            ToTable("GameSession");
+            ToTable("MatchSession");
             HasKey(matchSession => matchSession.MatchSessionId);
-            Property(matchSession => matchSession.MatchSessionId).HasColumnName("game_session_id");
+            Property(matchSession => matchSession.MatchSessionId).HasColumnName("match_session_id");
             Property(matchSession => matchSession.MatchStateName)
-                .HasColumnName("game_state")
+                .HasColumnName("match_state")
                 .IsRequired()
                 .IsUnicode(false)
                 .HasMaxLength(MatchSession.MatchStateNameMaxLength);
@@ -31,7 +31,7 @@ namespace GinRummy.Persistence.Configurations
             Property(matchSession => matchSession.EndedAt).HasColumnName("ended_at");
             Ignore(matchSession => matchSession.MatchState);
 
-            // The turn stays a plain number because the table points to GameParticipant and the participants point back to the match.
+            // The turn stays a plain number because the table points to MatchParticipant and the participants point back to the match.
             // Mapping both directions would make the inserts circular.
             HasMany(matchSession => matchSession.Participants)
                 .WithRequired()

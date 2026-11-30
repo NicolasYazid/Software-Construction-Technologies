@@ -5,9 +5,9 @@ using GinRummy.Domain.Entities.Gameplay;
 namespace GinRummy.Persistence.Configurations
 {
     /// <summary>
-    /// Maps the MatchHistory entity to the GameHistory table of GinRummy_Dev. Entity Framework only reads and
+    /// Maps the MatchHistory entity to the MatchHistory table of GinRummy_Dev. Entity Framework only reads and
     /// writes the table; the SQL scripts own its structure. The result of the match lives in the column
-    /// game_result, where 1 means that the player won.
+    /// match_result, where 1 means that the player won.
     /// </summary>
     internal class MatchHistoryConfiguration : EntityTypeConfiguration<MatchHistory>
     {
@@ -16,12 +16,12 @@ namespace GinRummy.Persistence.Configurations
         /// </summary>
         public MatchHistoryConfiguration()
         {
-            ToTable("GameHistory");
+            ToTable("MatchHistory");
             HasKey(history => history.MatchId);
             Property(history => history.MatchId).HasColumnName("match_id");
             Property(history => history.PlayerAccountId).HasColumnName("player_account_id");
             Property(history => history.OpponentId).HasColumnName("opponent_id");
-            Property(history => history.HasWon).HasColumnName("game_result");
+            Property(history => history.HasWon).HasColumnName("match_result");
             Property(history => history.ScoreEarned).HasColumnName("score_earned");
             Property(history => history.PlayedAt).HasColumnName("played_at");
             HasRequired(history => history.PlayerAccount).WithMany().HasForeignKey(history => history.PlayerAccountId)

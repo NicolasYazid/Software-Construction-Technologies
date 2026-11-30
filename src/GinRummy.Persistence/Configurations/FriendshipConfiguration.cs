@@ -15,9 +15,9 @@ namespace GinRummy.Persistence.Configurations
         /// </summary>
         public FriendshipConfiguration()
         {
-            ToTable("FriendShip");
+            ToTable("Friendship");
             HasKey(friendship => friendship.FriendshipId);
-            Property(friendship => friendship.FriendshipId).HasColumnName("friend_ship_id");
+            Property(friendship => friendship.FriendshipId).HasColumnName("friendship_id");
             Property(friendship => friendship.LowerPlayerAccountId).HasColumnName("player_a_id");
             Property(friendship => friendship.HigherPlayerAccountId).HasColumnName("player_b_id");
             HasRequired(friendship => friendship.LowerPlayerAccount)
