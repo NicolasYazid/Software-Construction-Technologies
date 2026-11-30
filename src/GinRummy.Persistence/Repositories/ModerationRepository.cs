@@ -118,6 +118,19 @@ namespace GinRummy.Persistence.Repositories
                 .ToList();
         }
 
+        public IList<Sanction> GetSanctionsOf(int playerAccountId)
+        {
+            return _context.Sanctions
+                .Where(sanction => sanction.PlayerAccountId == playerAccountId)
+                .OrderByDescending(sanction => sanction.StartsAt)
+                .ToList();
+        }
+
+        public PermanentBan FindPermanentBanOf(int playerAccountId)
+        {
+            return _context.PermanentBans.FirstOrDefault(permanentBan => permanentBan.PlayerAccountId == playerAccountId);
+        }
+
         /// <summary>
         /// Gets the prohibited words with the locales each one applies to.
         /// </summary>

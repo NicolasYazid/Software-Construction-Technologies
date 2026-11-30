@@ -81,6 +81,7 @@
     <Compile Include="Entities\Authentication\CheckCredentialsResult.cs" />
     <Compile Include="Entities\SocialCommunication\Message.cs" />
     <Compile Include="Entities\SocialCommunication\MessageChannel.cs" />
+    <Compile Include="Entities\SocialCommunication\ChatMessageRules.cs" />
     <Compile Include="Entities\PlayerPreferences\PlayerPreferences.cs" />
     <Compile Include="Entities\Authentication\PlayerAccount.cs" />
     <Compile Include="Entities\PlayerPresence\PlayerPresenceState.cs" />
@@ -99,6 +100,8 @@
     <Compile Include="Entities\AccountProtection\VerificationCode.cs" />
     <Compile Include="Entities\AccountProtection\VerificationPurpose.cs" />
     <Compile Include="Entities\PlayerModeration\Report.cs" />
+    <Compile Include="Entities\PlayerModeration\Sanction.cs" />
+    <Compile Include="Entities\PlayerModeration\PermanentBan.cs" />
     <Compile Include="Entities\PlayerModeration\Warning.cs" />
     <Compile Include="Entities\PlayerCustomization\UsernameRequirement.cs" />
     <Compile Include="Exceptions\GameCoreException.cs" />

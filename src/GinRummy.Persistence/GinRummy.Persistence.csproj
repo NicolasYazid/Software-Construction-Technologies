@@ -61,6 +61,7 @@
     <Compile Include="Configurations\MatchSessionConfiguration.cs" />
     <Compile Include="Configurations\GuestSessionConfiguration.cs" />
     <Compile Include="Configurations\LocaleConfiguration.cs" />
+    <Compile Include="Configurations\PermanentBanConfiguration.cs" />
     <Compile Include="Configurations\MessageConfiguration.cs" />
     <Compile Include="Configurations\PlayerAccountConfiguration.cs" />
     <Compile Include="Configurations\PlayerPreferencesConfiguration.cs" />
@@ -75,6 +76,7 @@
     <Compile Include="Configurations\SocialMediaConfiguration.cs" />
     <Compile Include="Configurations\VerificationCodeConfiguration.cs" />
     <Compile Include="Configurations\ReportConfiguration.cs" />
+    <Compile Include="Configurations\SanctionConfiguration.cs" />
     <Compile Include="Configurations\WarningConfiguration.cs" />
     <Compile Include="Persistence\EntityFrameworkUnitOfWork.cs" />
     <Compile Include="Persistence\GinRummyContext.cs" />

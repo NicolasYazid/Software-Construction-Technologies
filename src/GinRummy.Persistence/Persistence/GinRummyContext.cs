@@ -133,6 +133,16 @@ namespace GinRummy.Persistence.Persistence
             get { return Set<Warning>(); }
         }
 
+        public DbSet<Sanction> Sanctions
+        {
+            get { return Set<Sanction>(); }
+        }
+
+        public DbSet<PermanentBan> PermanentBans
+        {
+            get { return Set<PermanentBan>(); }
+        }
+
         /// <summary>
         /// Gets the Ban set.
         /// </summary>
@@ -239,6 +249,7 @@ namespace GinRummy.Persistence.Persistence
             modelBuilder.Configurations.Add(new MatchSessionConfiguration());
             modelBuilder.Configurations.Add(new GuestSessionConfiguration());
             modelBuilder.Configurations.Add(new LocaleConfiguration());
+            modelBuilder.Configurations.Add(new PermanentBanConfiguration());
             modelBuilder.Configurations.Add(new MessageConfiguration());
             modelBuilder.Configurations.Add(new PlayerPreferencesConfiguration());
             modelBuilder.Configurations.Add(new PlayerAccountConfiguration());
@@ -251,6 +262,7 @@ namespace GinRummy.Persistence.Persistence
             modelBuilder.Configurations.Add(new ReasonBanConfiguration());
             modelBuilder.Configurations.Add(new ReasonBanLocaleConfiguration());
             modelBuilder.Configurations.Add(new ReportConfiguration());
+            modelBuilder.Configurations.Add(new SanctionConfiguration());
             modelBuilder.Configurations.Add(new SocialMediaConfiguration());
             modelBuilder.Configurations.Add(new VerificationCodeConfiguration());
             modelBuilder.Configurations.Add(new WarningConfiguration());
