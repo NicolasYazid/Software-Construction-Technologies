@@ -22,6 +22,8 @@ namespace GinRummy.Client.ViewModels
         private const string DisallowedCharactersKey = "Error_ValDisallowedCharacters";
         private const string FieldTooLongKey = "Error_ValFieldLength";
 
+        private static readonly IReadOnlyList<string> s_socialPlatformNames = new[] { "X", "Facebook", "Instagram", "TikTok" };
+
         private static readonly Dictionary<ProfileEditStatus, string> s_rejectionMessageKeys =
             new Dictionary<ProfileEditStatus, string>
             {
@@ -59,7 +61,6 @@ namespace GinRummy.Client.ViewModels
             Username = profile.Username;
             _bio = profile.Bio ?? string.Empty;
             _picture = profile.Picture;
-            _socialPlatformName = string.Empty;
             _socialUrl = string.Empty;
             AddSocialLinkCommand = new RelayCommand(OpenNewLinkForm);
             UnlinkCommand = new RelayCommand(RequestSocialLinkRemoval);
@@ -79,9 +80,9 @@ namespace GinRummy.Client.ViewModels
             get { return PlayerProfile.UsernameMaxLength; }
         }
 
-        public int PlatformNameMaxLength
+        public IReadOnlyList<string> SocialPlatformNames
         {
-            get { return SocialLink.PlatformNameMaxLength; }
+            get { return s_socialPlatformNames; }
         }
 
         public int UrlMaxLength
@@ -120,7 +121,7 @@ namespace GinRummy.Client.ViewModels
             get { return _socialPlatformName; }
             set
             {
-                _socialPlatformName = value ?? string.Empty;
+                _socialPlatformName = value;
                 OnPropertyChanged();
             }
         }
@@ -254,7 +255,7 @@ namespace GinRummy.Client.ViewModels
 
         private bool IsFormComplete()
         {
-            bool isLinkComplete = (_socialPlatformName.Trim().Length > 0) && (_socialUrl.Trim().Length > 0) ? true : false;
+            bool isLinkComplete = (_socialPlatformName != null) && (_socialUrl.Trim().Length > 0) ? true : false;
             bool isLinkReady = !_isNewLinkFormOpen || isLinkComplete ? true : false;
 
             return !string.IsNullOrWhiteSpace(Username) && isLinkReady ? true : false;
@@ -285,7 +286,7 @@ namespace GinRummy.Client.ViewModels
             {
                 SocialLinks.Add(new SocialLink(newLink.SocialMediaId, newLink.PlatformName, newLink.Url));
                 _profile.SocialLinks = new List<SocialLink>(SocialLinks);
-                SocialPlatformName = string.Empty;
+                SocialPlatformName = null;
                 SocialUrl = string.Empty;
                 IsNewLinkFormOpen = false;
             }

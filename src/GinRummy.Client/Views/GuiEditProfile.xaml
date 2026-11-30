@@ -93,11 +93,9 @@
                     <TextBlock x:Name="lblPlatform" Style="{StaticResource StyFieldLabel}" Margin="0,6,0,8"
                                Visibility="{Binding IsNewLinkFormOpen, Converter={StaticResource CnvBooleanToVisibility}}"
                                Text="{Binding [EditProfile_LblPlatform], Source={StaticResource PrvLocalization}}" />
-                    <!-- The database limits the name of the network to one hundred characters. -->
-                    <ctl:PixelBorder Style="{StaticResource StyGlassFieldShell}">
-                        <TextBox x:Name="txtSocialPlatformName" Style="{StaticResource StyFieldInput}" MaxLength="{Binding PlatformNameMaxLength, Mode=OneTime}"
-                                 Text="{Binding SocialPlatformName, UpdateSourceTrigger=PropertyChanged}" />
-                    </ctl:PixelBorder>
+                    <ComboBox x:Name="cmbSocialPlatformName" Style="{StaticResource StySocialPlatformBox}"
+                              ItemsSource="{Binding SocialPlatformNames}"
+                              SelectedItem="{Binding SocialPlatformName}" />
                     <TextBlock x:Name="lblSocialUrl" Style="{StaticResource StyFieldLabel}" Margin="0,16,0,8"
                                Text="{Binding [EditProfile_LblSocialUrl], Source={StaticResource PrvLocalization}}" />
                     <!-- The database limits the address to two hundred and fifty-five characters. -->

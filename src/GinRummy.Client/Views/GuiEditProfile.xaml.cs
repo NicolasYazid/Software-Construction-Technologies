@@ -24,7 +24,7 @@ namespace GinRummy.Client.Views
             _viewModel.SocialLinkRemovalRequested += HandleSocialLinkRemovalRequested;
             _viewModel.ErrorDialogRequested += HandleErrorDialogRequested;
             DataContext = _viewModel;
-            txtSocialPlatformName.IsVisibleChanged += HandleSocialPlatformNameVisibleChanged;
+            cmbSocialPlatformName.IsVisibleChanged += HandleSocialPlatformNameVisibleChanged;
         }
 
         private static string AccessToken
@@ -55,9 +55,9 @@ namespace GinRummy.Client.Views
 
         private void HandleSocialPlatformNameVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
-            if (txtSocialPlatformName.IsVisible)
+            if (cmbSocialPlatformName.IsVisible)
             {
-                txtSocialPlatformName.Focus();
+                cmbSocialPlatformName.Focus();
             }
         }
 
