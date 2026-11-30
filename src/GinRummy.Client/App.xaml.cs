@@ -17,6 +17,7 @@ using GinRummy.Client.Logging;
 using GinRummy.Client.LogInServiceReference;
 using GinRummy.Client.Models;
 using GinRummy.Client.PendingFriendRequestServiceReference;
+using GinRummy.Client.PlayerModerationServiceReference;
 using GinRummy.Client.PlayerPresenceServiceReference;
 using GinRummy.Client.PlayerProfileServiceReference;
 using GinRummy.Client.Services;
@@ -41,6 +42,7 @@ namespace GinRummy.Client
         private const string GameEndpointName = "GameService";
         private const string LeaderboardEndpointName = "LeaderboardService";
         private const string LogInEndpointName = "LogInService";
+        private const string PlayerModerationEndpointName = "PlayerModerationService";
         private const string PresenceEndpointName = "PlayerPresenceService";
         private const string PlayerProfileEndpointName = "PlayerProfileService";
         private const string SignUpEndpointName = "SignUpService";
@@ -85,6 +87,14 @@ namespace GinRummy.Client
                 () => new LeaderboardServiceClient(LeaderboardEndpointName),
                 SignedInPlayer.AccessToken,
                 _loggerFactory.CreateLogger<RankingsViewModel>());
+        }
+
+        public MessageReportCaller CreateMessageReportCaller()
+        {
+            return new MessageReportCaller(
+                SignedInPlayer ?? SignedInGuest,
+                () => new PlayerModerationServiceClient(PlayerModerationEndpointName),
+                _loggerFactory.CreateLogger<MessageReportCaller>());
         }
 
         public LogInViewModel CreateLogInViewModel()

@@ -8,6 +8,8 @@
 
         RemoveFriend,
 
+        ReportMessage,
+
         SocialLinkRemove,
 
         TwoStepDisable

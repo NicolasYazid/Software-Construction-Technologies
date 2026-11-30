@@ -220,12 +220,6 @@ namespace GinRummy.Client.ViewModels
             _chatConnection.ChatRestricted -= HandleChatRestricted;
         }
 
-        // Only the messages of other players can be reported, so the own messages open no menu.
-        public bool CanReport(PlayerMessage message)
-        {
-            return (message != null) && (message.PublicTag != _signedInPlayer.PublicTag) ? true : false;
-        }
-
         // Only the tag is needed, because the profile screen reads everything else from the server (CU-27 FA-02).
         public PlayerProfile GetOwnProfile()
         {

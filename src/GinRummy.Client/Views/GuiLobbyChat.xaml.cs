@@ -26,7 +26,9 @@ namespace GinRummy.Client.Views
         private readonly FriendshipConnection _friendshipConnection;
         private readonly LobbyFriendshipViewModel _friendshipViewModel;
         private readonly LobbyFriendChatViewModel _friendChatViewModel;
+        private readonly MessageReportCaller _messageReportCaller;
         private LobbyPlayerViewModel _friendToRemove;
+        private PlayerMessage _messageToReport;
 
         public GuiLobbyChat()
         {
@@ -49,6 +51,8 @@ namespace GinRummy.Client.Views
             _friendChatViewModel = _viewModel.FriendChat;
             _friendChatViewModel.OpenConversationChanged += HandleOpenConversationChanged;
             pnlFriendChat.DataContext = _friendChatViewModel;
+            _messageReportCaller = ((App)Application.Current).CreateMessageReportCaller();
+            pnlReportNotice.DataContext = _messageReportCaller;
 
             // The rail, the profile screen and the panel share one own profile, so a new picture shows on all of them (CU-28).
             _ownProfile = _viewModel.GetOwnProfile();
@@ -186,7 +190,25 @@ namespace GinRummy.Client.Views
         private void HandleMessageMenuOpening(object sender, ContextMenuEventArgs e)
         {
             PlayerMessage message = ((FrameworkElement)sender).DataContext as PlayerMessage;
-            e.Handled = !_viewModel.CanReport(message) ? true : false;
+            e.Handled = !_messageReportCaller.CanReport(message) ? true : false;
+        }
+
+        private void HandleReportMessageClick(object sender, RoutedEventArgs e)
+        {
+            _messageToReport = ((FrameworkElement)sender).DataContext as PlayerMessage;
+            GuiConfirmDialog confirmDialog = new GuiConfirmDialog(ConfirmDialogKind.ReportMessage);
+            confirmDialog.Closed += HandleReportMessageConfirmClosed;
+            ShowModal(confirmDialog);
+        }
+
+        private void HandleReportMessageConfirmClosed(object sender, EventArgs e)
+        {
+            if ((_messageToReport != null) && ((GuiConfirmDialog)sender).IsConfirmed)
+            {
+                _messageReportCaller.ReportMessage(_messageToReport);
+            }
+
+            _messageToReport = null;
         }
 
         private void HandleNotificationsClick(object sender, RoutedEventArgs e)

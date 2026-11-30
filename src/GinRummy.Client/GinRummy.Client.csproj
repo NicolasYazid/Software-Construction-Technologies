@@ -229,6 +229,11 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Compile>
+    <Compile Include="Connected Services\PlayerModerationServiceReference\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
     <Compile Include="Connected Services\PlayerProfileServiceReference\Reference.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -381,6 +386,7 @@
     <Compile Include="ViewModels\SignUpViewModel.cs" />
     <Compile Include="Controls\PasswordBindingCommon.cs" />
     <Compile Include="ViewModels\LobbyPlayerViewModel.cs" />
+    <Compile Include="ViewModels\MessageReportCaller.cs" />
     <Compile Include="Models\MatchPair.cs" />
     <Compile Include="ViewModels\SanctionViewModel.cs" />
     <Compile Include="ViewModels\NotificationsViewModel.cs" />
@@ -565,6 +571,16 @@
     <None Include="Connected Services\FriendRequestResponseServiceReference\service1.xsd">
       <SubType>Designer</SubType>
     </None>
+    <None Include="Connected Services\PlayerModerationServiceReference\GinRummy.Contracts.Faults.Shared.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerModerationServiceReference\service.wsdl" />
+    <None Include="Connected Services\PlayerModerationServiceReference\service.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerModerationServiceReference\service1.xsd">
+      <SubType>Designer</SubType>
+    </None>
     <None Include="Connected Services\PlayerPresenceServiceReference\GinRummy.Contracts.DataContracts.PlayerPresence.xsd">
       <SubType>Designer</SubType>
     </None>
@@ -638,6 +654,7 @@
     <WCFMetadataStorage Include="Connected Services\AccountSettingsServiceReference\" />
     <WCFMetadataStorage Include="Connected Services\PendingFriendRequestServiceReference\" />
     <WCFMetadataStorage Include="Connected Services\FriendRequestResponseServiceReference\" />
+    <WCFMetadataStorage Include="Connected Services\PlayerModerationServiceReference\" />
     <WCFMetadataStorage Include="Connected Services\PlayerProfileServiceReference\" />
     <WCFMetadataStorage Include="Connected Services\PlayerPresenceServiceReference\" />
     <WCFMetadataStorage Include="Connected Services\SignUpServiceReference\" />
@@ -788,6 +805,18 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Connected Services\LeaderboardServiceReference\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\PlayerModerationServiceReference\configuration91.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\PlayerModerationServiceReference\configuration.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\PlayerModerationServiceReference\Reference.svcmap">
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.cs</LastGenOutput>
     </None>

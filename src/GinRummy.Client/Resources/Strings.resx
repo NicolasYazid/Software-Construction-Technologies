@@ -185,6 +185,9 @@
     <value>ELIMINAR AMIGO</value>
     <comment>Encabezado de GuiConfirmDialog</comment>
   </data>
+  <data name="ConfirmDialog_LblTitleReportMessage" xml:space="preserve">
+    <value>Reportar mensaje</value>
+  </data>
   <data name="ConfirmDialog_LblTitleSocialLinkRemove" xml:space="preserve">
     <value>QUITAR ENLACE</value>
     <comment>Encabezado de GuiConfirmDialog</comment>
@@ -881,6 +884,9 @@ Tú: {0}   -   Rival: {1}</value>
     <value>Clasificación</value>
     <comment>Acciones de GuiLobbyChat</comment>
   </data>
+  <data name="LobbyChat_BtnReportConfirm" xml:space="preserve">
+    <value>Reportar</value>
+  </data>
   <data name="LobbyChat_ChallengeDeclined" xml:space="preserve">
     <value>Tu reto fue rechazado</value>
     <comment>Mensajes del sistema de GuiLobbyChat</comment>
@@ -972,6 +978,9 @@ Tú: {0}   -   Rival: {1}</value>
   <data name="LobbyChat_MniReport" xml:space="preserve">
     <value>Reportar</value>
     <comment>Menú contextual de GuiLobbyChat</comment>
+  </data>
+  <data name="LobbyChat_ReportConfirm" xml:space="preserve">
+    <value>¿Estás seguro de que quieres reportar el mensaje de este jugador?</value>
   </data>
   <data name="LobbyChat_TabEveryone" xml:space="preserve">
     <value>Todos</value>
@@ -1439,6 +1448,9 @@ Tú: {0}   -   Rival: {1}</value>
   <data name="Shared_LblOr" xml:space="preserve">
     <value>o</value>
     <comment>Contenido (compartida)</comment>
+  </data>
+  <data name="Shared_ReportSent" xml:space="preserve">
+    <value>Reporte enviado.</value>
   </data>
   <data name="Shared_TabFriends" xml:space="preserve">
     <value>Amigos</value>

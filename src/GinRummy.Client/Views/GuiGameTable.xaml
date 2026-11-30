@@ -14,6 +14,31 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="pack://application:,,,/Styles/GameTemplates.xaml" />
             </ResourceDictionary.MergedDictionaries>
+
+            <ContextMenu x:Key="CtxMessageActions" Style="{StaticResource StyPlayerMenu}"
+                         DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                <MenuItem x:Name="mniReport" Style="{StaticResource StyMessageMenuItem}"
+                          Header="{Binding [LobbyChat_MniReport], Source={StaticResource PrvLocalization}}"
+                          Click="HandleReportMessageClick">
+                    <MenuItem.Icon>
+                        <Image Source="{StaticResource IcoAlert}" Width="16" Height="16" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </ContextMenu>
+
+            <Style x:Key="StyChatMessageHost" TargetType="ListBoxItem" BasedOn="{StaticResource StyChatListItem}">
+                <Setter Property="ContextMenu" Value="{StaticResource CtxMessageActions}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Border Background="Transparent">
+                                <ContentPresenter />
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <EventSetter Event="ContextMenuOpening" Handler="HandleMessageMenuOpening" />
+            </Style>
         </ResourceDictionary>
     </Window.Resources>
 
@@ -36,6 +61,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <TextBlock x:Name="lblChat" Style="{StaticResource StyGroupHeader}" Margin="20,18,20,10"
@@ -43,9 +69,29 @@
                                   Converter={StaticResource CnvUpperCase}}" />
 
                 <ListBox x:Name="lstMessages" Grid.Row="1" Style="{StaticResource StyChatList}"
-                         ItemsSource="{Binding Messages}" ItemTemplate="{StaticResource TplMatchChatMessage}" />
+                         ItemsSource="{Binding Messages}" ItemTemplate="{StaticResource TplMatchChatMessage}"
+                         ItemContainerStyle="{StaticResource StyChatMessageHost}" />
 
-                <Border Grid.Row="2" Style="{StaticResource StyChatComposer}" Padding="14,14,14,16"
+                <ctl:PixelBorder x:Name="pnlReportNotice" Grid.Row="2" Style="{StaticResource StyLobbyStatusCard}" Margin="14,0,14,10"
+                        Visibility="{Binding HasReportNotice, Converter={StaticResource CnvBooleanToVisibility}}">
+                    <DockPanel LastChildFill="True">
+                        <Button x:Name="btnDismissReportNotice" DockPanel.Dock="Right" Style="{StaticResource StyNoticeButton}"
+                                VerticalAlignment="Center"
+                                Content="{Binding [Shared_BtnClose], Source={StaticResource PrvLocalization},
+                                          Converter={StaticResource CnvUpperCase}}"
+                                Command="{Binding DismissReportNoticeCommand}" />
+                        <TextBlock x:Name="lblReportNotice" Style="{StaticResource StyStatusTitle}" VerticalAlignment="Center">
+                            <TextBlock.Text>
+                                <MultiBinding Converter="{StaticResource CnvResourceText}">
+                                    <Binding Path="ReportNoticeKey" />
+                                    <Binding Path="CurrentCulture" Source="{StaticResource PrvLocalization}" />
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </DockPanel>
+                </ctl:PixelBorder>
+
+                <Border Grid.Row="3" Style="{StaticResource StyChatComposer}" Padding="14,14,14,16"
                         Visibility="{Binding CanWriteMessage, Converter={StaticResource CnvBooleanToVisibility}}">
                     <ctl:PixelBorder Style="{StaticResource StyPanelSearchShell}">
                         <DockPanel LastChildFill="True">

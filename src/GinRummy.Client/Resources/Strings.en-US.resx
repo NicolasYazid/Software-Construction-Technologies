@@ -168,6 +168,9 @@
   <data name="ConfirmDialog_LblTitleRemoveFriend" xml:space="preserve">
     <value>REMOVE FRIEND</value>
   </data>
+  <data name="ConfirmDialog_LblTitleReportMessage" xml:space="preserve">
+    <value>Report message</value>
+  </data>
   <data name="ConfirmDialog_LblTitleSocialLinkRemove" xml:space="preserve">
     <value>REMOVE LINK</value>
   </data>
@@ -691,6 +694,9 @@ You: {0}   -   Opponent: {1}</value>
   <data name="LobbyChat_BtnRankings" xml:space="preserve">
     <value>Leaderboard</value>
   </data>
+  <data name="LobbyChat_BtnReportConfirm" xml:space="preserve">
+    <value>Report</value>
+  </data>
   <data name="LobbyChat_ChallengeDeclined" xml:space="preserve">
     <value>Your challenge was declined</value>
   </data>
@@ -759,6 +765,9 @@ You: {0}   -   Opponent: {1}</value>
   </data>
   <data name="LobbyChat_MniReport" xml:space="preserve">
     <value>Report</value>
+  </data>
+  <data name="LobbyChat_ReportConfirm" xml:space="preserve">
+    <value>Are you sure you want to report this player's message?</value>
   </data>
   <data name="LobbyChat_TabEveryone" xml:space="preserve">
     <value>Everyone</value>
@@ -1113,6 +1122,9 @@ You: {0}   -   Opponent: {1}</value>
   </data>
   <data name="Shared_LblOr" xml:space="preserve">
     <value>or</value>
+  </data>
+  <data name="Shared_ReportSent" xml:space="preserve">
+    <value>Report sent.</value>
   </data>
   <data name="Shared_TabFriends" xml:space="preserve">
     <value>Friends</value>
