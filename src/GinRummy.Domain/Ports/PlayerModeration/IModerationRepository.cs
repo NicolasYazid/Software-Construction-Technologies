@@ -10,6 +10,10 @@ namespace GinRummy.Domain.Ports.PlayerModeration
 
         void AddReport(Report newReport);
 
+        void AddSanction(Sanction newSanction);
+
+        void AddPermanentBan(PermanentBan newPermanentBan);
+
         IList<Warning> GetWarningsOf(int playerAccountId);
 
         IList<Sanction> GetSanctionsOf(int playerAccountId);

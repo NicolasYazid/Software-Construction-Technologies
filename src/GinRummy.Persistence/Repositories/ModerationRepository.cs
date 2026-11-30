@@ -62,6 +62,18 @@ namespace GinRummy.Persistence.Repositories
                 .ToList();
         }
 
+        public void AddSanction(Sanction newSanction)
+        {
+            _context.Sanctions.Add(newSanction);
+            _context.SaveChanges();
+        }
+
+        public void AddPermanentBan(PermanentBan newPermanentBan)
+        {
+            _context.PermanentBans.Add(newPermanentBan);
+            _context.SaveChanges();
+        }
+
         public IList<Sanction> GetSanctionsOf(int playerAccountId)
         {
             return _context.Sanctions
