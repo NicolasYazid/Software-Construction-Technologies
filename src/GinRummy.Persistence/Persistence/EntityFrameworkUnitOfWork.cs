@@ -8,7 +8,6 @@ using GinRummy.Domain.Ports.Gameplay;
 using GinRummy.Domain.Ports.PlayerCareer;
 using GinRummy.Domain.Ports.PlayerModeration;
 using GinRummy.Domain.Ports.PlayerPreferences;
-using GinRummy.Domain.Ports.SocialCommunication;
 using GinRummy.Domain.Shared;
 using GinRummy.Persistence.Repositories;
 
@@ -25,7 +24,6 @@ namespace GinRummy.Persistence.Persistence
         private readonly IGuestSessionRepository _guestSessionRepository;
         private readonly IFriendshipRepository _friendshipRepository;
         private readonly IModerationRepository _moderationRepository;
-        private readonly IMessageRepository _messageRepository;
         private readonly IChallengeRepository _challengeRepository;
         private readonly IMatchRepository _matchRepository;
         private readonly IRankingRepository _rankingRepository;
@@ -42,7 +40,6 @@ namespace GinRummy.Persistence.Persistence
             _guestSessionRepository = new GuestSessionRepository(_context);
             _friendshipRepository = new FriendshipRepository(_context);
             _moderationRepository = new ModerationRepository(_context);
-            _messageRepository = new MessageRepository(_context);
             _challengeRepository = new ChallengeRepository(_context);
             _matchRepository = new MatchRepository(_context);
             _rankingRepository = new RankingRepository(_context);
@@ -81,11 +78,6 @@ namespace GinRummy.Persistence.Persistence
         public IModerationRepository ModerationRepository
         {
             get { return _moderationRepository; }
-        }
-
-        public IMessageRepository MessageRepository
-        {
-            get { return _messageRepository; }
         }
 
         public IChallengeRepository ChallengeRepository

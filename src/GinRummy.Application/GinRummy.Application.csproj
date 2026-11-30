@@ -52,12 +52,10 @@
     <Compile Include="Ports\Authentication\IEmailVerificationUseCase.cs" />
     <Compile Include="Ports\PlayerCareer\IViewLeaderboardUseCase.cs" />
     <Compile Include="Ports\Authentication\ILogInUseCase.cs" />
-    <Compile Include="Ports\PlayerModeration\IReportMessageUseCase.cs" />
     <Compile Include="Ports\PlayerCustomization\IViewPlayerProfileUseCase.cs" />
     <Compile Include="Ports\PlayerCustomization\IEditPlayerProfileUseCase.cs" />
     <Compile Include="Ports\PlayerPresence\IPlayerPresenceAnnouncer.cs" />
     <Compile Include="Ports\PlayerPresence\IPlayerPresenceOrchestrator.cs" />
-    <Compile Include="Ports\PlayerModeration\IReportedMessageSource.cs" />
     <Compile Include="Ports\SocialCommunication\ISendMessageUseCase.cs" />
     <Compile Include="Ports\Authentication\ISignUpUseCase.cs" />
     <Compile Include="Ports\Authentication\IVerifyTwoFactorLogInUseCase.cs" />
@@ -100,7 +98,6 @@
     <Compile Include="UseCases\PlayerCustomization\EditPlayerProfileUseCase.cs" />
     <Compile Include="UseCases\Authentication\EmailVerificationUseCase.cs" />
     <Compile Include="UseCases\Authentication\LogInUseCase.cs" />
-    <Compile Include="UseCases\PlayerModeration\ReportMessageUseCase.cs" />
     <Compile Include="UseCases\SocialCommunication\SendMessageUseCase.cs" />
     <Compile Include="UseCases\Authentication\SignUpUseCase.cs" />
     <Compile Include="UseCases\Authentication\VerifyTwoFactorLogInUseCase.cs" />

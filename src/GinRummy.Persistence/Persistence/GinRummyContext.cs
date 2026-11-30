@@ -144,22 +144,6 @@ namespace GinRummy.Persistence.Persistence
         }
 
         /// <summary>
-        /// Gets the Ban set.
-        /// </summary>
-        public DbSet<Ban> Bans
-        {
-            get { return Set<Ban>(); }
-        }
-
-        /// <summary>
-        /// Gets the Message set.
-        /// </summary>
-        public DbSet<Message> Messages
-        {
-            get { return Set<Message>(); }
-        }
-
-        /// <summary>
         /// Gets the ProhibitedWord set.
         /// </summary>
         public DbSet<ProhibitedWord> ProhibitedWords
@@ -181,14 +165,6 @@ namespace GinRummy.Persistence.Persistence
         public DbSet<Rank> Ranks
         {
             get { return Set<Rank>(); }
-        }
-
-        /// <summary>
-        /// Gets the ReasonBan set.
-        /// </summary>
-        public DbSet<ReasonBan> ReasonBans
-        {
-            get { return Set<ReasonBan>(); }
         }
 
         /// <summary>
@@ -239,7 +215,6 @@ namespace GinRummy.Persistence.Persistence
         /// <param name="modelBuilder">Builder EF uses to configure the model.</param>
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
-            modelBuilder.Configurations.Add(new BanConfiguration());
             modelBuilder.Configurations.Add(new ChallengeConfiguration());
             modelBuilder.Configurations.Add(new EmailConfiguration());
             modelBuilder.Configurations.Add(new FriendRequestConfiguration());
@@ -250,7 +225,6 @@ namespace GinRummy.Persistence.Persistence
             modelBuilder.Configurations.Add(new GuestSessionConfiguration());
             modelBuilder.Configurations.Add(new LocaleConfiguration());
             modelBuilder.Configurations.Add(new PermanentBanConfiguration());
-            modelBuilder.Configurations.Add(new MessageConfiguration());
             modelBuilder.Configurations.Add(new PlayerPreferencesConfiguration());
             modelBuilder.Configurations.Add(new PlayerAccountConfiguration());
             modelBuilder.Configurations.Add(new PlayerProfileConfiguration());
@@ -259,8 +233,6 @@ namespace GinRummy.Persistence.Persistence
             modelBuilder.Configurations.Add(new ProhibitedWordLocaleConfiguration());
             modelBuilder.Configurations.Add(new RankConfiguration());
             modelBuilder.Configurations.Add(new RankLocaleConfiguration());
-            modelBuilder.Configurations.Add(new ReasonBanConfiguration());
-            modelBuilder.Configurations.Add(new ReasonBanLocaleConfiguration());
             modelBuilder.Configurations.Add(new ReportConfiguration());
             modelBuilder.Configurations.Add(new SanctionConfiguration());
             modelBuilder.Configurations.Add(new SocialMediaConfiguration());
