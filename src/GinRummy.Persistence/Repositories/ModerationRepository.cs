@@ -87,6 +87,13 @@ namespace GinRummy.Persistence.Repositories
             return _context.PermanentBans.FirstOrDefault(permanentBan => permanentBan.PlayerAccountId == playerAccountId);
         }
 
+        public IList<int> GetBannedPlayerAccountIds()
+        {
+            return _context.PermanentBans
+                .Select(permanentBan => permanentBan.PlayerAccountId)
+                .ToList();
+        }
+
         /// <summary>
         /// Gets the prohibited words with the locales each one applies to.
         /// </summary>

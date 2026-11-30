@@ -58,9 +58,11 @@
     <Compile Include="Mappers\PlayerPresence\PlayerPresenceMapper.cs" />
     <Compile Include="Mappers\PlayerCustomization\PlayerProfileMapper.cs" />
     <Compile Include="Mappers\PlayerCareer\PlayerRankingMapper.cs" />
+    <Compile Include="Mappers\PlayerModeration\PlayerModerationMapper.cs" />
     <Compile Include="Notifiers\ChatMessageAnnouncer.cs" />
     <Compile Include="Notifiers\OnlinePlayers.cs" />
     <Compile Include="Notifiers\PlayerConnection.cs" />
+    <Compile Include="Notifiers\PlayerModerationAnnouncer.cs" />
     <Compile Include="Notifiers\PlayerPresenceAnnouncer.cs" />
     <Compile Include="Notifiers\WcfCallbackDispatcher.cs" />
     <Compile Include="Mappers\Authentication\SignUpFormMapper.cs" />
@@ -80,6 +82,7 @@
     <Compile Include="Services\Authentication\CallerAddressCommon.cs" />
     <Compile Include="Services\SocialCommunication\ChatMessageService.cs" />
     <Compile Include="Services\PlayerCareer\LeaderboardService.cs" />
+    <Compile Include="Services\PlayerModeration\PlayerModerationAccess.cs" />
     <Compile Include="Services\PlayerModeration\PlayerModerationService.cs" />
     <Compile Include="Services\Authentication\LogInService.cs" />
     <Compile Include="Services\PlayerPresence\PlayerPresenceService.cs" />

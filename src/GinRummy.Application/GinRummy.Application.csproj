@@ -51,6 +51,7 @@
     <Compile Include="Ports\SocialCommunication\IChatMessageAnnouncer.cs" />
     <Compile Include="Ports\Authentication\IEmailVerificationUseCase.cs" />
     <Compile Include="Ports\PlayerCareer\IViewLeaderboardUseCase.cs" />
+    <Compile Include="Ports\PlayerModeration\IPlayerModerationAnnouncer.cs" />
     <Compile Include="Ports\PlayerModeration\IReportMessageUseCase.cs" />
     <Compile Include="Ports\Authentication\ILogInUseCase.cs" />
     <Compile Include="Ports\PlayerCustomization\IViewPlayerProfileUseCase.cs" />
@@ -103,6 +104,9 @@
     <Compile Include="UseCases\Authentication\SignUpUseCase.cs" />
     <Compile Include="UseCases\Authentication\VerifyTwoFactorLogInUseCase.cs" />
     <Compile Include="UseCases\PlayerCareer\ViewLeaderboardUseCase.cs" />
+    <Compile Include="UseCases\PlayerModeration\BannedAccountTokenSigner.cs" />
+    <Compile Include="UseCases\PlayerModeration\BannedPlayerAccounts.cs" />
+    <Compile Include="UseCases\PlayerModeration\ReportConsequencesHandler.cs" />
     <Compile Include="UseCases\PlayerModeration\ReportMessageUseCase.cs" />
     <Compile Include="UseCases\PlayerModeration\ReportTimeLimits.cs" />
     <Compile Include="UseCases\PlayerCustomization\ViewedPlayerProfile.cs" />

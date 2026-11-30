@@ -28,6 +28,10 @@ namespace GinRummy.Application.UseCases.PlayerModeration
             _reportedMessageIds = new ConcurrentDictionary<Guid, bool>();
         }
 
+        public event EventHandler<Report> WarningRecorded;
+
+        public event EventHandler<PermanentBan> PermanentBanRecorded;
+
         public ReportMessageResult ReportMessage(int reporterId, Guid messageId)
         {
             ReportMessageResult reportMessageResult = ReportMessageResult.TooManyReportsPerMinute;
@@ -59,11 +63,13 @@ namespace GinRummy.Application.UseCases.PlayerModeration
 
                 if (reportMessageResult == ReportMessageResult.Accepted)
                 {
+                    Report report;
+                    PermanentBan permanentBan;
                     try
                     {
-                        Report report = CreateReport(reporterId, sentChatMessage);
+                        report = CreateReport(reporterId, sentChatMessage);
                         Warning warning = RecordReport(unitOfWork.ModerationRepository, report, reportedAt);
-                        RecordSanctionIfDue(unitOfWork.ModerationRepository, warning, sentChatMessage.Channel);
+                        permanentBan = RecordSanctionIfDue(unitOfWork.ModerationRepository, warning, sentChatMessage.Channel);
                         unitOfWork.Commit();
                     }
                     catch (Exception)
@@ -71,6 +77,12 @@ namespace GinRummy.Application.UseCases.PlayerModeration
                         bool wasReported;
                         _reportedMessageIds.TryRemove(sentChatMessage.MessageId, out wasReported);
                         throw;
+                    }
+
+                    WarningRecorded?.Invoke(this, report);
+                    if (permanentBan != null)
+                    {
+                        PermanentBanRecorded?.Invoke(this, permanentBan);
                     }
                 }
             }
@@ -134,8 +146,9 @@ namespace GinRummy.Application.UseCases.PlayerModeration
             return warning;
         }
 
-        private static void RecordSanctionIfDue(IModerationRepository moderationRepository, Warning warning, MessageChannel origin)
+        private static PermanentBan RecordSanctionIfDue(IModerationRepository moderationRepository, Warning warning, MessageChannel origin)
         {
+            PermanentBan permanentBan = null;
             int warningsCount = moderationRepository.GetWarningsOf(warning.PlayerAccountId).Count;
             if (ModerationRules.IsSanctionDue(warningsCount))
             {
@@ -146,9 +159,12 @@ namespace GinRummy.Application.UseCases.PlayerModeration
                 int sanctionsCount = sanctions.Count + 1;
                 if (ModerationRules.IsPermanentBanDue(sanctionsCount))
                 {
-                    moderationRepository.AddPermanentBan(new PermanentBan(sanction, warning.IssuedAt));
+                    permanentBan = new PermanentBan(sanction, warning.IssuedAt);
+                    moderationRepository.AddPermanentBan(permanentBan);
                 }
             }
+
+            return permanentBan;
         }
     }
 }

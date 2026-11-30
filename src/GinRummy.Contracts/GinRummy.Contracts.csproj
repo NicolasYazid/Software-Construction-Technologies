@@ -76,7 +76,10 @@
     <Compile Include="Services\PlayerPresence\IPlayerPresenceService.cs" />
     <Compile Include="Services\AccountProtection\IAccountSettingsService.cs" />
     <Compile Include="Services\PlayerCareer\ILeaderboardService.cs" />
+    <Compile Include="Services\PlayerModeration\IPlayerModerationCallback.cs" />
     <Compile Include="Services\PlayerModeration\IPlayerModerationService.cs" />
+    <Compile Include="DataContracts\PlayerModeration\PlayerModerationEvent.cs" />
+    <Compile Include="DataContracts\PlayerModeration\PlayerModerationEventKind.cs" />
     <Compile Include="DataContracts\PlayerCareer\LeaderboardType.cs" />
     <Compile Include="DataContracts\PlayerCareer\PlayerRanking.cs" />
     <Compile Include="DataContracts\PlayerCustomization\PlayerProfileDetails.cs" />
