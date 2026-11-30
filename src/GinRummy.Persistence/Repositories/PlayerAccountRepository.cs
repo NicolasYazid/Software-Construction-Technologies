@@ -209,7 +209,8 @@ namespace GinRummy.Persistence.Repositories
         }
 
         /// <summary>
-        /// Finds a player by the public tag other players see, or null when no player has it.
+        /// Finds a player by the public tag other players see, with its profile and the social links of the
+        /// profile loaded, or null when no player has it.
         /// </summary>
         /// <param name="publicTag">Public tag to search for.</param>
         /// <returns>The matching account, or null.</returns>
@@ -218,13 +219,13 @@ namespace GinRummy.Persistence.Repositories
             PlayerAccount foundAccount;
             if (_sharedContext != null)
             {
-                foundAccount = _sharedContext.PlayerAccounts.FirstOrDefault(account => account.PublicTag == publicTag);
+                foundAccount = FindByPublicTagIn(_sharedContext, publicTag);
             }
             else
             {
                 using (GinRummyContext context = new GinRummyContext(_connectionStringName))
                 {
-                    foundAccount = context.PlayerAccounts.FirstOrDefault(account => account.PublicTag == publicTag);
+                    foundAccount = FindByPublicTagIn(context, publicTag);
                 }
             }
 
@@ -328,6 +329,16 @@ namespace GinRummy.Persistence.Repositories
                 .FirstOrDefault(profile => profile.PlayerAccountId == playerAccountId);
 
             return foundProfile;
+        }
+
+        // The profile and its links are read in the same query, because the context closes before the profile is mapped.
+        private static PlayerAccount FindByPublicTagIn(GinRummyContext context, int publicTag)
+        {
+            PlayerAccount foundAccount = context.PlayerAccounts
+                .Include(account => account.PlayerProfile.SocialMediaLinks)
+                .FirstOrDefault(account => account.PublicTag == publicTag);
+
+            return foundAccount;
         }
 
         private static PlayerStats FindStatsIn(GinRummyContext context, int playerAccountId)

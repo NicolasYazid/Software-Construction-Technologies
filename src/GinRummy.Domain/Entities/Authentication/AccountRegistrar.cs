@@ -64,11 +64,10 @@ namespace GinRummy.Domain.Entities.Authentication
                 throw new ArgumentNullException(nameof(form));
             }
 
-            string email = PlayerAccount.NormalizeEmail(form.Email);
             Locale locale = ResolveLocale(unitOfWork.LocaleRepository, localeCode);
 
             string passwordHash = _passwordHasher.HashPassword(new Password(form.Password));
-            PlayerAccount newAccount = new PlayerAccount(email, passwordHash, _clock.UtcNow, form.Username);
+            PlayerAccount newAccount = new PlayerAccount(form, passwordHash, _clock.UtcNow);
             unitOfWork.PlayerAccountRepository.Add(newAccount);
 
             unitOfWork.PlayerPreferencesRepository.Add(new Entities.PlayerPreferences.PlayerPreferences(newAccount.PlayerAccountId,

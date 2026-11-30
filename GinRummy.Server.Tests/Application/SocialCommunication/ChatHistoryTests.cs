@@ -188,7 +188,8 @@ namespace GinRummy.Server.Tests.Application.SocialCommunication
         // The database assigns the identifier, so the test writes it by reflection.
         private static PlayerAccount CreatePlayerAccount(int playerAccountId, string username)
         {
-            PlayerAccount playerAccount = new PlayerAccount(username + EmailDomain, PasswordHash, s_sentAtMoment, username);
+            SignUpForm signUpForm = new SignUpForm(username + EmailDomain, username, string.Empty);
+            PlayerAccount playerAccount = new PlayerAccount(signUpForm, PasswordHash, s_sentAtMoment);
             typeof(PlayerAccount).GetProperty(nameof(PlayerAccount.PlayerAccountId)).SetValue(playerAccount, playerAccountId);
 
             return playerAccount;

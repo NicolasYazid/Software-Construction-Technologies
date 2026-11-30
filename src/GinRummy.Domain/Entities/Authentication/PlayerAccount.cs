@@ -16,14 +16,20 @@ namespace GinRummy.Domain.Entities.Authentication
 
         public const int UsernameMaxLength = 20;
 
-        public PlayerAccount(string email, string passwordHash, DateTime createdAt, string username)
+        // The password of the form is plain text, so the account keeps only the hash that is received apart.
+        public PlayerAccount(SignUpForm signUpForm, string passwordHash, DateTime createdAt)
         {
-            ValidateEmail(email);
-            ValidatePasswordHash(passwordHash);
-            ValidateUsername(username);
+            if (signUpForm == null)
+            {
+                throw new ArgumentNullException(nameof(signUpForm));
+            }
 
-            Username = username.Trim();
-            Email = NormalizeEmail(email);
+            ValidateEmail(signUpForm.Email);
+            ValidatePasswordHash(passwordHash);
+            ValidateUsername(signUpForm.Username);
+
+            Username = signUpForm.Username.Trim();
+            Email = NormalizeEmail(signUpForm.Email);
             PasswordHash = passwordHash;
             CreatedAt = createdAt;
             IsEmailVerified = false;

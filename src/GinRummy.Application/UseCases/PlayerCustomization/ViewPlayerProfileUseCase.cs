@@ -3,7 +3,6 @@
 using GinRummy.Application.Ports.PlayerCustomization;
 using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Domain.Entities.PlayerCareer;
-using GinRummy.Domain.Entities.PlayerCustomization;
 using GinRummy.Domain.Ports.PlayerCareer;
 using GinRummy.Domain.Shared;
 
@@ -36,10 +35,9 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
                 PlayerAccount playerAccount = unitOfWork.PlayerAccountRepository.FindByPublicTag(publicTag);
                 if (playerAccount != null)
                 {
-                    PlayerProfile profile = unitOfWork.PlayerAccountRepository.FindProfile(playerAccount.PlayerAccountId);
                     PlayerStats stats = unitOfWork.PlayerAccountRepository.FindStats(playerAccount.PlayerAccountId);
                     Rank rank = _rankResolver.ResolveRank(stats.Score, _rankingRepository.GetAllRanks());
-                    viewedProfile = new ViewedPlayerProfile(playerAccount, profile, stats, rank);
+                    viewedProfile = new ViewedPlayerProfile(playerAccount, stats, rank);
                 }
             }
 
