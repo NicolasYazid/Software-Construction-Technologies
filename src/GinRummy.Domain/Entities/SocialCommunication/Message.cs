@@ -73,8 +73,8 @@ namespace GinRummy.Domain.Entities.SocialCommunication
             }
 
             bool isMatchWithoutSession = (channel == MessageChannel.Match) && !matchSessionId.HasValue ? true : false;
-            bool isLobbyWithSession = (channel == MessageChannel.Lobby) && matchSessionId.HasValue ? true : false;
-            if (isMatchWithoutSession || isLobbyWithSession)
+            bool isOtherChannelWithSession = (channel != MessageChannel.Match) && matchSessionId.HasValue ? true : false;
+            if (isMatchWithoutSession || isOtherChannelWithSession)
             {
                 throw new ArgumentException("The match session must be set only for match messages.", nameof(matchSessionId));
             }
