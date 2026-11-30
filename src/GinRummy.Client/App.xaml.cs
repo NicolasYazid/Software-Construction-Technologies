@@ -89,12 +89,14 @@ namespace GinRummy.Client
                 _loggerFactory.CreateLogger<RankingsViewModel>());
         }
 
-        public MessageReportCaller CreateMessageReportCaller()
+        public PlayerModerationViewModel CreatePlayerModerationViewModel()
         {
-            return new MessageReportCaller(
-                SignedInPlayer ?? SignedInGuest,
-                () => new PlayerModerationServiceClient(PlayerModerationEndpointName),
-                _loggerFactory.CreateLogger<MessageReportCaller>());
+            LogInOutcome signedInPlayer = SignedInPlayer ?? SignedInGuest;
+            PlayerModerationConnection playerModerationConnection = new PlayerModerationConnection(
+                callbackContext => new PlayerModerationServiceClient(callbackContext, PlayerModerationEndpointName),
+                _loggerFactory.CreateLogger<PlayerModerationConnection>());
+            MessageReportCaller messageReportCaller = new MessageReportCaller(signedInPlayer, playerModerationConnection);
+            return new PlayerModerationViewModel(playerModerationConnection, messageReportCaller, signedInPlayer);
         }
 
         public LogInViewModel CreateLogInViewModel()

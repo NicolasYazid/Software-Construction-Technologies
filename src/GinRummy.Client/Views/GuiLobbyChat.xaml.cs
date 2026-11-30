@@ -26,6 +26,7 @@ namespace GinRummy.Client.Views
         private readonly FriendshipConnection _friendshipConnection;
         private readonly LobbyFriendshipViewModel _friendshipViewModel;
         private readonly LobbyFriendChatViewModel _friendChatViewModel;
+        private readonly PlayerModerationViewModel _playerModerationViewModel;
         private readonly MessageReportCaller _messageReportCaller;
         private LobbyPlayerViewModel _friendToRemove;
         private PlayerMessage _messageToReport;
@@ -51,7 +52,10 @@ namespace GinRummy.Client.Views
             _friendChatViewModel = _viewModel.FriendChat;
             _friendChatViewModel.OpenConversationChanged += HandleOpenConversationChanged;
             pnlFriendChat.DataContext = _friendChatViewModel;
-            _messageReportCaller = ((App)Application.Current).CreateMessageReportCaller();
+            _playerModerationViewModel = ((App)Application.Current).CreatePlayerModerationViewModel();
+            _playerModerationViewModel.AccountBanned += HandleAccountBanned;
+            pnlWarningNotice.DataContext = _playerModerationViewModel;
+            _messageReportCaller = _playerModerationViewModel.MessageReportCaller;
             pnlReportNotice.DataContext = _messageReportCaller;
 
             // The rail, the profile screen and the panel share one own profile, so a new picture shows on all of them (CU-28).
@@ -70,6 +74,7 @@ namespace GinRummy.Client.Views
             _viewModel.StartChat();
             _challengeViewModel.Start();
             _friendshipViewModel.Start();
+            _playerModerationViewModel.Start();
             _ownProfileViewModel.LoadProfile(((App)Application.Current).SignedInPlayer.AccessToken);
         }
 
@@ -99,7 +104,7 @@ namespace GinRummy.Client.Views
 
         private void HandleRoundStarted(object sender, GameTableViewModel table)
         {
-            GuiGameTable gameTable = new GuiGameTable(table, _viewModel.MatchChat);
+            GuiGameTable gameTable = new GuiGameTable(table, _viewModel.MatchChat, _playerModerationViewModel);
             gameTable.Closed += HandleGameTableClosed;
             OpenOver(gameTable);
         }
@@ -121,6 +126,12 @@ namespace GinRummy.Client.Views
         private void HandleSessionExpiredDialogClosed(object sender, EventArgs e)
         {
             Close();
+            ((App)Application.Current).ForgetSignedInPlayer();
+        }
+
+        private void HandleAccountBanned(object sender, AccountRestriction restriction)
+        {
+            ReturnToMenuWith(AccountRestrictionScreenCommon.CreateScreen(restriction));
             ((App)Application.Current).ForgetSignedInPlayer();
         }
 
@@ -252,6 +263,8 @@ namespace GinRummy.Client.Views
             _viewModel.StopChat();
             _challengeViewModel.Stop();
             _friendshipViewModel.Stop();
+            _playerModerationViewModel.Stop();
+            _playerModerationViewModel.AccountBanned -= HandleAccountBanned;
             _friendshipViewModel.FriendshipCreated -= HandleFriendshipCreated;
             _friendshipViewModel.FriendRequestDeclined -= HandleFriendRequestDeclined;
             _friendshipViewModel.FriendRemoved -= HandleFriendRemoved;

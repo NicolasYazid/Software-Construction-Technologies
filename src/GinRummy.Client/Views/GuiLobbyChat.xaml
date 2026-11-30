@@ -306,6 +306,27 @@
                         </DockPanel>
                     </ctl:PixelBorder>
 
+                    <ctl:PixelBorder x:Name="pnlWarningNotice" Style="{StaticResource StyLobbyStatusCard}"
+                            Visibility="{Binding HasWarningNotice, Converter={StaticResource CnvBooleanToVisibility}}">
+                        <DockPanel LastChildFill="True">
+                            <Button x:Name="btnDismissWarningNotice" DockPanel.Dock="Right" Style="{StaticResource StyNoticeButton}"
+                                    VerticalAlignment="Center"
+                                    Content="{Binding [Shared_BtnClose], Source={StaticResource PrvLocalization},
+                                              Converter={StaticResource CnvUpperCase}}"
+                                    Command="{Binding DismissWarningNoticeCommand}" />
+                            <TextBlock x:Name="lblWarningNotice" Style="{StaticResource StyStatusTitle}" VerticalAlignment="Center">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource CnvResourceText}">
+                                        <Binding Path="WarningNoticeKey" />
+                                        <Binding Path="CurrentCulture" Source="{StaticResource PrvLocalization}" />
+                                        <Binding Path="WarningSentAt" />
+                                        <Binding Path="WarningContent" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </DockPanel>
+                    </ctl:PixelBorder>
+
                     <ctl:PixelBorder x:Name="pnlReportNotice" Style="{StaticResource StyLobbyStatusCard}"
                             Visibility="{Binding HasReportNotice, Converter={StaticResource CnvBooleanToVisibility}}">
                         <DockPanel LastChildFill="True">

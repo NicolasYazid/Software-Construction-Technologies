@@ -17,6 +17,7 @@ namespace GinRummy.Client.Views
     {
         private readonly LobbyChatViewModel _viewModel;
         private readonly LobbyChallengeViewModel _challengeViewModel;
+        private readonly PlayerModerationViewModel _playerModerationViewModel;
 
         public GuiGuestLobby()
         {
@@ -28,6 +29,7 @@ namespace GinRummy.Client.Views
             _challengeViewModel.RoundStarted += HandleRoundStarted;
             _challengeViewModel.SessionExpired += HandleSessionExpired;
             pnlChallenges.DataContext = _challengeViewModel;
+            _playerModerationViewModel = ((App)Application.Current).CreatePlayerModerationViewModel();
             Loaded += HandleScreenLoaded;
             Closed += HandleScreenClosed;
         }
@@ -61,7 +63,7 @@ namespace GinRummy.Client.Views
 
         private void HandleRoundStarted(object sender, GameTableViewModel table)
         {
-            GuiGameTable gameTable = new GuiGameTable(table, _viewModel.MatchChat);
+            GuiGameTable gameTable = new GuiGameTable(table, _viewModel.MatchChat, _playerModerationViewModel);
             gameTable.Closed += HandleGameTableClosed;
             OpenOver(gameTable);
         }

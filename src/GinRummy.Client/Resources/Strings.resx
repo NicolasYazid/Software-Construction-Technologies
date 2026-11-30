@@ -1065,6 +1065,9 @@ Tú: {0}   -   Rival: {1}</value>
   <data name="Moderation_SanctionReason" xml:space="preserve">
     <value>Lenguaje ofensivo</value>
   </data>
+  <data name="Moderation_WarningNotice" xml:space="preserve">
+    <value>Aviso: has recibido una advertencia por haber escrito el siguiente mensaje el día {0:d} a las {0:t}: "{1}". Recuerda que puedes ser reportado por otros jugadores, sé más cuidadoso la próxima vez.</value>
+  </data>
   <data name="NewPassword_BtnUpdate" xml:space="preserve">
     <value>Actualizar contraseña</value>
     <comment>Acciones de GuiNewPassword</comment>

@@ -72,9 +72,139 @@ namespace GinRummy.Client.PlayerModerationServiceReference {
         MessageNotFound = 2,
     }
     
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="PlayerModerationEvent", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.PlayerMo" +
+        "deration")]
+    [System.SerializableAttribute()]
+    public partial class PlayerModerationEvent : object, System.Runtime.Serialization.IExtensibleDataObject, System.ComponentModel.INotifyPropertyChanged {
+        
+        [System.NonSerializedAttribute()]
+        private System.Runtime.Serialization.ExtensionDataObject extensionDataField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string BanMessageKeyField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string BanReasonKeyField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private System.DateTime MessageSentAtField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private GinRummy.Client.PlayerModerationServiceReference.PlayerModerationEventKind PlayerModerationEventKindField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string ReportedContentField;
+        
+        [global::System.ComponentModel.BrowsableAttribute(false)]
+        public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
+            get {
+                return this.extensionDataField;
+            }
+            set {
+                this.extensionDataField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string BanMessageKey {
+            get {
+                return this.BanMessageKeyField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.BanMessageKeyField, value) != true)) {
+                    this.BanMessageKeyField = value;
+                    this.RaisePropertyChanged("BanMessageKey");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string BanReasonKey {
+            get {
+                return this.BanReasonKeyField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.BanReasonKeyField, value) != true)) {
+                    this.BanReasonKeyField = value;
+                    this.RaisePropertyChanged("BanReasonKey");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public System.DateTime MessageSentAt {
+            get {
+                return this.MessageSentAtField;
+            }
+            set {
+                if ((this.MessageSentAtField.Equals(value) != true)) {
+                    this.MessageSentAtField = value;
+                    this.RaisePropertyChanged("MessageSentAt");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public GinRummy.Client.PlayerModerationServiceReference.PlayerModerationEventKind PlayerModerationEventKind {
+            get {
+                return this.PlayerModerationEventKindField;
+            }
+            set {
+                if ((this.PlayerModerationEventKindField.Equals(value) != true)) {
+                    this.PlayerModerationEventKindField = value;
+                    this.RaisePropertyChanged("PlayerModerationEventKind");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string ReportedContent {
+            get {
+                return this.ReportedContentField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.ReportedContentField, value) != true)) {
+                    this.ReportedContentField = value;
+                    this.RaisePropertyChanged("ReportedContent");
+                }
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName) {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null)) {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.Runtime.Serialization", "4.0.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="PlayerModerationEventKind", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.DataContracts.PlayerMo" +
+        "deration")]
+    public enum PlayerModerationEventKind : int {
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        WarningReceived = 0,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        AccountBanned = 1,
+    }
+    
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    [System.ServiceModel.ServiceContractAttribute(ConfigurationName="PlayerModerationServiceReference.IPlayerModerationService")]
+    [System.ServiceModel.ServiceContractAttribute(ConfigurationName="PlayerModerationServiceReference.IPlayerModerationService", CallbackContract=typeof(GinRummy.Client.PlayerModerationServiceReference.IPlayerModerationServiceCallback), SessionMode=System.ServiceModel.SessionMode.Required)]
     public interface IPlayerModerationService {
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerModerationService/SubscribeToPlayerModeration", ReplyAction="http://tempuri.org/IPlayerModerationService/SubscribeToPlayerModerationResponse")]
+        [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.PlayerModerationServiceReference.ServiceFault), Action="http://tempuri.org/IPlayerModerationService/SubscribeToPlayerModerationServiceFau" +
+            "ltFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
+        void SubscribeToPlayerModeration(string accessToken);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerModerationService/SubscribeToPlayerModeration", ReplyAction="http://tempuri.org/IPlayerModerationService/SubscribeToPlayerModerationResponse")]
+        System.Threading.Tasks.Task SubscribeToPlayerModerationAsync(string accessToken);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerModerationService/ReportMessage", ReplyAction="http://tempuri.org/IPlayerModerationService/ReportMessageResponse")]
         [System.ServiceModel.FaultContractAttribute(typeof(GinRummy.Client.PlayerModerationServiceReference.ServiceFault), Action="http://tempuri.org/IPlayerModerationService/ReportMessageServiceFaultFault", Name="ServiceFault", Namespace="http://schemas.datacontract.org/2004/07/GinRummy.Contracts.Faults.Shared")]
@@ -82,6 +212,19 @@ namespace GinRummy.Client.PlayerModerationServiceReference {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPlayerModerationService/ReportMessage", ReplyAction="http://tempuri.org/IPlayerModerationService/ReportMessageResponse")]
         System.Threading.Tasks.Task ReportMessageAsync(string accessToken, System.Guid messageId);
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IPlayerModerationService/UnsubscribeFromPlayerModeration")]
+        void UnsubscribeFromPlayerModeration();
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IPlayerModerationService/UnsubscribeFromPlayerModeration")]
+        System.Threading.Tasks.Task UnsubscribeFromPlayerModerationAsync();
+    }
+    
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
+    public interface IPlayerModerationServiceCallback {
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IPlayerModerationService/OnPlayerModerationEvent")]
+        void OnPlayerModerationEvent(GinRummy.Client.PlayerModerationServiceReference.PlayerModerationEvent playerModerationEvent);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
@@ -90,25 +233,34 @@ namespace GinRummy.Client.PlayerModerationServiceReference {
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]
-    public partial class PlayerModerationServiceClient : System.ServiceModel.ClientBase<GinRummy.Client.PlayerModerationServiceReference.IPlayerModerationService>, GinRummy.Client.PlayerModerationServiceReference.IPlayerModerationService {
+    public partial class PlayerModerationServiceClient : System.ServiceModel.DuplexClientBase<GinRummy.Client.PlayerModerationServiceReference.IPlayerModerationService>, GinRummy.Client.PlayerModerationServiceReference.IPlayerModerationService {
         
-        public PlayerModerationServiceClient() {
+        public PlayerModerationServiceClient(System.ServiceModel.InstanceContext callbackInstance) : 
+                base(callbackInstance) {
         }
         
-        public PlayerModerationServiceClient(string endpointConfigurationName) : 
-                base(endpointConfigurationName) {
+        public PlayerModerationServiceClient(System.ServiceModel.InstanceContext callbackInstance, string endpointConfigurationName) : 
+                base(callbackInstance, endpointConfigurationName) {
         }
         
-        public PlayerModerationServiceClient(string endpointConfigurationName, string remoteAddress) : 
-                base(endpointConfigurationName, remoteAddress) {
+        public PlayerModerationServiceClient(System.ServiceModel.InstanceContext callbackInstance, string endpointConfigurationName, string remoteAddress) : 
+                base(callbackInstance, endpointConfigurationName, remoteAddress) {
         }
         
-        public PlayerModerationServiceClient(string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
-                base(endpointConfigurationName, remoteAddress) {
+        public PlayerModerationServiceClient(System.ServiceModel.InstanceContext callbackInstance, string endpointConfigurationName, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(callbackInstance, endpointConfigurationName, remoteAddress) {
         }
         
-        public PlayerModerationServiceClient(System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
-                base(binding, remoteAddress) {
+        public PlayerModerationServiceClient(System.ServiceModel.InstanceContext callbackInstance, System.ServiceModel.Channels.Binding binding, System.ServiceModel.EndpointAddress remoteAddress) : 
+                base(callbackInstance, binding, remoteAddress) {
+        }
+        
+        public void SubscribeToPlayerModeration(string accessToken) {
+            base.Channel.SubscribeToPlayerModeration(accessToken);
+        }
+        
+        public System.Threading.Tasks.Task SubscribeToPlayerModerationAsync(string accessToken) {
+            return base.Channel.SubscribeToPlayerModerationAsync(accessToken);
         }
         
         public void ReportMessage(string accessToken, System.Guid messageId) {
@@ -117,6 +269,14 @@ namespace GinRummy.Client.PlayerModerationServiceReference {
         
         public System.Threading.Tasks.Task ReportMessageAsync(string accessToken, System.Guid messageId) {
             return base.Channel.ReportMessageAsync(accessToken, messageId);
+        }
+        
+        public void UnsubscribeFromPlayerModeration() {
+            base.Channel.UnsubscribeFromPlayerModeration();
+        }
+        
+        public System.Threading.Tasks.Task UnsubscribeFromPlayerModerationAsync() {
+            return base.Channel.UnsubscribeFromPlayerModerationAsync();
         }
     }
 }

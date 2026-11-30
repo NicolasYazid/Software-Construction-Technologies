@@ -31,11 +31,15 @@ namespace GinRummy.Client.Views
 
         private readonly GameTableViewModel _viewModel;
         private readonly MatchChatViewModel _matchChat;
+        private readonly PlayerModerationViewModel _playerModerationViewModel;
         private readonly MessageReportCaller _messageReportCaller;
         private GuiReconnecting _reconnecting;
         private PlayerMessage _messageToReport;
 
-        public GuiGameTable(GameTableViewModel viewModel, MatchChatViewModel matchChat)
+        public GuiGameTable(
+            GameTableViewModel viewModel,
+            MatchChatViewModel matchChat,
+            PlayerModerationViewModel playerModerationViewModel)
         {
             InitializeComponent();
             _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
@@ -52,7 +56,10 @@ namespace GinRummy.Client.Views
             lstStock.ItemsSource = s_stockTopCard;
             DataContext = _viewModel;
             pnlMatchChat.DataContext = _matchChat;
-            _messageReportCaller = ((App)Application.Current).CreateMessageReportCaller();
+            _playerModerationViewModel = playerModerationViewModel
+                ?? throw new ArgumentNullException(nameof(playerModerationViewModel));
+            pnlWarningNotice.DataContext = _playerModerationViewModel;
+            _messageReportCaller = _playerModerationViewModel.MessageReportCaller;
             pnlReportNotice.DataContext = _messageReportCaller;
             Loaded += HandleScreenLoaded;
             Closed += HandleScreenClosed;

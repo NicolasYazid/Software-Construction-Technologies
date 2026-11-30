@@ -387,6 +387,7 @@
     <Compile Include="Controls\PasswordBindingCommon.cs" />
     <Compile Include="ViewModels\LobbyPlayerViewModel.cs" />
     <Compile Include="ViewModels\MessageReportCaller.cs" />
+    <Compile Include="ViewModels\PlayerModerationViewModel.cs" />
     <Compile Include="Models\MatchPair.cs" />
     <Compile Include="ViewModels\SanctionViewModel.cs" />
     <Compile Include="ViewModels\NotificationsViewModel.cs" />
@@ -405,6 +406,7 @@
     <Compile Include="Services\DirectDuelConnection.cs" />
     <Compile Include="Services\FriendRequestResponseConnection.cs" />
     <Compile Include="Services\FriendshipConnection.cs" />
+    <Compile Include="Services\PlayerModerationConnection.cs" />
     <Compile Include="Services\PendingFriendRequestsConnection.cs" />
     <Compile Include="Services\GameConnection.cs" />
     <Compile Include="Services\PlayerPresenceMonitor.cs" />

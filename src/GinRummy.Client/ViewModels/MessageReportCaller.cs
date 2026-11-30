@@ -1,12 +1,10 @@
 ﻿using System;
-using System.ServiceModel;
 using System.Windows.Input;
 
 using GinRummy.Client.ChatMessageServiceReference;
 using GinRummy.Client.LogInServiceReference;
 using GinRummy.Client.Mvvm;
-using GinRummy.Client.PlayerModerationServiceReference;
-using Microsoft.Extensions.Logging;
+using GinRummy.Client.Services;
 
 namespace GinRummy.Client.ViewModels
 {
@@ -17,19 +15,14 @@ namespace GinRummy.Client.ViewModels
         private const int GuestPlayerAccountId = 0;
 
         private readonly LogInOutcome _signedInPlayer;
-        private readonly Func<IPlayerModerationService> _playerModerationServiceFactory;
-        private readonly ILogger<MessageReportCaller> _logger;
+        private readonly PlayerModerationConnection _playerModerationConnection;
         private string _reportNoticeKey;
 
-        public MessageReportCaller(
-            LogInOutcome signedInPlayer,
-            Func<IPlayerModerationService> playerModerationServiceFactory,
-            ILogger<MessageReportCaller> logger)
+        public MessageReportCaller(LogInOutcome signedInPlayer, PlayerModerationConnection playerModerationConnection)
         {
             _signedInPlayer = signedInPlayer ?? throw new ArgumentNullException(nameof(signedInPlayer));
-            _playerModerationServiceFactory = playerModerationServiceFactory
-                ?? throw new ArgumentNullException(nameof(playerModerationServiceFactory));
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _playerModerationConnection = playerModerationConnection
+                ?? throw new ArgumentNullException(nameof(playerModerationConnection));
             DismissReportNoticeCommand = new RelayCommand(() => ReportNoticeKey = null);
         }
 
@@ -67,28 +60,9 @@ namespace GinRummy.Client.ViewModels
             }
 
             string reportNoticeKey = ServiceUnavailableKey;
-            IPlayerModerationService playerModerationService = _playerModerationServiceFactory();
-            ICommunicationObject communicationObject = (ICommunicationObject)playerModerationService;
-            try
+            if (_playerModerationConnection.ReportMessage(_signedInPlayer.AccessToken, message.MessageId))
             {
-                playerModerationService.ReportMessage(_signedInPlayer.AccessToken, message.MessageId);
-                communicationObject.Close();
                 reportNoticeKey = ReportSentKey;
-            }
-            catch (FaultException ex)
-            {
-                communicationObject.Abort();
-                _logger.LogError(ex, "The server could not record the report of a message.");
-            }
-            catch (CommunicationException ex)
-            {
-                communicationObject.Abort();
-                _logger.LogError(ex, "The moderation service could not be reached to report a message.");
-            }
-            catch (TimeoutException ex)
-            {
-                communicationObject.Abort();
-                _logger.LogError(ex, "The moderation service timed out while reporting a message.");
             }
 
             ReportNoticeKey = reportNoticeKey;

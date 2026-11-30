@@ -835,6 +835,9 @@ You: {0}   -   Opponent: {1}</value>
   <data name="Moderation_SanctionReason" xml:space="preserve">
     <value>Offensive language</value>
   </data>
+  <data name="Moderation_WarningNotice" xml:space="preserve">
+    <value>Notice: You have received a warning for posting the following message on {0:d} at {0:t}: "{1}". Please remember that you can be reported by other players; be more careful next time.</value>
+  </data>
   <data name="NewPassword_BtnUpdate" xml:space="preserve">
     <value>Update password</value>
   </data>

@@ -72,24 +72,47 @@
                          ItemsSource="{Binding Messages}" ItemTemplate="{StaticResource TplMatchChatMessage}"
                          ItemContainerStyle="{StaticResource StyChatMessageHost}" />
 
-                <ctl:PixelBorder x:Name="pnlReportNotice" Grid.Row="2" Style="{StaticResource StyLobbyStatusCard}" Margin="14,0,14,10"
-                        Visibility="{Binding HasReportNotice, Converter={StaticResource CnvBooleanToVisibility}}">
-                    <DockPanel LastChildFill="True">
-                        <Button x:Name="btnDismissReportNotice" DockPanel.Dock="Right" Style="{StaticResource StyNoticeButton}"
-                                VerticalAlignment="Center"
-                                Content="{Binding [Shared_BtnClose], Source={StaticResource PrvLocalization},
-                                          Converter={StaticResource CnvUpperCase}}"
-                                Command="{Binding DismissReportNoticeCommand}" />
-                        <TextBlock x:Name="lblReportNotice" Style="{StaticResource StyStatusTitle}" VerticalAlignment="Center">
-                            <TextBlock.Text>
-                                <MultiBinding Converter="{StaticResource CnvResourceText}">
-                                    <Binding Path="ReportNoticeKey" />
-                                    <Binding Path="CurrentCulture" Source="{StaticResource PrvLocalization}" />
-                                </MultiBinding>
-                            </TextBlock.Text>
-                        </TextBlock>
-                    </DockPanel>
-                </ctl:PixelBorder>
+                <StackPanel Grid.Row="2">
+                    <ctl:PixelBorder x:Name="pnlWarningNotice" Style="{StaticResource StyLobbyStatusCard}" Margin="14,0,14,10"
+                            Visibility="{Binding HasWarningNotice, Converter={StaticResource CnvBooleanToVisibility}}">
+                        <DockPanel LastChildFill="True">
+                            <Button x:Name="btnDismissWarningNotice" DockPanel.Dock="Right" Style="{StaticResource StyNoticeButton}"
+                                    VerticalAlignment="Center"
+                                    Content="{Binding [Shared_BtnClose], Source={StaticResource PrvLocalization},
+                                              Converter={StaticResource CnvUpperCase}}"
+                                    Command="{Binding DismissWarningNoticeCommand}" />
+                            <TextBlock x:Name="lblWarningNotice" Style="{StaticResource StyStatusTitle}" VerticalAlignment="Center">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource CnvResourceText}">
+                                        <Binding Path="WarningNoticeKey" />
+                                        <Binding Path="CurrentCulture" Source="{StaticResource PrvLocalization}" />
+                                        <Binding Path="WarningSentAt" />
+                                        <Binding Path="WarningContent" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </DockPanel>
+                    </ctl:PixelBorder>
+
+                    <ctl:PixelBorder x:Name="pnlReportNotice" Style="{StaticResource StyLobbyStatusCard}" Margin="14,0,14,10"
+                            Visibility="{Binding HasReportNotice, Converter={StaticResource CnvBooleanToVisibility}}">
+                        <DockPanel LastChildFill="True">
+                            <Button x:Name="btnDismissReportNotice" DockPanel.Dock="Right" Style="{StaticResource StyNoticeButton}"
+                                    VerticalAlignment="Center"
+                                    Content="{Binding [Shared_BtnClose], Source={StaticResource PrvLocalization},
+                                              Converter={StaticResource CnvUpperCase}}"
+                                    Command="{Binding DismissReportNoticeCommand}" />
+                            <TextBlock x:Name="lblReportNotice" Style="{StaticResource StyStatusTitle}" VerticalAlignment="Center">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource CnvResourceText}">
+                                        <Binding Path="ReportNoticeKey" />
+                                        <Binding Path="CurrentCulture" Source="{StaticResource PrvLocalization}" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </DockPanel>
+                    </ctl:PixelBorder>
+                </StackPanel>
 
                 <Border Grid.Row="3" Style="{StaticResource StyChatComposer}" Padding="14,14,14,16"
                         Visibility="{Binding CanWriteMessage, Converter={StaticResource CnvBooleanToVisibility}}">
