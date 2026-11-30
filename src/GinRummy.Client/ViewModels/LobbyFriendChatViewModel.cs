@@ -34,7 +34,6 @@ namespace GinRummy.Client.ViewModels
             _messageDraft = string.Empty;
             SendMessageCommand = new RelayCommand(SendMessage);
             CloseCommand = new RelayCommand(Close);
-            _chatConnection.ChatRestricted += HandleChatRestricted;
         }
 
         public event EventHandler UnreadMessagesChanged;
@@ -129,15 +128,21 @@ namespace GinRummy.Client.ViewModels
             }
         }
 
-        public bool HasUnreadMessages(int? friendPublicTag)
-        {
-            return friendPublicTag.HasValue && _friendTagsWithUnreadMessages.Contains(friendPublicTag.Value) ? true : false;
-        }
-
-        private void HandleChatRestricted(object sender, ChatAccessOutcome access)
+        public void BlockWriting()
         {
             _isRestricted = true;
             OnPropertyChanged(nameof(CanWriteMessage));
+        }
+
+        public void UnblockWriting()
+        {
+            _isRestricted = false;
+            OnPropertyChanged(nameof(CanWriteMessage));
+        }
+
+        public bool HasUnreadMessages(int? friendPublicTag)
+        {
+            return friendPublicTag.HasValue && _friendTagsWithUnreadMessages.Contains(friendPublicTag.Value) ? true : false;
         }
 
         private void SendMessage()

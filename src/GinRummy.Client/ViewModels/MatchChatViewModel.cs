@@ -17,7 +17,10 @@ namespace GinRummy.Client.ViewModels
         private readonly ChatMessageConnection _chatConnection;
         private readonly LogInOutcome _signedInPlayer;
         private string _messageDraft;
-        private bool _isRestricted;
+        private bool _isWritingBlocked;
+        private string _banReasonKey;
+        private string _banMessageKey;
+        private CountdownViewModel _banCountdown;
 
         public MatchChatViewModel(ChatMessageConnection chatConnection, LogInOutcome signedInPlayer)
         {
@@ -26,16 +29,60 @@ namespace GinRummy.Client.ViewModels
             _messageDraft = string.Empty;
             Messages = new ObservableCollection<PlayerMessage>();
             SendMessageCommand = new RelayCommand(SendMessage);
-            _chatConnection.ChatRestricted += HandleChatRestricted;
         }
 
         public ObservableCollection<PlayerMessage> Messages { get; private set; }
         public ICommand SendMessageCommand { get; private set; }
 
-        // A guest has no account and a sanctioned player cannot write, so the table of either leaves out the field to write.
+        public bool IsRegisteredPlayer
+        {
+            get { return _signedInPlayer.PlayerAccountId > 0 ? true : false; }
+        }
+
         public bool CanWriteMessage
         {
-            get { return (_signedInPlayer.PlayerAccountId > 0) && !_isRestricted ? true : false; }
+            get { return IsRegisteredPlayer && !_isWritingBlocked ? true : false; }
+        }
+
+        public bool IsWritingBlocked
+        {
+            get { return _isWritingBlocked; }
+            private set
+            {
+                _isWritingBlocked = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(CanWriteMessage));
+            }
+        }
+
+        public string BanReasonKey
+        {
+            get { return _banReasonKey; }
+            private set
+            {
+                _banReasonKey = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public string BanMessageKey
+        {
+            get { return _banMessageKey; }
+            private set
+            {
+                _banMessageKey = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public CountdownViewModel BanCountdown
+        {
+            get { return _banCountdown; }
+            private set
+            {
+                _banCountdown = value;
+                OnPropertyChanged();
+            }
         }
 
         public string MessageDraft
@@ -68,16 +115,23 @@ namespace GinRummy.Client.ViewModels
             MessageDraft = string.Empty;
         }
 
-        private void HandleChatRestricted(object sender, ChatAccessOutcome access)
+        public void BlockWriting(string banReasonKey, string banMessageKey, CountdownViewModel banCountdown)
         {
-            _isRestricted = true;
-            OnPropertyChanged(nameof(CanWriteMessage));
+            BanReasonKey = banReasonKey;
+            BanMessageKey = banMessageKey;
+            BanCountdown = banCountdown ?? throw new ArgumentNullException(nameof(banCountdown));
+            IsWritingBlocked = true;
+        }
+
+        public void UnblockWriting()
+        {
+            IsWritingBlocked = false;
         }
 
         private void SendMessage()
         {
             string content = _messageDraft.Trim();
-            if (content.Length > 0)
+            if (CanWriteMessage && (content.Length > 0))
             {
                 MessageToSend message = new MessageToSend();
                 message.Destination = MessageDestination.Match;

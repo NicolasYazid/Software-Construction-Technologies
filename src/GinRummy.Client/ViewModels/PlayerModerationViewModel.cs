@@ -31,6 +31,8 @@ namespace GinRummy.Client.ViewModels
             DismissWarningNoticeCommand = new RelayCommand(() => WarningNoticeKey = null);
         }
 
+        public event EventHandler<PlayerModerationEvent> SanctionReceived;
+
         public event EventHandler<AccountRestriction> AccountBanned;
 
         public ICommand DismissWarningNoticeCommand { get; private set; }
@@ -90,6 +92,9 @@ namespace GinRummy.Client.ViewModels
             {
                 case PlayerModerationEventKind.WarningReceived:
                     ShowWarningNotice(playerModerationEvent);
+                    break;
+                case PlayerModerationEventKind.SanctionReceived:
+                    SanctionReceived?.Invoke(this, playerModerationEvent);
                     break;
                 case PlayerModerationEventKind.AccountBanned:
                     AccountBanned?.Invoke(

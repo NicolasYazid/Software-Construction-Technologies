@@ -7,16 +7,12 @@ using System.Windows.Threading;
 using GinRummy.Client.ChatMessageServiceReference;
 using GinRummy.Client.Controls;
 using GinRummy.Client.Models;
+using GinRummy.Client.PlayerModerationServiceReference;
 using GinRummy.Client.Services;
 using GinRummy.Client.ViewModels;
 
 namespace GinRummy.Client.Views
 {
-    /// <summary>
-    /// Lobby of a registered player (P11). Hosts the chat of CU-17 and the challenges of CU-23,
-    /// CU-24 and CU-25, and holds the panel of players from which CU-10, CU-11, CU-12, CU-16 and
-    /// CU-27 start.
-    /// </summary>
     public partial class GuiLobbyChat : GuiWindowBase
     {
         private readonly LobbyChatViewModel _viewModel;
@@ -53,12 +49,12 @@ namespace GinRummy.Client.Views
             _friendChatViewModel.OpenConversationChanged += HandleOpenConversationChanged;
             pnlFriendChat.DataContext = _friendChatViewModel;
             _playerModerationViewModel = ((App)Application.Current).CreatePlayerModerationViewModel();
+            _playerModerationViewModel.SanctionReceived += HandleSanctionReceived;
             _playerModerationViewModel.AccountBanned += HandleAccountBanned;
             pnlWarningNotice.DataContext = _playerModerationViewModel;
             _messageReportCaller = _playerModerationViewModel.MessageReportCaller;
             pnlReportNotice.DataContext = _messageReportCaller;
 
-            // The rail, the profile screen and the panel share one own profile, so a new picture shows on all of them (CU-28).
             _ownProfile = _viewModel.GetOwnProfile();
             _ownProfileViewModel = ((App)Application.Current).CreatePlayerProfileViewModel(_ownProfile);
             imgMyProfilePicture.DataContext = _ownProfileViewModel;
@@ -66,7 +62,6 @@ namespace GinRummy.Client.Views
             Closed += HandleScreenClosed;
         }
 
-        // The follow-up of the players starts once the window is on screen, because a failure opens the error dialog over it.
         private void HandleScreenLoaded(object sender, RoutedEventArgs e)
         {
             ScrollToLatestEntry();
@@ -91,8 +86,6 @@ namespace GinRummy.Client.Views
             ShowModal(new GuiErrorDialog(ErrorDialogKind.ServiceUnavailable));
         }
 
-        // A context menu lives outside the visual tree of the window, so its items cannot bind to the commands of the lobby.
-        // Each item hands the row it was opened on to the command instead.
         private void HandleChallengeClick(object sender, RoutedEventArgs e)
         {
             LobbyPlayerViewModel player = GetMenuPlayer(sender);
@@ -127,6 +120,11 @@ namespace GinRummy.Client.Views
         {
             Close();
             ((App)Application.Current).ForgetSignedInPlayer();
+        }
+
+        private void HandleSanctionReceived(object sender, PlayerModerationEvent playerModerationEvent)
+        {
+            _viewModel.ApplySanction(playerModerationEvent);
         }
 
         private void HandleAccountBanned(object sender, AccountRestriction restriction)
@@ -264,6 +262,7 @@ namespace GinRummy.Client.Views
             _challengeViewModel.Stop();
             _friendshipViewModel.Stop();
             _playerModerationViewModel.Stop();
+            _playerModerationViewModel.SanctionReceived -= HandleSanctionReceived;
             _playerModerationViewModel.AccountBanned -= HandleAccountBanned;
             _friendshipViewModel.FriendshipCreated -= HandleFriendshipCreated;
             _friendshipViewModel.FriendRequestDeclined -= HandleFriendRequestDeclined;

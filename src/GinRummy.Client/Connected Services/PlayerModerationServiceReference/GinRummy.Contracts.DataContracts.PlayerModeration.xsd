@@ -4,15 +4,21 @@
     <xs:sequence>
       <xs:element minOccurs="0" name="BanMessageKey" nillable="true" type="xs:string" />
       <xs:element minOccurs="0" name="BanReasonKey" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="IsFriendChatBlocked" type="xs:boolean" />
       <xs:element minOccurs="0" name="MessageSentAt" type="xs:dateTime" />
       <xs:element minOccurs="0" name="PlayerModerationEventKind" type="tns:PlayerModerationEventKind" />
       <xs:element minOccurs="0" name="ReportedContent" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SanctionEndsAt" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="SanctionMessageKey" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SanctionReasonKey" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SanctionStartsAt" type="xs:dateTime" />
     </xs:sequence>
   </xs:complexType>
   <xs:element name="PlayerModerationEvent" nillable="true" type="tns:PlayerModerationEvent" />
   <xs:simpleType name="PlayerModerationEventKind">
     <xs:restriction base="xs:string">
       <xs:enumeration value="WarningReceived" />
+      <xs:enumeration value="SanctionReceived" />
       <xs:enumeration value="AccountBanned" />
     </xs:restriction>
   </xs:simpleType>

@@ -89,6 +89,9 @@ namespace GinRummy.Client.PlayerModerationServiceReference {
         private string BanReasonKeyField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private bool IsFriendChatBlockedField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
         private System.DateTime MessageSentAtField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
@@ -96,6 +99,18 @@ namespace GinRummy.Client.PlayerModerationServiceReference {
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private string ReportedContentField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private System.DateTime SanctionEndsAtField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string SanctionMessageKeyField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private string SanctionReasonKeyField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private System.DateTime SanctionStartsAtField;
         
         [global::System.ComponentModel.BrowsableAttribute(false)]
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
@@ -129,6 +144,19 @@ namespace GinRummy.Client.PlayerModerationServiceReference {
                 if ((object.ReferenceEquals(this.BanReasonKeyField, value) != true)) {
                     this.BanReasonKeyField = value;
                     this.RaisePropertyChanged("BanReasonKey");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public bool IsFriendChatBlocked {
+            get {
+                return this.IsFriendChatBlockedField;
+            }
+            set {
+                if ((this.IsFriendChatBlockedField.Equals(value) != true)) {
+                    this.IsFriendChatBlockedField = value;
+                    this.RaisePropertyChanged("IsFriendChatBlocked");
                 }
             }
         }
@@ -172,6 +200,58 @@ namespace GinRummy.Client.PlayerModerationServiceReference {
             }
         }
         
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public System.DateTime SanctionEndsAt {
+            get {
+                return this.SanctionEndsAtField;
+            }
+            set {
+                if ((this.SanctionEndsAtField.Equals(value) != true)) {
+                    this.SanctionEndsAtField = value;
+                    this.RaisePropertyChanged("SanctionEndsAt");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string SanctionMessageKey {
+            get {
+                return this.SanctionMessageKeyField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.SanctionMessageKeyField, value) != true)) {
+                    this.SanctionMessageKeyField = value;
+                    this.RaisePropertyChanged("SanctionMessageKey");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public string SanctionReasonKey {
+            get {
+                return this.SanctionReasonKeyField;
+            }
+            set {
+                if ((object.ReferenceEquals(this.SanctionReasonKeyField, value) != true)) {
+                    this.SanctionReasonKeyField = value;
+                    this.RaisePropertyChanged("SanctionReasonKey");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public System.DateTime SanctionStartsAt {
+            get {
+                return this.SanctionStartsAtField;
+            }
+            set {
+                if ((this.SanctionStartsAtField.Equals(value) != true)) {
+                    this.SanctionStartsAtField = value;
+                    this.RaisePropertyChanged("SanctionStartsAt");
+                }
+            }
+        }
+        
         public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
         
         protected void RaisePropertyChanged(string propertyName) {
@@ -191,7 +271,10 @@ namespace GinRummy.Client.PlayerModerationServiceReference {
         WarningReceived = 0,
         
         [System.Runtime.Serialization.EnumMemberAttribute()]
-        AccountBanned = 1,
+        SanctionReceived = 1,
+        
+        [System.Runtime.Serialization.EnumMemberAttribute()]
+        AccountBanned = 2,
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]

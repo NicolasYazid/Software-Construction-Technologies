@@ -26,7 +26,7 @@
     <MetadataFile FileName="service.xsd" MetadataType="Schema" ID="9fb58a55-bc10-4733-b076-039587303f75" SourceId="1" SourceUrl="net.tcp://localhost:8001/PlayerModerationService/mex" />
     <MetadataFile FileName="service1.xsd" MetadataType="Schema" ID="c2ebf59c-d230-43f9-84c9-9d950e4a6381" SourceId="1" SourceUrl="net.tcp://localhost:8001/PlayerModerationService/mex" />
     <MetadataFile FileName="GinRummy.Contracts.Faults.Shared.xsd" MetadataType="Schema" ID="8e9b70a5-dc27-4a3b-83d0-e106dddf8efb" SourceId="1" SourceUrl="net.tcp://localhost:8001/PlayerModerationService/mex" />
-    <MetadataFile FileName="GinRummy.Contracts.DataContracts.PlayerModeration.xsd" MetadataType="Schema" ID="ec70f1aa-8b6b-426a-9fef-6f4f2331c66b" SourceId="1" SourceUrl="net.tcp://localhost:8001/PlayerModerationService/mex" />
+    <MetadataFile FileName="GinRummy.Contracts.DataContracts.PlayerModeration.xsd" MetadataType="Schema" ID="20e1b7d3-1137-457c-9105-8ef0c6ca3444" SourceId="1" SourceUrl="net.tcp://localhost:8001/PlayerModerationService/mex" />
   </Metadata>
   <Extensions>
     <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />
