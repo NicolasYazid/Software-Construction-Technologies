@@ -3,6 +3,7 @@
     public enum PlayerModerationEventKind
     {
         WarningReceived,
+        SanctionReceived,
         AccountBanned
     }
 }

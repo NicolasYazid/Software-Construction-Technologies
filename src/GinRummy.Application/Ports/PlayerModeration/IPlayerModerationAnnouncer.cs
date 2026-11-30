@@ -6,6 +6,8 @@ namespace GinRummy.Application.Ports.PlayerModeration
     {
         void AnnounceWarningReceived(Report report);
 
+        void AnnounceSanctionReceived(Sanction sanction);
+
         void AnnounceAccountBanned(PermanentBan permanentBan);
     }
 }

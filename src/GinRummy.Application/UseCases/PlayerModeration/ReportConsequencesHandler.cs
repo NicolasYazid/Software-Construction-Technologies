@@ -32,6 +32,16 @@ namespace GinRummy.Application.UseCases.PlayerModeration
             _playerModerationAnnouncer.AnnounceWarningReceived(report);
         }
 
+        public void HandleSanctionRecorded(object sender, Sanction sanction)
+        {
+            if (sanction == null)
+            {
+                throw new ArgumentNullException(nameof(sanction));
+            }
+
+            _playerModerationAnnouncer.AnnounceSanctionReceived(sanction);
+        }
+
         public void HandlePermanentBanRecorded(object sender, PermanentBan permanentBan)
         {
             if (permanentBan == null)

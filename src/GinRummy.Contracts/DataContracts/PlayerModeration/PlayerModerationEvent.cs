@@ -16,6 +16,21 @@ namespace GinRummy.Contracts.DataContracts.PlayerModeration
         public DateTime MessageSentAt { get; set; }
 
         [DataMember]
+        public string SanctionReasonKey { get; set; }
+
+        [DataMember]
+        public string SanctionMessageKey { get; set; }
+
+        [DataMember]
+        public DateTime SanctionStartsAt { get; set; }
+
+        [DataMember]
+        public DateTime SanctionEndsAt { get; set; }
+
+        [DataMember]
+        public bool IsFriendChatBlocked { get; set; }
+
+        [DataMember]
         public string BanReasonKey { get; set; }
 
         [DataMember]

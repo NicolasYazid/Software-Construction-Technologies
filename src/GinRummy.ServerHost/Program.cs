@@ -116,6 +116,7 @@ namespace GinRummy.ServerHost
                     bannedPlayerAccounts,
                     playRoundUseCase);
                 reportMessageUseCase.WarningRecorded += reportConsequencesHandler.HandleWarningRecorded;
+                reportMessageUseCase.SanctionRecorded += reportConsequencesHandler.HandleSanctionRecorded;
                 reportMessageUseCase.PermanentBanRecorded += reportConsequencesHandler.HandlePermanentBanRecorded;
                 AccountAccessPolicy duelAccessPolicy = new AccountAccessPolicy(
                     new Argon2PasswordHasher(),

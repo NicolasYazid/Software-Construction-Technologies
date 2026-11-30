@@ -30,6 +30,8 @@ namespace GinRummy.Application.UseCases.PlayerModeration
 
         public event EventHandler<Report> WarningRecorded;
 
+        public event EventHandler<Sanction> SanctionRecorded;
+
         public event EventHandler<PermanentBan> PermanentBanRecorded;
 
         public ReportMessageResult ReportMessage(int reporterId, Guid messageId)
@@ -64,12 +66,14 @@ namespace GinRummy.Application.UseCases.PlayerModeration
                 if (reportMessageResult == ReportMessageResult.Accepted)
                 {
                     Report report;
+                    Sanction sanction;
                     PermanentBan permanentBan;
                     try
                     {
                         report = CreateReport(reporterId, sentChatMessage);
                         Warning warning = RecordReport(unitOfWork.ModerationRepository, report, reportedAt);
-                        permanentBan = RecordSanctionIfDue(unitOfWork.ModerationRepository, warning, sentChatMessage.Channel);
+                        sanction = RecordSanctionIfDue(unitOfWork.ModerationRepository, warning, sentChatMessage.Channel);
+                        permanentBan = RecordPermanentBanIfDue(unitOfWork.ModerationRepository, sanction);
                         unitOfWork.Commit();
                     }
                     catch (Exception)
@@ -79,15 +83,25 @@ namespace GinRummy.Application.UseCases.PlayerModeration
                         throw;
                     }
 
-                    WarningRecorded?.Invoke(this, report);
-                    if (permanentBan != null)
-                    {
-                        PermanentBanRecorded?.Invoke(this, permanentBan);
-                    }
+                    AnnounceRecordedConsequences(report, sanction, permanentBan);
                 }
             }
 
             return reportMessageResult;
+        }
+
+        private void AnnounceRecordedConsequences(Report report, Sanction sanction, PermanentBan permanentBan)
+        {
+            WarningRecorded?.Invoke(this, report);
+            if (sanction != null)
+            {
+                SanctionRecorded?.Invoke(this, sanction);
+            }
+
+            if (permanentBan != null)
+            {
+                PermanentBanRecorded?.Invoke(this, permanentBan);
+            }
         }
 
         private static ReportMessageResult CheckReport(IUnitOfWork unitOfWork, int reporterId, SentChatMessage sentChatMessage)
@@ -146,20 +160,30 @@ namespace GinRummy.Application.UseCases.PlayerModeration
             return warning;
         }
 
-        private static PermanentBan RecordSanctionIfDue(IModerationRepository moderationRepository, Warning warning, MessageChannel origin)
+        private static Sanction RecordSanctionIfDue(IModerationRepository moderationRepository, Warning warning, MessageChannel origin)
         {
-            PermanentBan permanentBan = null;
+            Sanction sanction = null;
             int warningsCount = moderationRepository.GetWarningsOf(warning.PlayerAccountId).Count;
             if (ModerationRules.IsSanctionDue(warningsCount))
             {
                 IList<Sanction> sanctions = moderationRepository.GetSanctionsOf(warning.PlayerAccountId);
                 SanctionSchedule sanctionSchedule = SanctionSchedule.ScheduleAfter(warning.IssuedAt, sanctions.FirstOrDefault());
-                Sanction sanction = new Sanction(warning, origin, sanctionSchedule);
+                sanction = new Sanction(warning, origin, sanctionSchedule);
                 moderationRepository.AddSanction(sanction);
-                int sanctionsCount = sanctions.Count + 1;
+            }
+
+            return sanction;
+        }
+
+        private static PermanentBan RecordPermanentBanIfDue(IModerationRepository moderationRepository, Sanction sanction)
+        {
+            PermanentBan permanentBan = null;
+            if (sanction != null)
+            {
+                int sanctionsCount = moderationRepository.GetSanctionsOf(sanction.PlayerAccountId).Count;
                 if (ModerationRules.IsPermanentBanDue(sanctionsCount))
                 {
-                    permanentBan = new PermanentBan(sanction, warning.IssuedAt);
+                    permanentBan = new PermanentBan(sanction, sanction.CreatedAt);
                     moderationRepository.AddPermanentBan(permanentBan);
                 }
             }

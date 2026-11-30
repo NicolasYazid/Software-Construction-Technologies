@@ -2,6 +2,7 @@
 
 using GinRummy.Contracts.DataContracts.PlayerModeration;
 using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.SocialCommunication;
 
 namespace GinRummy.Services.Mappers.PlayerModeration
 {
@@ -19,6 +20,24 @@ namespace GinRummy.Services.Mappers.PlayerModeration
                 PlayerModerationEventKind = PlayerModerationEventKind.WarningReceived,
                 ReportedContent = report.ReportedContent,
                 MessageSentAt = report.MessageSentAt
+            };
+        }
+
+        public static PlayerModerationEvent MapToSanctionReceivedEvent(Sanction sanction)
+        {
+            if (sanction == null)
+            {
+                throw new ArgumentNullException(nameof(sanction));
+            }
+
+            return new PlayerModerationEvent
+            {
+                PlayerModerationEventKind = PlayerModerationEventKind.SanctionReceived,
+                SanctionReasonKey = sanction.ReasonKey,
+                SanctionMessageKey = sanction.MessageKey,
+                SanctionStartsAt = sanction.StartsAt,
+                SanctionEndsAt = sanction.EndsAt,
+                IsFriendChatBlocked = ModerationRules.IsChannelBlocked(sanction, MessageChannel.Friend)
             };
         }
 

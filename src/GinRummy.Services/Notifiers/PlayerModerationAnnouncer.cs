@@ -28,6 +28,17 @@ namespace GinRummy.Services.Notifiers
             SendPlayerModerationEvent(report.ReportedPlayerAccountId, playerModerationEvent);
         }
 
+        public void AnnounceSanctionReceived(Sanction sanction)
+        {
+            if (sanction == null)
+            {
+                throw new ArgumentNullException(nameof(sanction));
+            }
+
+            PlayerModerationEvent playerModerationEvent = PlayerModerationMapper.MapToSanctionReceivedEvent(sanction);
+            SendPlayerModerationEvent(sanction.PlayerAccountId, playerModerationEvent);
+        }
+
         public void AnnounceAccountBanned(PermanentBan permanentBan)
         {
             if (permanentBan == null)
