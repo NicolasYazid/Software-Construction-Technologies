@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace GinRummy.Domain.Entities.PlayerCustomization
 {
@@ -7,6 +9,24 @@ namespace GinRummy.Domain.Entities.PlayerCustomization
         public const int UrlMaxLength = 255;
 
         public const int PlatformNameMaxLength = 100;
+
+        private const string XAddressStart = "https://x.com/";
+        private const string XWebAddressStart = "https://www.x.com/";
+        private const string FacebookAddressStart = "https://facebook.com/";
+        private const string FacebookWebAddressStart = "https://www.facebook.com/";
+        private const string InstagramAddressStart = "https://instagram.com/";
+        private const string InstagramWebAddressStart = "https://www.instagram.com/";
+        private const string TikTokAddressStart = "https://tiktok.com/";
+        private const string TikTokWebAddressStart = "https://www.tiktok.com/";
+
+        private static readonly Dictionary<string, string[]> s_addressStartsByPlatformName =
+            new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "X", new[] { XAddressStart, XWebAddressStart } },
+                { "Facebook", new[] { FacebookAddressStart, FacebookWebAddressStart } },
+                { "Instagram", new[] { InstagramAddressStart, InstagramWebAddressStart } },
+                { "TikTok", new[] { TikTokAddressStart, TikTokWebAddressStart } }
+            };
 
         public SocialMedia(int playerAccountId, string platformName, string url)
         {
@@ -31,14 +51,17 @@ namespace GinRummy.Domain.Entities.PlayerCustomization
 
         public string Url { get; private set; }
 
-        public static bool IsWebAddress(string url)
+        public static bool IsPlatformAddress(string platformName, string url)
         {
-            Uri address;
-            bool isAbsolute = Uri.TryCreate(url, UriKind.Absolute, out address);
-            string scheme = isAbsolute ? address.Scheme : string.Empty;
-            bool isWebAddress = (scheme == Uri.UriSchemeHttp) || (scheme == Uri.UriSchemeHttps) ? true : false;
+            string address = url ?? string.Empty;
+            string[] addressStarts;
+            bool isSupportedPlatform = s_addressStartsByPlatformName.TryGetValue(platformName ?? string.Empty, out addressStarts);
+            bool isPlatformAddress = isSupportedPlatform
+                && addressStarts.Any(addressStart => address.StartsWith(addressStart, StringComparison.OrdinalIgnoreCase))
+                ? true
+                : false;
 
-            return isWebAddress;
+            return isPlatformAddress;
         }
 
         private static void ValidatePlayerAccountId(int playerAccountId)

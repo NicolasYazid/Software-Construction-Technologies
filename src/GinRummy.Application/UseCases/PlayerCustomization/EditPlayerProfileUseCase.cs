@@ -111,7 +111,7 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
                 isTooLong,
                 typedPlatformName,
                 typedUrl);
-            if ((editProfileResult == EditProfileResult.Done) && !SocialMedia.IsWebAddress(typedUrl))
+            if ((editProfileResult == EditProfileResult.Done) && !SocialMedia.IsPlatformAddress(typedPlatformName, typedUrl))
             {
                 editProfileResult = EditProfileResult.InvalidUrl;
             }
