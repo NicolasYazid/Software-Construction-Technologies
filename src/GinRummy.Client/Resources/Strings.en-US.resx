@@ -180,6 +180,9 @@
   <data name="EditProfile_BtnChangePhoto" xml:space="preserve">
     <value>Change photo</value>
   </data>
+  <data name="EditProfile_BtnExit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
   <data name="EditProfile_BtnRemovePhoto" xml:space="preserve">
     <value>Remove photo</value>
   </data>
@@ -188,6 +191,9 @@
   </data>
   <data name="EditProfile_BtnUnlink" xml:space="preserve">
     <value>Remove</value>
+  </data>
+  <data name="EditProfile_ChangesSaved" xml:space="preserve">
+    <value>Changes saved</value>
   </data>
   <data name="EditProfile_FieldSocialLink" xml:space="preserve">
     <value>Your social network address</value>
@@ -218,9 +224,6 @@
   </data>
   <data name="EditProfile_SocialLinkRemoveConfirm" xml:space="preserve">
     <value>Do you want to remove this link from your profile?</value>
-  </data>
-  <data name="EditProfile_UsernameChanged" xml:space="preserve">
-    <value>Your name was updated</value>
   </data>
   <data name="ErrorDialog_BtnRetry" xml:space="preserve">
     <value>Retry</value>

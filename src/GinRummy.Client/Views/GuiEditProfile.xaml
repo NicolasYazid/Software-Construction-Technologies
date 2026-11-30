@@ -26,21 +26,31 @@
                         </Image.Clip>
                     </Image>
                 </Grid>
-                <Button x:Name="btnChangePhoto" Style="{StaticResource StyCenteredTextButton}" Margin="0,14,0,0"
-                        Content="{Binding [EditProfile_BtnChangePhoto], Source={StaticResource PrvLocalization}}"
-                        Click="HandleChangePhotoClick" />
-                <Button x:Name="btnRemovePhoto" Style="{StaticResource StyCenteredTextButton}" Margin="0,6,0,0"
-                        Content="{Binding [EditProfile_BtnRemovePhoto], Source={StaticResource PrvLocalization}}"
-                        Click="HandleRemovePhotoClick" />
-                <TextBlock x:Name="lblImageRequirements" Style="{StaticResource StySettingHint}"
-                           TextAlignment="Center" Margin="0,8,0,0">
-                    <TextBlock.Text>
-                        <MultiBinding Converter="{StaticResource CnvLocalizedFormat}">
-                            <Binding Path="[EditProfile_LblImageRequirements]" Source="{StaticResource PrvLocalization}" />
-                            <Binding Path="MaxImageSizeText" />
-                        </MultiBinding>
-                    </TextBlock.Text>
-                </TextBlock>
+                <Grid Margin="0,20,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="btnChangePhoto" Style="{StaticResource StyCardEarthButton}"
+                            Content="{Binding [EditProfile_BtnChangePhoto], Source={StaticResource PrvLocalization},
+                                      Converter={StaticResource CnvUpperCase}}"
+                            Click="HandleChangePhotoClick" />
+                    <Button x:Name="btnRemovePhoto" Grid.Column="2" Style="{StaticResource StyCardEarthButton}"
+                            Content="{Binding [EditProfile_BtnRemovePhoto], Source={StaticResource PrvLocalization},
+                                      Converter={StaticResource CnvUpperCase}}"
+                            Click="HandleRemovePhotoClick" />
+                </Grid>
+                <ctl:PixelBorder Style="{StaticResource StySettingCard}" Margin="8,14,8,0">
+                    <TextBlock x:Name="lblImageRequirements" Style="{StaticResource StyCardNoticeText}">
+                        <TextBlock.Text>
+                            <MultiBinding Converter="{StaticResource CnvLocalizedFormat}">
+                                <Binding Path="[EditProfile_LblImageRequirements]" Source="{StaticResource PrvLocalization}" />
+                                <Binding Path="MaxImageSizeText" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                </ctl:PixelBorder>
 
                 <TextBlock x:Name="lblUsername" Style="{StaticResource StyFieldLabel}" Margin="0,24,0,8"
                            Text="{Binding [EditProfile_LblUsername], Source={StaticResource PrvLocalization}}" />
@@ -126,18 +136,20 @@
                         </MultiBinding>
                     </TextBlock.Text>
                 </TextBlock>
-                <TextBlock x:Name="lblUsernameChanged" Style="{StaticResource StyCardNotice}" Margin="0,16,0,0"
-                           Visibility="{Binding IsUsernameChangedShown, Converter={StaticResource CnvBooleanToVisibility}}"
-                           Text="{Binding [EditProfile_UsernameChanged], Source={StaticResource PrvLocalization}}" />
+                <ctl:PixelBorder Style="{StaticResource StySettingCard}" Margin="0,16,0,0"
+                                 Visibility="{Binding IsSavedNoticeShown, Converter={StaticResource CnvBooleanToVisibility}}">
+                    <TextBlock x:Name="lblChangesSaved" Style="{StaticResource StyCardNoticeText}"
+                               Text="{Binding [EditProfile_ChangesSaved], Source={StaticResource PrvLocalization}}" />
+                </ctl:PixelBorder>
 
                 <Button x:Name="btnSave" Style="{StaticResource StyCardPrimaryButton}" Margin="0,24,0,0"
                         Content="{Binding [Shared_BtnSave], Source={StaticResource PrvLocalization},
                                   Converter={StaticResource CnvUpperCase}}"
                         Click="HandleSaveClick" />
-                <Button x:Name="btnCancel" Style="{StaticResource StyCardOutlineButton}" Margin="0,14,0,0"
-                        Content="{Binding [Shared_BtnCancel], Source={StaticResource PrvLocalization},
+                <Button x:Name="btnExit" Style="{StaticResource StyCardOutlineButton}" Margin="0,14,0,0"
+                        Content="{Binding [EditProfile_BtnExit], Source={StaticResource PrvLocalization},
                                   Converter={StaticResource CnvUpperCase}}"
-                        Click="HandleCancelClick" />
+                        Click="HandleExitClick" />
 
             </StackPanel>
         </ScrollViewer>

@@ -201,6 +201,10 @@
     <value>Cambiar foto</value>
     <comment>Acciones de GuiEditProfile</comment>
   </data>
+  <data name="EditProfile_BtnExit" xml:space="preserve">
+    <value>Salir</value>
+    <comment>Acciones de GuiEditProfile</comment>
+  </data>
   <data name="EditProfile_BtnRemovePhoto" xml:space="preserve">
     <value>Quitar foto</value>
     <comment>Acciones de GuiEditProfile</comment>
@@ -212,6 +216,10 @@
   <data name="EditProfile_BtnUnlink" xml:space="preserve">
     <value>Quitar</value>
     <comment>Acciones de GuiEditProfile</comment>
+  </data>
+  <data name="EditProfile_ChangesSaved" xml:space="preserve">
+    <value>Cambios guardados</value>
+    <comment>Mensajes del sistema de GuiEditProfile</comment>
   </data>
   <data name="EditProfile_FieldSocialLink" xml:space="preserve">
     <value>Dirección de tu red social</value>
@@ -251,10 +259,6 @@
   </data>
   <data name="EditProfile_SocialLinkRemoveConfirm" xml:space="preserve">
     <value>¿Quieres quitar este enlace de tu perfil?</value>
-    <comment>Mensajes del sistema de GuiEditProfile</comment>
-  </data>
-  <data name="EditProfile_UsernameChanged" xml:space="preserve">
-    <value>Tu nombre se actualizó</value>
     <comment>Mensajes del sistema de GuiEditProfile</comment>
   </data>
   <data name="ErrorDialog_BtnRetry" xml:space="preserve">

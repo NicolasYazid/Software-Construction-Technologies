@@ -193,6 +193,9 @@ namespace GinRummy.Client.GameServiceReference {
         private string OpponentNameField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private System.Nullable<int> OpponentPublicTagField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
         private GinRummy.Client.GameServiceReference.RoundStep StepField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
@@ -337,6 +340,19 @@ namespace GinRummy.Client.GameServiceReference {
                 if ((object.ReferenceEquals(this.OpponentNameField, value) != true)) {
                     this.OpponentNameField = value;
                     this.RaisePropertyChanged("OpponentName");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public System.Nullable<int> OpponentPublicTag {
+            get {
+                return this.OpponentPublicTagField;
+            }
+            set {
+                if ((this.OpponentPublicTagField.Equals(value) != true)) {
+                    this.OpponentPublicTagField = value;
+                    this.RaisePropertyChanged("OpponentPublicTag");
                 }
             }
         }

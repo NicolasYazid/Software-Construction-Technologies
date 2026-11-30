@@ -42,6 +42,9 @@ namespace GinRummy.Client.LeaderboardServiceReference {
         private int PositionField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private int PublicTagField;
+        
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
         private string RankNameField;
         
         [System.Runtime.Serialization.OptionalFieldAttribute()]
@@ -85,6 +88,19 @@ namespace GinRummy.Client.LeaderboardServiceReference {
                 if ((this.PositionField.Equals(value) != true)) {
                     this.PositionField = value;
                     this.RaisePropertyChanged("Position");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public int PublicTag {
+            get {
+                return this.PublicTagField;
+            }
+            set {
+                if ((this.PublicTagField.Equals(value) != true)) {
+                    this.PublicTagField = value;
+                    this.RaisePropertyChanged("PublicTag");
                 }
             }
         }

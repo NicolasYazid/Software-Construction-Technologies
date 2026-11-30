@@ -71,9 +71,15 @@ namespace GinRummy.Client
             _loggerFactory = new FileLoggerFactory(logFilePath, LogLevel.Debug);
             _logger = _loggerFactory.CreateLogger<App>();
             SampleData = new SampleDataService();
+            ProfilePictures = new ProfilePictureCache(
+                () => new PlayerProfileServiceClient(PlayerProfileEndpointName),
+                FindAccessToken,
+                _loggerFactory.CreateLogger<ProfilePictureCache>());
         }
 
         internal SampleDataService SampleData { get; private set; }
+
+        internal ProfilePictureCache ProfilePictures { get; private set; }
 
         internal LogInOutcome SignedInPlayer { get; private set; }
 
@@ -341,6 +347,19 @@ namespace GinRummy.Client
                 _loggerFactory.CreateLogger<AccountSettingsCaller>());
         }
 
+        // A guest sees the avatars of the players too, so its token reads the pictures while no player is signed in.
+        private string FindAccessToken()
+        {
+            LogInOutcome session = SignedInPlayer ?? SignedInGuest;
+            string accessToken = null;
+            if (session != null)
+            {
+                accessToken = session.AccessToken;
+            }
+
+            return accessToken;
+        }
+
         private LobbyChatViewModel CreateLobbyChatViewModel(LogInOutcome signedInPlayer)
         {
             PlayerPresenceMonitor presenceMonitor = new PlayerPresenceMonitor(
@@ -350,7 +369,7 @@ namespace GinRummy.Client
                 callbackContext => new ChatMessageServiceClient(callbackContext, ChatEndpointName),
                 _loggerFactory.CreateLogger<ChatMessageConnection>());
 
-            return new LobbyChatViewModel(presenceMonitor, chatConnection, signedInPlayer);
+            return new LobbyChatViewModel(presenceMonitor, chatConnection, ProfilePictures, signedInPlayer);
         }
     }
 }

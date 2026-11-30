@@ -26,6 +26,7 @@ namespace GinRummy.Client.ViewModels
 
         private readonly PlayerPresenceMonitor _presenceMonitor;
         private readonly ChatMessageConnection _chatConnection;
+        private readonly ProfilePictureCache _pictureCache;
         private readonly LogInOutcome _signedInPlayer;
         private string _messageDraft;
         private bool _isChatBlocked;
@@ -41,10 +42,12 @@ namespace GinRummy.Client.ViewModels
         public LobbyChatViewModel(
             PlayerPresenceMonitor presenceMonitor,
             ChatMessageConnection chatConnection,
+            ProfilePictureCache pictureCache,
             LogInOutcome signedInPlayer)
         {
             _presenceMonitor = presenceMonitor ?? throw new ArgumentNullException(nameof(presenceMonitor));
             _chatConnection = chatConnection ?? throw new ArgumentNullException(nameof(chatConnection));
+            _pictureCache = pictureCache ?? throw new ArgumentNullException(nameof(pictureCache));
             _signedInPlayer = signedInPlayer ?? throw new ArgumentNullException(nameof(signedInPlayer));
             _messageDraft = string.Empty;
             ChatEntries = new ObservableCollection<PlayerMessage>();
@@ -187,6 +190,7 @@ namespace GinRummy.Client.ViewModels
         {
             _presenceMonitor.CurrentStatusReported += HandleCurrentStatusReported;
             _presenceMonitor.PlayerPresenceChanged += HandlePlayerPresenceChanged;
+            _presenceMonitor.PlayerProfileChanged += HandlePlayerProfileChanged;
             if (!_presenceMonitor.Start(_signedInPlayer.AccessToken))
             {
                 PresenceUnavailable?.Invoke(this, EventArgs.Empty);
@@ -198,6 +202,7 @@ namespace GinRummy.Client.ViewModels
             _presenceMonitor.Stop();
             _presenceMonitor.CurrentStatusReported -= HandleCurrentStatusReported;
             _presenceMonitor.PlayerPresenceChanged -= HandlePlayerPresenceChanged;
+            _presenceMonitor.PlayerProfileChanged -= HandlePlayerProfileChanged;
         }
 
         public void StartChat()
@@ -350,6 +355,20 @@ namespace GinRummy.Client.ViewModels
 
             RefreshUnreadMessageMarks();
             HasNoFriends = HasNoFriendsListed();
+        }
+
+        // The rows are renamed in place because a new row would lose the marks of its friendship and of its unread messages.
+        private void HandlePlayerProfileChanged(object sender, PlayerProfileChange change)
+        {
+            foreach (LobbyPlayerViewModel player in GetPlayerGroups().SelectMany(players => players))
+            {
+                if (player.PublicTag == change.PublicTag)
+                {
+                    player.Username = change.Username;
+                }
+            }
+
+            _pictureCache.Refresh(change.PublicTag);
         }
 
         // The remaining time is measured on this computer because the server sends the end of the sanction, in UTC.

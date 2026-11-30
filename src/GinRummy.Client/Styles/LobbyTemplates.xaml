@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ctl="clr-namespace:GinRummy.Client.Controls"
                     xmlns:models="clr-namespace:GinRummy.Client.Models"
                     xmlns:vm="clr-namespace:GinRummy.Client.ViewModels">
 
@@ -10,9 +11,12 @@
             <DockPanel LastChildFill="True">
                 <Label DockPanel.Dock="Right" Style="{StaticResource StyRankBadge}" Content="{Binding RankName}" />
                 <Image DockPanel.Dock="Right" Source="{StaticResource IcoMail}" Style="{StaticResource StyUnreadMessageMark}" />
-                <Border Style="{StaticResource StyAvatar}">
-                    <Image Style="{StaticResource StyAvatarIcon}" />
-                </Border>
+                <Grid>
+                    <Border Style="{StaticResource StyAvatar}">
+                        <Image Style="{StaticResource StyAvatarIcon}" />
+                    </Border>
+                    <Ellipse ctl:AvatarPictureCommon.PublicTag="{Binding PublicTag}" />
+                </Grid>
                 <TextBlock Style="{StaticResource StyPlayerName}" Text="{Binding Username}" />
             </DockPanel>
         </Border>
@@ -20,9 +24,12 @@
 
     <DataTemplate x:Key="TplVersusPlayer" DataType="{x:Type vm:LobbyPlayerViewModel}">
         <StackPanel Orientation="Horizontal">
-            <Border Style="{StaticResource StyAvatarSmall}">
-                <Image Style="{StaticResource StyAvatarIconSmall}" />
-            </Border>
+            <Grid>
+                <Border Style="{StaticResource StyAvatarSmall}">
+                    <Image Style="{StaticResource StyAvatarIconSmall}" />
+                </Border>
+                <Ellipse ctl:AvatarPictureCommon.PublicTag="{Binding PublicTag}" />
+            </Grid>
             <TextBlock Style="{StaticResource StyVersusName}" Text="{Binding Username}" />
             <Label Style="{StaticResource StyRankBadgeSmall}" Content="{Binding RankName}" />
         </StackPanel>

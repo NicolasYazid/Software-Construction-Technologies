@@ -1709,8 +1709,16 @@
         </Style.Triggers>
     </Style>
 
-    <Style x:Key="StyCenteredTextButton" TargetType="Button" BasedOn="{StaticResource StyInlineTextButton}">
-        <Setter Property="HorizontalAlignment" Value="Center" />
+    <Style x:Key="StyCardEarthButton" TargetType="Button" BasedOn="{StaticResource StyCardOutlineButton}">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="Background" Value="{StaticResource BrsMenuEarth}" />
+    </Style>
+
+    <Style x:Key="StyCardNoticeText" TargetType="TextBlock" BasedOn="{StaticResource StySettingHint}">
+        <Setter Property="Foreground" Value="{StaticResource BrsBody}" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,0,0" />
     </Style>
 
     <Style x:Key="StyAvatarProfile" TargetType="Border" BasedOn="{StaticResource StyAvatar}">

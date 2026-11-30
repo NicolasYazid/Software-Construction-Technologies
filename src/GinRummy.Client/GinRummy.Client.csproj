@@ -380,7 +380,9 @@
     <Compile Include="ViewModels\SignUpVerifyEmailViewModel.cs" />
     <Compile Include="ViewModels\SignUpViewModel.cs" />
     <Compile Include="Controls\PasswordBindingCommon.cs" />
+    <Compile Include="Controls\AvatarPictureCommon.cs" />
     <Compile Include="ViewModels\LobbyPlayerViewModel.cs" />
+    <Compile Include="ViewModels\PlayerPictureViewModel.cs" />
     <Compile Include="Models\MatchPair.cs" />
     <Compile Include="ViewModels\SanctionViewModel.cs" />
     <Compile Include="ViewModels\NotificationsViewModel.cs" />
@@ -402,6 +404,7 @@
     <Compile Include="Services\PendingFriendRequestsConnection.cs" />
     <Compile Include="Services\GameConnection.cs" />
     <Compile Include="Services\PlayerPresenceMonitor.cs" />
+    <Compile Include="Services\ProfilePictureCache.cs" />
     <Compile Include="Services\ISampleDataService.cs" />
     <Compile Include="Services\SampleDataService.cs" />
     <Compile Include="Converters\LocalizedFormatConverter.cs" />
@@ -417,6 +420,8 @@
     <Compile Include="Models\Meld.cs" />
     <Compile Include="Models\MatchLogKind.cs" />
     <Compile Include="Models\MatchLogEntry.cs" />
+    <Compile Include="Models\PictureSizeCommon.cs" />
+    <Compile Include="Models\PlayerProfileChange.cs" />
     <Compile Include="Models\HandResult.cs" />
     <Compile Include="Models\MatchEndReason.cs" />
     <Compile Include="Models\MatchResult.cs" />

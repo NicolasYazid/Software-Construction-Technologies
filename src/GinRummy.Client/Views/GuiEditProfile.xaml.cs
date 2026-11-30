@@ -90,7 +90,7 @@ namespace GinRummy.Client.Views
             LeaveLobby();
         }
 
-        private void HandleCancelClick(object sender, RoutedEventArgs e)
+        private void HandleExitClick(object sender, RoutedEventArgs e)
         {
             Close();
         }

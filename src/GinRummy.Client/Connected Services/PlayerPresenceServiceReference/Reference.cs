@@ -363,6 +363,9 @@ namespace GinRummy.Client.PlayerPresenceServiceReference {
         
         [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IPlayerPresenceService/OnPlayerPresenceChanged")]
         void OnPlayerPresenceChanged(GinRummy.Client.PlayerPresenceServiceReference.PlayerPresence presence);
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IPlayerPresenceService/OnPlayerProfileChanged")]
+        void OnPlayerProfileChanged(int publicTag, string username);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]

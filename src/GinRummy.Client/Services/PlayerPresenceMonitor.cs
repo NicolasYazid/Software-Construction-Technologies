@@ -2,6 +2,7 @@
 using System.ServiceModel;
 using System.Threading;
 
+using GinRummy.Client.Models;
 using GinRummy.Client.PlayerPresenceServiceReference;
 using Microsoft.Extensions.Logging;
 
@@ -28,6 +29,7 @@ namespace GinRummy.Client.Services
 
         public event EventHandler<PlayerPresenceReport> CurrentStatusReported;
         public event EventHandler<PlayerPresence> PlayerPresenceChanged;
+        public event EventHandler<PlayerProfileChange> PlayerProfileChanged;
 
         // A client is created for every start because a client whose channel failed cannot be opened again.
         public bool Start(string accessToken)
@@ -105,6 +107,12 @@ namespace GinRummy.Client.Services
         public void OnPlayerPresenceChanged(PlayerPresence presence)
         {
             _screenContext.Post(state => PlayerPresenceChanged?.Invoke(this, presence), null);
+        }
+
+        public void OnPlayerProfileChanged(int publicTag, string username)
+        {
+            PlayerProfileChange change = new PlayerProfileChange(publicTag, username);
+            _screenContext.Post(state => PlayerProfileChanged?.Invoke(this, change), null);
         }
 
         // The lists stay as they were, and the player has to open the lobby again to follow the presence of the others.

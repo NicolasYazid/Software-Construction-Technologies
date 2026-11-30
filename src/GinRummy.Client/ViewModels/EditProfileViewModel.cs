@@ -43,7 +43,7 @@ namespace GinRummy.Client.ViewModels
         private byte[] _picture;
         private bool _isNewLinkFormOpen;
         private string _errorMessageKey;
-        private bool _isUsernameChangedShown;
+        private bool _isSavedNoticeShown;
         private SocialLink _linkToRemove;
 
         // A client is created for every call because a client whose channel failed cannot be opened again.
@@ -178,17 +178,18 @@ namespace GinRummy.Client.ViewModels
             get { return _errorMessageKey != null ? true : false; }
         }
 
-        public bool IsUsernameChangedShown
+        public bool IsSavedNoticeShown
         {
-            get { return _isUsernameChangedShown; }
+            get { return _isSavedNoticeShown; }
             private set
             {
-                _isUsernameChangedShown = value;
+                _isSavedNoticeShown = value;
                 OnPropertyChanged();
             }
         }
 
         // A picture over the limit is refused here, because the connection would reject the message before the server reads it.
+        // The picture is shrunk before it is sent, because every player who shows the avatar downloads it.
         public void ChangePicture(string accessToken, string filePath)
         {
             ErrorMessageKey = null;
@@ -217,7 +218,7 @@ namespace GinRummy.Client.ViewModels
         // Only the required fields are checked here, because the server validates the rest (CU-29, CU-30 and CU-31).
         public void Save(string accessToken)
         {
-            IsUsernameChangedShown = false;
+            IsSavedNoticeShown = false;
             ErrorMessageKey = null;
             if (!IsFormComplete())
             {
@@ -237,7 +238,7 @@ namespace GinRummy.Client.ViewModels
                     isSaved = LinkSocialMedia(accessToken);
                 }
 
-                IsUsernameChangedShown = isSaved;
+                IsSavedNoticeShown = isSaved;
             }
         }
 
@@ -301,7 +302,7 @@ namespace GinRummy.Client.ViewModels
             {
                 if (new FileInfo(filePath).Length <= MaxPictureSizeInBytes)
                 {
-                    picture = File.ReadAllBytes(filePath);
+                    picture = PictureSizeCommon.ShrinkToAvatar(File.ReadAllBytes(filePath));
                 }
             }
             catch (IOException ex)

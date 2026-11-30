@@ -6,6 +6,7 @@ namespace GinRummy.Client.Models
     public sealed class MatchLogEntry
     {
         public string PlayerName { get; set; }
+        public int? PlayerPublicTag { get; set; }
         public DateTime OccurredAt { get; set; }
         public MatchLogKind Kind { get; set; }
         public Card Card { get; set; }

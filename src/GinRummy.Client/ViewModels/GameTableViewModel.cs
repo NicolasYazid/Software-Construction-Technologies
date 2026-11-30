@@ -629,6 +629,7 @@ namespace GinRummy.Client.ViewModels
         {
             MatchLogEntry entry = new MatchLogEntry();
             entry.PlayerName = playerName;
+            entry.PlayerPublicTag = FindPublicTagOf(playerName);
             entry.OccurredAt = DateTime.Now;
             entry.Kind = kind;
             if (card != null)
@@ -639,6 +640,12 @@ namespace GinRummy.Client.ViewModels
             MatchLog.Add(entry);
 
             return entry;
+        }
+
+        // Only the two players of the table write in the log, so the name tells whose avatar each entry takes.
+        private int? FindPublicTagOf(string playerName)
+        {
+            return (playerName == _round.OpponentName) ? _round.OpponentPublicTag : _signedInPlayer.PublicTag;
         }
 
         private static MatchLogKind ToMatchLogKind(RoundMoveKind move)

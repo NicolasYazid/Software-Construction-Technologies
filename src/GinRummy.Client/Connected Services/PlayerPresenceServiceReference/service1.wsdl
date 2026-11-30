@@ -65,6 +65,9 @@
   <wsdl:message name="IPlayerPresenceService_OnPlayerPresenceChanged_OutputCallbackMessage">
     <wsdl:part name="parameters" element="tns:OnPlayerPresenceChanged" />
   </wsdl:message>
+  <wsdl:message name="IPlayerPresenceService_OnPlayerProfileChanged_OutputCallbackMessage">
+    <wsdl:part name="parameters" element="tns:OnPlayerProfileChanged" />
+  </wsdl:message>
   <wsdl:portType msc:usingSession="true" name="IPlayerPresenceService">
     <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="SubscribeToPlayerPresence">
       <wsdl:input wsaw:Action="http://tempuri.org/IPlayerPresenceService/SubscribeToPlayerPresence" message="tns:IPlayerPresenceService_SubscribeToPlayerPresence_InputMessage" />
@@ -79,6 +82,9 @@
     </wsdl:operation>
     <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="OnPlayerPresenceChanged">
       <wsdl:output wsaw:Action="http://tempuri.org/IPlayerPresenceService/OnPlayerPresenceChanged" message="tns:IPlayerPresenceService_OnPlayerPresenceChanged_OutputCallbackMessage" />
+    </wsdl:operation>
+    <wsdl:operation msc:isInitiating="true" msc:isTerminating="false" name="OnPlayerProfileChanged">
+      <wsdl:output wsaw:Action="http://tempuri.org/IPlayerPresenceService/OnPlayerProfileChanged" message="tns:IPlayerPresenceService_OnPlayerProfileChanged_OutputCallbackMessage" />
     </wsdl:operation>
   </wsdl:portType>
   <wsdl:binding name="PlayerPresenceService" type="tns:IPlayerPresenceService">
@@ -111,6 +117,12 @@
     </wsdl:operation>
     <wsdl:operation name="OnPlayerPresenceChanged">
       <soap12:operation soapAction="http://tempuri.org/IPlayerPresenceService/OnPlayerPresenceChanged" style="document" />
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="OnPlayerProfileChanged">
+      <soap12:operation soapAction="http://tempuri.org/IPlayerPresenceService/OnPlayerProfileChanged" style="document" />
       <wsdl:output>
         <soap12:body use="literal" />
       </wsdl:output>
