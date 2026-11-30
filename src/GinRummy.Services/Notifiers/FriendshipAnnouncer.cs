@@ -3,7 +3,7 @@
 using GinRummy.Application.Ports.Friendships;
 using GinRummy.Contracts.DataContracts.Friendship;
 using GinRummy.Contracts.Services.Friendship;
-using GinRummy.Domain.Entities.PlayerCustomization;
+using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Services.Mappers.Friendships;
 using DomainFriendRequest = GinRummy.Domain.Entities.Friendships.FriendRequest;
 
@@ -18,70 +18,70 @@ namespace GinRummy.Services.Notifiers
             _onlinePlayers = onlinePlayers ?? throw new ArgumentNullException(nameof(onlinePlayers));
         }
 
-        public void AnnounceFriendRequestReceived(DomainFriendRequest newRequest, PlayerProfile requesterProfile)
+        public void AnnounceFriendRequestReceived(DomainFriendRequest newRequest, PlayerAccount requesterPlayerAccount)
         {
             if (newRequest == null)
             {
                 throw new ArgumentNullException(nameof(newRequest));
             }
 
-            if (requesterProfile == null)
+            if (requesterPlayerAccount == null)
             {
-                throw new ArgumentNullException(nameof(requesterProfile));
+                throw new ArgumentNullException(nameof(requesterPlayerAccount));
             }
 
-            FriendshipEvent eventForAddressee = FriendshipMapper.MapToReceivedFriendshipEvent(newRequest, requesterProfile);
+            FriendshipEvent eventForAddressee = FriendshipMapper.MapToReceivedFriendshipEvent(newRequest, requesterPlayerAccount);
             SendFriendshipEvent(newRequest.AddresseePlayerAccountId, eventForAddressee);
         }
 
-        public void AnnounceFriendshipCreated(PlayerProfile requesterProfile, PlayerProfile addresseeProfile)
+        public void AnnounceFriendshipCreated(PlayerAccount requesterPlayerAccount, PlayerAccount addresseePlayerAccount)
         {
-            if (requesterProfile == null)
+            if (requesterPlayerAccount == null)
             {
-                throw new ArgumentNullException(nameof(requesterProfile));
+                throw new ArgumentNullException(nameof(requesterPlayerAccount));
             }
 
-            if (addresseeProfile == null)
+            if (addresseePlayerAccount == null)
             {
-                throw new ArgumentNullException(nameof(addresseeProfile));
+                throw new ArgumentNullException(nameof(addresseePlayerAccount));
             }
 
             FriendshipEventType eventType = FriendshipEventType.FriendRequestAccepted;
-            FriendshipEvent eventForRequester = FriendshipMapper.MapToFriendshipEvent(eventType, addresseeProfile);
-            FriendshipEvent eventForAddressee = FriendshipMapper.MapToFriendshipEvent(eventType, requesterProfile);
-            SendFriendshipEvent(requesterProfile.PlayerAccountId, eventForRequester);
-            SendFriendshipEvent(addresseeProfile.PlayerAccountId, eventForAddressee);
+            FriendshipEvent eventForRequester = FriendshipMapper.MapToFriendshipEvent(eventType, addresseePlayerAccount);
+            FriendshipEvent eventForAddressee = FriendshipMapper.MapToFriendshipEvent(eventType, requesterPlayerAccount);
+            SendFriendshipEvent(requesterPlayerAccount.PlayerAccountId, eventForRequester);
+            SendFriendshipEvent(addresseePlayerAccount.PlayerAccountId, eventForAddressee);
         }
 
-        public void AnnounceFriendRequestDeclined(int requesterId, PlayerProfile declinerProfile)
+        public void AnnounceFriendRequestDeclined(int requesterId, PlayerAccount declinerPlayerAccount)
         {
-            if (declinerProfile == null)
+            if (declinerPlayerAccount == null)
             {
-                throw new ArgumentNullException(nameof(declinerProfile));
+                throw new ArgumentNullException(nameof(declinerPlayerAccount));
             }
 
             FriendshipEventType eventType = FriendshipEventType.FriendRequestDeclined;
-            FriendshipEvent eventForRequester = FriendshipMapper.MapToFriendshipEvent(eventType, declinerProfile);
+            FriendshipEvent eventForRequester = FriendshipMapper.MapToFriendshipEvent(eventType, declinerPlayerAccount);
             SendFriendshipEvent(requesterId, eventForRequester);
         }
 
-        public void AnnounceFriendRemoved(PlayerProfile removerProfile, PlayerProfile removedFriendProfile)
+        public void AnnounceFriendRemoved(PlayerAccount removerPlayerAccount, PlayerAccount removedFriendPlayerAccount)
         {
-            if (removerProfile == null)
+            if (removerPlayerAccount == null)
             {
-                throw new ArgumentNullException(nameof(removerProfile));
+                throw new ArgumentNullException(nameof(removerPlayerAccount));
             }
 
-            if (removedFriendProfile == null)
+            if (removedFriendPlayerAccount == null)
             {
-                throw new ArgumentNullException(nameof(removedFriendProfile));
+                throw new ArgumentNullException(nameof(removedFriendPlayerAccount));
             }
 
             FriendshipEventType eventType = FriendshipEventType.FriendRemoved;
-            FriendshipEvent eventForRemover = FriendshipMapper.MapToFriendshipEvent(eventType, removedFriendProfile);
-            FriendshipEvent eventForRemovedFriend = FriendshipMapper.MapToFriendshipEvent(eventType, removerProfile);
-            SendFriendshipEvent(removerProfile.PlayerAccountId, eventForRemover);
-            SendFriendshipEvent(removedFriendProfile.PlayerAccountId, eventForRemovedFriend);
+            FriendshipEvent eventForRemover = FriendshipMapper.MapToFriendshipEvent(eventType, removedFriendPlayerAccount);
+            FriendshipEvent eventForRemovedFriend = FriendshipMapper.MapToFriendshipEvent(eventType, removerPlayerAccount);
+            SendFriendshipEvent(removerPlayerAccount.PlayerAccountId, eventForRemover);
+            SendFriendshipEvent(removedFriendPlayerAccount.PlayerAccountId, eventForRemovedFriend);
         }
 
         private void SendFriendshipEvent(int playerId, FriendshipEvent friendshipEvent)

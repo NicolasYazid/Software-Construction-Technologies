@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 using GinRummy.Application.UseCases.SocialCommunication;
-using GinRummy.Domain.Entities.PlayerCustomization;
+using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Server.Tests.Application.Friendships;
 using NUnit.Framework;
 
@@ -23,21 +23,23 @@ namespace GinRummy.Server.Tests.Application.SocialCommunication
         private const string BobUsername = "bob_carter";
         private const string ElenaUsername = "elena_soto";
         private const string MessageContent = "Hola";
+        private const string EmailDomain = "@ginrummy.test";
+        private const string PasswordHash = "password-hash";
 
         private static readonly DateTime s_sentAtMoment = new DateTime(2026, 11, 19, 12, 0, 0, DateTimeKind.Utc);
 
         private ChatHistory _chatHistory;
-        private PlayerProfile _alice;
-        private PlayerProfile _bob;
-        private PlayerProfile _elena;
+        private PlayerAccount _alice;
+        private PlayerAccount _bob;
+        private PlayerAccount _elena;
 
         [SetUp]
         public void SetUp()
         {
             _chatHistory = new ChatHistory(new FakeClock(s_sentAtMoment));
-            _alice = new PlayerProfile(AliceId, AliceUsername);
-            _bob = new PlayerProfile(BobId, BobUsername);
-            _elena = new PlayerProfile(ElenaId, ElenaUsername);
+            _alice = CreatePlayerAccount(AliceId, AliceUsername);
+            _bob = CreatePlayerAccount(BobId, BobUsername);
+            _elena = CreatePlayerAccount(ElenaId, ElenaUsername);
         }
 
         [Test]
@@ -183,19 +185,28 @@ namespace GinRummy.Server.Tests.Application.SocialCommunication
             }
         }
 
-        private SentChatMessage AddFriendMessage(PlayerProfile authorProfile, PlayerProfile friendProfile)
+        // The database assigns the identifier, so the test writes it by reflection.
+        private static PlayerAccount CreatePlayerAccount(int playerAccountId, string username)
         {
-            SentChatMessage friendMessage = SentChatMessage.ForFriend(authorProfile, MessageContent, friendProfile);
+            PlayerAccount playerAccount = new PlayerAccount(username + EmailDomain, PasswordHash, s_sentAtMoment, username);
+            typeof(PlayerAccount).GetProperty(nameof(PlayerAccount.PlayerAccountId)).SetValue(playerAccount, playerAccountId);
+
+            return playerAccount;
+        }
+
+        private SentChatMessage AddFriendMessage(PlayerAccount authorPlayerAccount, PlayerAccount friendPlayerAccount)
+        {
+            SentChatMessage friendMessage = SentChatMessage.ForFriend(authorPlayerAccount, MessageContent, friendPlayerAccount);
             _chatHistory.AddMessage(friendMessage);
 
             return friendMessage;
         }
 
-        private void AddFriendMessages(PlayerProfile authorProfile, PlayerProfile friendProfile, int messageCount)
+        private void AddFriendMessages(PlayerAccount authorPlayerAccount, PlayerAccount friendPlayerAccount, int messageCount)
         {
             for (int i = 0; i < messageCount; i++)
             {
-                AddFriendMessage(authorProfile, friendProfile);
+                AddFriendMessage(authorPlayerAccount, friendPlayerAccount);
             }
         }
     }

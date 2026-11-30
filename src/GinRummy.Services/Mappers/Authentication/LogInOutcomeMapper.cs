@@ -84,8 +84,8 @@ namespace GinRummy.Services.Mappers.Authentication
                 AccessToken = logInSummary.AccessToken.Value,
                 AccessTokenExpiresAt = logInSummary.AccessToken.ExpiresAt,
                 PlayerAccountId = account.PlayerAccountId,
-                Username = account.PlayerProfile.Username,
-                PublicTag = account.PlayerProfile.PublicTag,
+                Username = account.Username,
+                PublicTag = account.PublicTag,
                 LocaleCode = account.PlayerPreferences.Locale.LocaleCode,
                 IsChatFilterEnabled = account.PlayerPreferences.IsChatFilterEnabled
             };

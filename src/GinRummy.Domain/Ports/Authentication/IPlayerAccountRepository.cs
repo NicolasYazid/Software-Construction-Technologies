@@ -12,8 +12,6 @@ namespace GinRummy.Domain.Ports.Authentication
 
         PlayerAccount FindByPlayerAccountId(int playerAccountId);
 
-        PlayerProfile FindProfileByPlayerAccountId(int playerAccountId);
-
         void Add(PlayerAccount newAccount);
 
         void AddProfile(PlayerProfile newProfile);
@@ -22,9 +20,9 @@ namespace GinRummy.Domain.Ports.Authentication
 
         PlayerProfile FindProfile(int playerAccountId);
 
-        PlayerProfile FindByPublicTag(int publicTag);
+        PlayerAccount FindByPublicTag(int publicTag);
 
-        IList<PlayerProfile> GetAllPlayers();
+        IList<PlayerAccount> GetAllPlayers();
 
         PlayerStats FindStats(int playerAccountId);
 

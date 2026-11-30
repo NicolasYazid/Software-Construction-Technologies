@@ -4,7 +4,6 @@ using GinRummy.Application.Ports.SocialCommunication;
 using GinRummy.Domain;
 using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Domain.Entities.Gameplay;
-using GinRummy.Domain.Entities.PlayerCustomization;
 using GinRummy.Domain.Entities.PlayerModeration;
 using GinRummy.Domain.Entities.SocialCommunication;
 using GinRummy.Domain.Shared;
@@ -89,24 +88,24 @@ namespace GinRummy.Application.UseCases.SocialCommunication
 
         private void SendLobbyMessage(int authorId, string content)
         {
-            PlayerProfile authorProfile;
+            PlayerAccount authorPlayerAccount;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                authorProfile = FindAuthorProfile(unitOfWork, authorId);
+                authorPlayerAccount = FindAuthorPlayerAccount(unitOfWork, authorId);
             }
 
-            SentChatMessage lobbyMessage = SentChatMessage.ForLobby(authorProfile, content);
+            SentChatMessage lobbyMessage = SentChatMessage.ForLobby(authorPlayerAccount, content);
             _chatHistory.AddMessage(lobbyMessage);
             _chatMessageAnnouncer.AnnounceMessageToAllPlayers(lobbyMessage);
         }
 
         private void SendMatchMessage(int authorId, string content)
         {
-            PlayerProfile authorProfile;
+            PlayerAccount authorPlayerAccount;
             MatchSession matchSessionInProgress;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                authorProfile = FindAuthorProfile(unitOfWork, authorId);
+                authorPlayerAccount = FindAuthorPlayerAccount(unitOfWork, authorId);
                 matchSessionInProgress = unitOfWork.MatchRepository.FindMatchSessionInProgressByPlayerAccountId(authorId);
             }
 
@@ -116,37 +115,39 @@ namespace GinRummy.Application.UseCases.SocialCommunication
             }
 
             int rivalId = FindRivalId(matchSessionInProgress, authorId);
-            SentChatMessage matchMessage = SentChatMessage.ForMatch(authorProfile, content, matchSessionInProgress.MatchSessionId);
+            SentChatMessage matchMessage = SentChatMessage.ForMatch(authorPlayerAccount, content, matchSessionInProgress.MatchSessionId);
             _chatHistory.AddMessage(matchMessage);
             _chatMessageAnnouncer.SendMessageToAuthorAndAddressee(authorId, rivalId, matchMessage);
         }
 
         private void SendFriendMessage(int authorId, string content, int friendPublicTag)
         {
-            PlayerProfile authorProfile;
-            PlayerProfile friendProfile;
+            PlayerAccount authorPlayerAccount;
+            PlayerAccount friendPlayerAccount;
             bool hasFriendship = false;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                authorProfile = FindAuthorProfile(unitOfWork, authorId);
-                friendProfile = unitOfWork.PlayerAccountRepository.FindByPublicTag(friendPublicTag);
-                if (friendProfile != null)
+                authorPlayerAccount = FindAuthorPlayerAccount(unitOfWork, authorId);
+                friendPlayerAccount = unitOfWork.PlayerAccountRepository.FindByPublicTag(friendPublicTag);
+                if (friendPlayerAccount != null)
                 {
-                    hasFriendship = unitOfWork.FriendshipRepository.FindFriendship(authorId, friendProfile.PlayerAccountId) != null
+                    hasFriendship = unitOfWork.FriendshipRepository.FindFriendship(authorId, friendPlayerAccount.PlayerAccountId) != null
                         ? true
                         : false;
                 }
             }
 
-            bool canReceiveMessage = hasFriendship && _chatMessageAnnouncer.IsPlayerOnline(friendProfile.PlayerAccountId) ? true : false;
+            bool canReceiveMessage = hasFriendship && _chatMessageAnnouncer.IsPlayerOnline(friendPlayerAccount.PlayerAccountId)
+                ? true
+                : false;
             if (!canReceiveMessage)
             {
                 return;
             }
 
-            SentChatMessage friendMessage = SentChatMessage.ForFriend(authorProfile, content, friendProfile);
+            SentChatMessage friendMessage = SentChatMessage.ForFriend(authorPlayerAccount, content, friendPlayerAccount);
             _chatHistory.AddMessage(friendMessage);
-            _chatMessageAnnouncer.SendMessageToAuthorAndAddressee(authorId, friendProfile.PlayerAccountId, friendMessage);
+            _chatMessageAnnouncer.SendMessageToAuthorAndAddressee(authorId, friendPlayerAccount.PlayerAccountId, friendMessage);
         }
 
         private static bool IsContentValid(string content)
@@ -154,15 +155,16 @@ namespace GinRummy.Application.UseCases.SocialCommunication
             return !string.IsNullOrWhiteSpace(content) && (content.Length <= Message.ContentMaxLength) ? true : false;
         }
 
-        private static PlayerProfile FindAuthorProfile(IUnitOfWork unitOfWork, int authorId)
+        // The account is read with its profile, because the message shows the picture that the profile keeps.
+        private static PlayerAccount FindAuthorPlayerAccount(IUnitOfWork unitOfWork, int authorId)
         {
-            PlayerProfile authorProfile = unitOfWork.PlayerAccountRepository.FindProfileByPlayerAccountId(authorId);
-            if (authorProfile == null)
+            PlayerAccount authorPlayerAccount = unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(authorId);
+            if (authorPlayerAccount == null)
             {
                 throw new InvalidAccessTokenException("The access token does not belong to a registered player.");
             }
 
-            return authorProfile;
+            return authorPlayerAccount;
         }
 
         private static int FindRivalId(MatchSession matchSessionInProgress, int authorId)

@@ -21,13 +21,6 @@ namespace GinRummy.Persistence.Configurations
             Property(playerProfile => playerProfile.PlayerAccountId)
                 .HasColumnName("player_account_id")
                 .HasDatabaseGeneratedOption(DatabaseGeneratedOption.None);
-            Property(playerProfile => playerProfile.Username)
-                .HasColumnName("username")
-                .IsRequired()
-                .HasMaxLength(PlayerProfile.UsernameMaxLength);
-            Property(playerProfile => playerProfile.PublicTag)
-                .HasColumnName("public_tag")
-                .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Computed);
             Property(playerProfile => playerProfile.Bio)
                 .HasColumnName("bio")
                 .IsUnicode(false)

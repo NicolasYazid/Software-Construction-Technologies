@@ -13,8 +13,8 @@ namespace GinRummy.Services.Mappers.PlayerCustomization
         {
             PlayerProfileDetails details = new PlayerProfileDetails
             {
-                Username = viewedProfile.Profile.Username,
-                PublicTag = viewedProfile.Profile.PublicTag,
+                Username = viewedProfile.PlayerAccount.Username,
+                PublicTag = viewedProfile.PlayerAccount.PublicTag,
                 Bio = viewedProfile.Profile.Bio,
                 SocialLinks = MapToSocialLinks(viewedProfile.Profile.SocialMediaLinks),
                 MatchesPlayed = viewedProfile.Stats.MatchesPlayed,

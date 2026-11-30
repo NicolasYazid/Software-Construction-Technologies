@@ -1,23 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
 
-using GinRummy.Domain.Shared;
-
 namespace GinRummy.Domain.Entities.PlayerCustomization
 {
     public class PlayerProfile
     {
-        public const int UsernameMaxLength = 20;
         public const int BioMaxLength = 500;
         public const int ProfilePictureMaxLength = 255;
 
-        public PlayerProfile(int playerAccountId, string username)
+        public PlayerProfile(int playerAccountId)
         {
             ValidatePlayerAccountId(playerAccountId);
-            ValidateUsername(username);
 
             PlayerAccountId = playerAccountId;
-            Username = username.Trim();
             SocialMediaLinks = new List<SocialMedia>();
         }
 
@@ -27,51 +22,9 @@ namespace GinRummy.Domain.Entities.PlayerCustomization
         }
 
         public int PlayerAccountId { get; private set; }
-        public string Username { get; private set; }
-        public int PublicTag { get; private set; }
         public string Bio { get; private set; }
         public string ProfilePicture { get; private set; }
         public virtual ICollection<SocialMedia> SocialMediaLinks { get; private set; }
-
-        public static IList<UsernameRequirement> GetUnmetUsernameRequirements(string username)
-        {
-            string text;
-
-            if (username != null)
-            {
-                text = username;
-            }
-            else
-            {
-                text = string.Empty;
-            }
-
-            List<UsernameRequirement> unmetRequirements = new List<UsernameRequirement>();
-
-            if (string.IsNullOrWhiteSpace(text))
-            {
-                unmetRequirements.Add(UsernameRequirement.Required);
-            }
-
-            if (text.Trim().Length > UsernameMaxLength)
-            {
-                unmetRequirements.Add(UsernameRequirement.MaximumLength);
-            }
-
-            if (ForbiddenCharacterCommon.ContainsForbiddenCharacters(text))
-            {
-                unmetRequirements.Add(UsernameRequirement.NoForbiddenCharacters);
-            }
-
-            return unmetRequirements;
-        }
-
-        public void ChangeUsername(string username)
-        {
-            ValidateUsername(username);
-
-            Username = username.Trim();
-        }
 
         public void ChangeBio(string bio)
         {
@@ -103,18 +56,6 @@ namespace GinRummy.Domain.Entities.PlayerCustomization
             if (playerAccountId <= 0)
             {
                 throw new ArgumentException("Player account id must be positive.", nameof(playerAccountId));
-            }
-        }
-
-        private static void ValidateUsername(string username)
-        {
-            IList<UsernameRequirement> unmetRequirements = GetUnmetUsernameRequirements(username);
-
-            if (unmetRequirements.Count > 0)
-            {
-                throw new ArgumentException(
-                    "The username does not meet these requirements: " + string.Join(", ", unmetRequirements) + ".",
-                    nameof(username));
             }
         }
 

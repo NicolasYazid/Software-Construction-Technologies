@@ -1,33 +1,33 @@
 ﻿using System;
 
-using GinRummy.Domain.Entities.PlayerCustomization;
+using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Domain.Entities.SocialCommunication;
 
 namespace GinRummy.Application.UseCases.SocialCommunication
 {
     public class SentChatMessage
     {
-        private SentChatMessage(PlayerProfile authorProfile, string content, MessageChannel channel)
+        private SentChatMessage(PlayerAccount authorPlayerAccount, string content, MessageChannel channel)
         {
             MessageId = Guid.NewGuid();
-            AuthorProfile = authorProfile;
+            AuthorPlayerAccount = authorPlayerAccount;
             Content = content;
             Channel = channel;
         }
 
         public Guid MessageId { get; private set; }
-        public PlayerProfile AuthorProfile { get; private set; }
+        public PlayerAccount AuthorPlayerAccount { get; private set; }
         public string Content { get; private set; }
         public MessageChannel Channel { get; private set; }
         public int? MatchSessionId { get; private set; }
-        public PlayerProfile AddresseeProfile { get; private set; }
+        public PlayerAccount AddresseePlayerAccount { get; private set; }
         public DateTime SentAt { get; private set; }
 
-        public static SentChatMessage ForLobby(PlayerProfile authorProfile, string content)
+        public static SentChatMessage ForLobby(PlayerAccount authorPlayerAccount, string content)
         {
-            if (authorProfile == null)
+            if (authorPlayerAccount == null)
             {
-                throw new ArgumentNullException(nameof(authorProfile));
+                throw new ArgumentNullException(nameof(authorPlayerAccount));
             }
 
             if (content == null)
@@ -35,14 +35,14 @@ namespace GinRummy.Application.UseCases.SocialCommunication
                 throw new ArgumentNullException(nameof(content));
             }
 
-            return new SentChatMessage(authorProfile, content, MessageChannel.Lobby);
+            return new SentChatMessage(authorPlayerAccount, content, MessageChannel.Lobby);
         }
 
-        public static SentChatMessage ForMatch(PlayerProfile authorProfile, string content, int matchSessionId)
+        public static SentChatMessage ForMatch(PlayerAccount authorPlayerAccount, string content, int matchSessionId)
         {
-            if (authorProfile == null)
+            if (authorPlayerAccount == null)
             {
-                throw new ArgumentNullException(nameof(authorProfile));
+                throw new ArgumentNullException(nameof(authorPlayerAccount));
             }
 
             if (content == null)
@@ -50,17 +50,17 @@ namespace GinRummy.Application.UseCases.SocialCommunication
                 throw new ArgumentNullException(nameof(content));
             }
 
-            SentChatMessage matchMessage = new SentChatMessage(authorProfile, content, MessageChannel.Match);
+            SentChatMessage matchMessage = new SentChatMessage(authorPlayerAccount, content, MessageChannel.Match);
             matchMessage.MatchSessionId = matchSessionId;
 
             return matchMessage;
         }
 
-        public static SentChatMessage ForFriend(PlayerProfile authorProfile, string content, PlayerProfile friendProfile)
+        public static SentChatMessage ForFriend(PlayerAccount authorPlayerAccount, string content, PlayerAccount friendPlayerAccount)
         {
-            if (authorProfile == null)
+            if (authorPlayerAccount == null)
             {
-                throw new ArgumentNullException(nameof(authorProfile));
+                throw new ArgumentNullException(nameof(authorPlayerAccount));
             }
 
             if (content == null)
@@ -68,13 +68,13 @@ namespace GinRummy.Application.UseCases.SocialCommunication
                 throw new ArgumentNullException(nameof(content));
             }
 
-            if (friendProfile == null)
+            if (friendPlayerAccount == null)
             {
-                throw new ArgumentNullException(nameof(friendProfile));
+                throw new ArgumentNullException(nameof(friendPlayerAccount));
             }
 
-            SentChatMessage friendMessage = new SentChatMessage(authorProfile, content, MessageChannel.Friend);
-            friendMessage.AddresseeProfile = friendProfile;
+            SentChatMessage friendMessage = new SentChatMessage(authorPlayerAccount, content, MessageChannel.Friend);
+            friendMessage.AddresseePlayerAccount = friendPlayerAccount;
 
             return friendMessage;
         }

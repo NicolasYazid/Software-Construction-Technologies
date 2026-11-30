@@ -2,8 +2,8 @@
 
 using GinRummy.Application.Ports.Friendships;
 using GinRummy.Domain;
+using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Domain.Entities.Friendships;
-using GinRummy.Domain.Entities.PlayerCustomization;
 using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.Friendships
@@ -28,10 +28,10 @@ namespace GinRummy.Application.UseCases.Friendships
         {
             RespondFriendRequestResult respondFriendRequestResult = RespondFriendRequestResult.RequestNotFound;
             int requesterId = 0;
-            PlayerProfile addresseeProfile;
+            PlayerAccount addresseePlayerAccount;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                addresseeProfile = FindAddresseeProfile(unitOfWork, addresseeId);
+                addresseePlayerAccount = FindAddresseePlayerAccount(unitOfWork, addresseeId);
                 FriendRequest request = unitOfWork.FriendshipRepository.FindRequestById(friendRequestId);
                 if ((request != null) && (request.AddresseePlayerAccountId == addresseeId))
                 {
@@ -45,21 +45,21 @@ namespace GinRummy.Application.UseCases.Friendships
             if (respondFriendRequestResult == RespondFriendRequestResult.Declined)
             {
                 _friendRequestTimeLimits.RegisterRejectionOrRemoval(requesterId, addresseeId);
-                _friendshipAnnouncer.AnnounceFriendRequestDeclined(requesterId, addresseeProfile);
+                _friendshipAnnouncer.AnnounceFriendRequestDeclined(requesterId, addresseePlayerAccount);
             }
 
             return respondFriendRequestResult;
         }
 
-        private static PlayerProfile FindAddresseeProfile(IUnitOfWork unitOfWork, int addresseeId)
+        private static PlayerAccount FindAddresseePlayerAccount(IUnitOfWork unitOfWork, int addresseeId)
         {
-            PlayerProfile addresseeProfile = unitOfWork.PlayerAccountRepository.FindProfileByPlayerAccountId(addresseeId);
-            if (addresseeProfile == null)
+            PlayerAccount addresseePlayerAccount = unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(addresseeId);
+            if (addresseePlayerAccount == null)
             {
                 throw new InvalidAccessTokenException("The access token does not belong to a registered player.");
             }
 
-            return addresseeProfile;
+            return addresseePlayerAccount;
         }
     }
 }

@@ -68,12 +68,12 @@ namespace GinRummy.Domain.Entities.Authentication
             Locale locale = ResolveLocale(unitOfWork.LocaleRepository, localeCode);
 
             string passwordHash = _passwordHasher.HashPassword(new Password(form.Password));
-            PlayerAccount newAccount = new PlayerAccount(email, passwordHash, _clock.UtcNow);
+            PlayerAccount newAccount = new PlayerAccount(email, passwordHash, _clock.UtcNow, form.Username);
             unitOfWork.PlayerAccountRepository.Add(newAccount);
 
             unitOfWork.PlayerPreferencesRepository.Add(new Entities.PlayerPreferences.PlayerPreferences(newAccount.PlayerAccountId,
                 locale.LocaleId));
-            unitOfWork.PlayerAccountRepository.AddProfile(new PlayerProfile(newAccount.PlayerAccountId, form.Username));
+            unitOfWork.PlayerAccountRepository.AddProfile(new PlayerProfile(newAccount.PlayerAccountId));
             unitOfWork.PlayerAccountRepository.AddStats(new PlayerStats(newAccount.PlayerAccountId));
 
             return unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(newAccount.PlayerAccountId);
@@ -83,7 +83,7 @@ namespace GinRummy.Domain.Entities.Authentication
         private static SignUpResult FindFieldRejection(SignUpForm form)
         {
             IList<EmailRequirement> unmetEmailRequirements = PlayerAccount.GetUnmetEmailRequirements(form.Email);
-            IList<UsernameRequirement> unmetUsernameRequirements = PlayerProfile.GetUnmetUsernameRequirements(form.Username);
+            IList<UsernameRequirement> unmetUsernameRequirements = PlayerAccount.GetUnmetUsernameRequirements(form.Username);
             SignUpResult signUpResult = SignUpResult.Created;
             if (unmetEmailRequirements.Contains(EmailRequirement.Required)
                 || unmetUsernameRequirements.Contains(UsernameRequirement.Required))

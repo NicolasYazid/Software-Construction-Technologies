@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 using GinRummy.Application.UseCases.SocialCommunication;
 using GinRummy.Contracts.DataContracts.SocialCommunication;
-using GinRummy.Domain.Entities.PlayerCustomization;
+using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Domain.Entities.SocialCommunication;
 
 namespace GinRummy.Services.Mappers.SocialCommunication
@@ -19,16 +19,16 @@ namespace GinRummy.Services.Mappers.SocialCommunication
                 throw new ArgumentNullException(nameof(message));
             }
 
-            PlayerProfile author = message.AuthorProfile;
+            PlayerAccount authorPlayerAccount = message.AuthorPlayerAccount;
 
             return new PlayerMessage
             {
                 MessageId = message.MessageId,
                 Destination = MapToMessageDestination(message.Channel),
-                Username = author.Username,
-                PublicTag = author.PublicTag,
+                Username = authorPlayerAccount.Username,
+                PublicTag = authorPlayerAccount.PublicTag,
                 AddresseePublicTag = FindAddresseePublicTag(message),
-                ProfilePicture = message.AuthorProfile.ProfilePicture,
+                ProfilePicture = authorPlayerAccount.PlayerProfile.ProfilePicture,
                 Content = message.Content,
                 SentAt = message.SentAt
             };
@@ -84,7 +84,7 @@ namespace GinRummy.Services.Mappers.SocialCommunication
 
         private static int FindAddresseePublicTag(SentChatMessage message)
         {
-            return (message.AddresseeProfile != null) ? message.AddresseeProfile.PublicTag : NoAddresseePublicTag;
+            return (message.AddresseePlayerAccount != null) ? message.AddresseePlayerAccount.PublicTag : NoAddresseePublicTag;
         }
     }
 }

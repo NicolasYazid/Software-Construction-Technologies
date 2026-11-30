@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 using GinRummy.Domain;
 using GinRummy.Domain.Entities.Authentication;
-using GinRummy.Domain.Entities.PlayerCustomization;
 using GinRummy.Domain.Entities.PlayerModeration;
 using GinRummy.Domain.Shared;
 
@@ -73,7 +72,7 @@ namespace GinRummy.Application.UseCases.DirectDuel
             }
             else
             {
-                player = ToDuelPlayer(unitOfWork.PlayerAccountRepository.FindProfileByPlayerAccountId(playerId));
+                player = ToDuelPlayer(unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(playerId));
             }
 
             return player;
@@ -94,9 +93,11 @@ namespace GinRummy.Application.UseCases.DirectDuel
             return player;
         }
 
-        private static DuelPlayer ToDuelPlayer(PlayerProfile profile)
+        private static DuelPlayer ToDuelPlayer(PlayerAccount playerAccount)
         {
-            return (profile != null) ? new DuelPlayer(profile.PlayerAccountId, profile.Username, profile.PublicTag) : null;
+            return (playerAccount != null)
+                ? new DuelPlayer(playerAccount.PlayerAccountId, playerAccount.Username, playerAccount.PublicTag)
+                : null;
         }
 
         private static DuelPlayer ToDuelPlayer(GuestSession guestSession)

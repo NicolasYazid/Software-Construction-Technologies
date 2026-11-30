@@ -64,7 +64,7 @@ namespace GinRummy.Persistence.Repositories
 
         /// <summary>
         /// Gets the username of every player by the identifier of its account. Only the identifier and
-        /// the username are read, never the rest of the profile or of the account.
+        /// the username are read, never the rest of the account.
         /// </summary>
         /// <returns>The usernames by player account identifier.</returns>
         public IDictionary<int, string> GetUsernamesByPlayerAccountId()
@@ -166,8 +166,8 @@ namespace GinRummy.Persistence.Repositories
         // of the account are never read.
         private static IDictionary<int, string> ReadUsernamesByPlayerAccountId(GinRummyContext context)
         {
-            IDictionary<int, string> usernames = context.PlayerProfiles
-                .Select(profile => new { profile.PlayerAccountId, profile.Username })
+            IDictionary<int, string> usernames = context.PlayerAccounts
+                .Select(account => new { account.PlayerAccountId, account.Username })
                 .ToList()
                 .ToDictionary(row => row.PlayerAccountId, row => row.Username);
 
@@ -187,9 +187,9 @@ namespace GinRummy.Persistence.Repositories
         private static IDictionary<int, string> ReadUsernamesOfPlayers(GinRummyContext context, IList<int> playerAccountIds)
         {
             List<int> searchedPlayerAccountIds = new List<int>(playerAccountIds);
-            IDictionary<int, string> usernames = context.PlayerProfiles
-                .Where(profile => searchedPlayerAccountIds.Contains(profile.PlayerAccountId))
-                .Select(profile => new { profile.PlayerAccountId, profile.Username })
+            IDictionary<int, string> usernames = context.PlayerAccounts
+                .Where(account => searchedPlayerAccountIds.Contains(account.PlayerAccountId))
+                .Select(account => new { account.PlayerAccountId, account.Username })
                 .ToList()
                 .ToDictionary(row => row.PlayerAccountId, row => row.Username);
 

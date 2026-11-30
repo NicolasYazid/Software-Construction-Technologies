@@ -2,22 +2,21 @@
 
 using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Domain.Entities.PlayerCareer;
-using GinRummy.Domain.Entities.PlayerCustomization;
 
 namespace GinRummy.Application.UseCases.PlayerPresence
 {
     public class RankedPlayer
     {
-        public RankedPlayer(PlayerProfile player, int score, Rank rank)
+        public RankedPlayer(PlayerAccount playerAccount, int score, Rank rank)
         {
-            if (player == null)
+            if (playerAccount == null)
             {
-                throw new ArgumentNullException(nameof(player));
+                throw new ArgumentNullException(nameof(playerAccount));
             }
 
-            AccessTokenOwner = AccessTokenOwner.OfPlayerAccount(player.PlayerAccountId);
-            DisplayName = player.Username;
-            PublicTag = player.PublicTag;
+            AccessTokenOwner = AccessTokenOwner.OfPlayerAccount(playerAccount.PlayerAccountId);
+            DisplayName = playerAccount.Username;
+            PublicTag = playerAccount.PublicTag;
             Score = score;
             Rank = rank;
         }

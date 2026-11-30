@@ -2,8 +2,8 @@
 
 using GinRummy.Application.Ports.Friendships;
 using GinRummy.Domain;
+using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Domain.Entities.Friendships;
-using GinRummy.Domain.Entities.PlayerCustomization;
 using GinRummy.Domain.Ports.Friendships;
 using GinRummy.Domain.Shared;
 
@@ -24,11 +24,11 @@ namespace GinRummy.Application.UseCases.Friendships
         {
             RespondFriendRequestResult respondFriendRequestResult = RespondFriendRequestResult.RequestNotFound;
             bool isFriendshipCreated = false;
-            PlayerProfile requesterProfile = null;
-            PlayerProfile addresseeProfile;
+            PlayerAccount requesterPlayerAccount = null;
+            PlayerAccount addresseePlayerAccount;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                addresseeProfile = FindAddresseeProfile(unitOfWork, addresseeId);
+                addresseePlayerAccount = FindAddresseePlayerAccount(unitOfWork, addresseeId);
                 FriendRequest request = unitOfWork.FriendshipRepository.FindRequestById(friendRequestId);
                 if ((request != null) && (request.AddresseePlayerAccountId == addresseeId))
                 {
@@ -37,14 +37,14 @@ namespace GinRummy.Application.UseCases.Friendships
                         request.RequesterPlayerAccountId,
                         addresseeId);
                     isFriendshipCreated = ApplyAcceptance(unitOfWork.FriendshipRepository, request, respondFriendRequestResult);
-                    requesterProfile = unitOfWork.PlayerAccountRepository.FindProfileByPlayerAccountId(request.RequesterPlayerAccountId);
+                    requesterPlayerAccount = unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(request.RequesterPlayerAccountId);
                     unitOfWork.Commit();
                 }
             }
 
-            if (isFriendshipCreated && (requesterProfile != null))
+            if (isFriendshipCreated && (requesterPlayerAccount != null))
             {
-                _friendshipAnnouncer.AnnounceFriendshipCreated(requesterProfile, addresseeProfile);
+                _friendshipAnnouncer.AnnounceFriendshipCreated(requesterPlayerAccount, addresseePlayerAccount);
             }
 
             return respondFriendRequestResult;
@@ -72,15 +72,15 @@ namespace GinRummy.Application.UseCases.Friendships
             return isFriendshipCreated;
         }
 
-        private static PlayerProfile FindAddresseeProfile(IUnitOfWork unitOfWork, int addresseeId)
+        private static PlayerAccount FindAddresseePlayerAccount(IUnitOfWork unitOfWork, int addresseeId)
         {
-            PlayerProfile addresseeProfile = unitOfWork.PlayerAccountRepository.FindProfileByPlayerAccountId(addresseeId);
-            if (addresseeProfile == null)
+            PlayerAccount addresseePlayerAccount = unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(addresseeId);
+            if (addresseePlayerAccount == null)
             {
                 throw new InvalidAccessTokenException("The access token does not belong to a registered player.");
             }
 
-            return addresseeProfile;
+            return addresseePlayerAccount;
         }
     }
 }

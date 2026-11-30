@@ -7,7 +7,6 @@ using GinRummy.Domain;
 using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Domain.Entities.Friendships;
 using GinRummy.Domain.Entities.PlayerCareer;
-using GinRummy.Domain.Entities.PlayerCustomization;
 using GinRummy.Domain.Entities.PlayerPresence;
 using GinRummy.Domain.Shared;
 
@@ -82,22 +81,22 @@ namespace GinRummy.Application.UseCases.PlayerPresence
 
         public void ReportCurrentPresenceStateOfPlayers(AccessTokenOwner subscriber, IList<OnlinePlayer> onlinePlayers)
         {
-            IList<PlayerProfile> registeredPlayers;
+            IList<PlayerAccount> registeredPlayerAccounts;
             IList<PlayerStats> allStats;
             IList<Rank> ranks;
             IList<RankedPlayer> onlineGuests;
             IList<int> friendPlayerAccountIds;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                registeredPlayers = unitOfWork.PlayerAccountRepository.GetAllPlayers();
+                registeredPlayerAccounts = unitOfWork.PlayerAccountRepository.GetAllPlayers();
                 allStats = unitOfWork.RankingRepository.GetStatsRankedByScore();
                 ranks = unitOfWork.RankingRepository.GetAllRanks();
                 onlineGuests = FindOtherOnlineGuests(unitOfWork, onlinePlayers, subscriber);
                 friendPlayerAccountIds = GetFriendPlayerAccountIds(unitOfWork, subscriber);
             }
 
-            IList<PlayerProfile> otherPlayers = GetPlayersExcept(registeredPlayers, subscriber);
-            IList<RankedPlayer> rankedPlayers = RankPlayers(otherPlayers, allStats, ranks).Concat(onlineGuests).ToList();
+            IList<PlayerAccount> otherPlayerAccounts = GetPlayersExcept(registeredPlayerAccounts, subscriber);
+            IList<RankedPlayer> rankedPlayers = RankPlayers(otherPlayerAccounts, allStats, ranks).Concat(onlineGuests).ToList();
             IList<AccessTokenOwner> onlineOwners = GetOnlineOwners(onlinePlayers);
             PlayersByState lists = new PlayersByState(rankedPlayers, onlineOwners, friendPlayerAccountIds);
 
@@ -114,11 +113,11 @@ namespace GinRummy.Application.UseCases.PlayerPresence
             else
             {
                 int playerAccountId = owner.PlayerAccountId.Value;
-                PlayerProfile player = unitOfWork.PlayerAccountRepository.FindProfileByPlayerAccountId(playerAccountId);
-                if (player != null)
+                PlayerAccount playerAccount = unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(playerAccountId);
+                if (playerAccount != null)
                 {
                     rankedPlayer = RankPlayer(
-                        player,
+                        playerAccount,
                         unitOfWork.PlayerAccountRepository.FindStats(playerAccountId),
                         unitOfWork.RankingRepository.GetAllRanks());
                 }
@@ -159,21 +158,21 @@ namespace GinRummy.Application.UseCases.PlayerPresence
             return rankedGuest;
         }
 
-        private IList<RankedPlayer> RankPlayers(IList<PlayerProfile> players, IList<PlayerStats> allStats, IList<Rank> ranks)
+        private IList<RankedPlayer> RankPlayers(IList<PlayerAccount> playerAccounts, IList<PlayerStats> allStats, IList<Rank> ranks)
         {
             Dictionary<int, PlayerStats> statsByPlayerAccountId = allStats.ToDictionary(stats => stats.PlayerAccountId);
             IList<RankedPlayer> rankedPlayers = new List<RankedPlayer>();
-            foreach (PlayerProfile player in players)
+            foreach (PlayerAccount playerAccount in playerAccounts)
             {
                 PlayerStats stats;
-                statsByPlayerAccountId.TryGetValue(player.PlayerAccountId, out stats);
-                rankedPlayers.Add(RankPlayer(player, stats, ranks));
+                statsByPlayerAccountId.TryGetValue(playerAccount.PlayerAccountId, out stats);
+                rankedPlayers.Add(RankPlayer(playerAccount, stats, ranks));
             }
 
             return rankedPlayers;
         }
 
-        private RankedPlayer RankPlayer(PlayerProfile player, PlayerStats stats, IList<Rank> ranks)
+        private RankedPlayer RankPlayer(PlayerAccount playerAccount, PlayerStats stats, IList<Rank> ranks)
         {
             int score = 0;
             if (stats != null)
@@ -181,7 +180,7 @@ namespace GinRummy.Application.UseCases.PlayerPresence
                 score = stats.Score;
             }
 
-            return new RankedPlayer(player, score, _rankResolver.ResolveRank(score, ranks));
+            return new RankedPlayer(playerAccount, score, _rankResolver.ResolveRank(score, ranks));
         }
 
         private static IList<int> GetFriendPlayerAccountIds(IUnitOfWork unitOfWork, AccessTokenOwner owner)
@@ -200,18 +199,18 @@ namespace GinRummy.Application.UseCases.PlayerPresence
             return friendPlayerAccountIds;
         }
 
-        private static IList<PlayerProfile> GetPlayersExcept(IList<PlayerProfile> players, AccessTokenOwner excludedOwner)
+        private static IList<PlayerAccount> GetPlayersExcept(IList<PlayerAccount> playerAccounts, AccessTokenOwner excludedOwner)
         {
-            IList<PlayerProfile> otherPlayers = new List<PlayerProfile>();
-            foreach (PlayerProfile player in players)
+            IList<PlayerAccount> otherPlayerAccounts = new List<PlayerAccount>();
+            foreach (PlayerAccount playerAccount in playerAccounts)
             {
-                if (excludedOwner.PlayerAccountId != player.PlayerAccountId)
+                if (excludedOwner.PlayerAccountId != playerAccount.PlayerAccountId)
                 {
-                    otherPlayers.Add(player);
+                    otherPlayerAccounts.Add(playerAccount);
                 }
             }
 
-            return otherPlayers;
+            return otherPlayerAccounts;
         }
 
         private static IList<AccessTokenOwner> GetOnlineOwners(IList<OnlinePlayer> onlinePlayers)

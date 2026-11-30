@@ -2,8 +2,8 @@
 using System.Collections.Generic;
 
 using GinRummy.Contracts.DataContracts.Friendship;
+using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Domain.Entities.Friendships;
-using GinRummy.Domain.Entities.PlayerCustomization;
 using ContractFriendRequest = GinRummy.Contracts.DataContracts.Friendship.FriendRequest;
 using DomainFriendRequest = GinRummy.Domain.Entities.Friendships.FriendRequest;
 
@@ -11,23 +11,23 @@ namespace GinRummy.Services.Mappers.Friendships
 {
     public static class FriendshipMapper
     {
-        public static ContractFriendRequest MapToFriendRequest(DomainFriendRequest newRequest, PlayerProfile requesterProfile)
+        public static ContractFriendRequest MapToFriendRequest(DomainFriendRequest newRequest, PlayerAccount requesterPlayerAccount)
         {
             if (newRequest == null)
             {
                 throw new ArgumentNullException(nameof(newRequest));
             }
 
-            if (requesterProfile == null)
+            if (requesterPlayerAccount == null)
             {
-                throw new ArgumentNullException(nameof(requesterProfile));
+                throw new ArgumentNullException(nameof(requesterPlayerAccount));
             }
 
             return new ContractFriendRequest
             {
                 FriendRequestId = newRequest.FriendRequestId,
-                RequesterUsername = requesterProfile.Username,
-                RequesterPublicTag = requesterProfile.PublicTag,
+                RequesterUsername = requesterPlayerAccount.Username,
+                RequesterPublicTag = requesterPlayerAccount.PublicTag,
                 SentAt = newRequest.CreatedAt
             };
         }
@@ -42,45 +42,45 @@ namespace GinRummy.Services.Mappers.Friendships
             List<ContractFriendRequest> mappedRequests = new List<ContractFriendRequest>();
             foreach (DomainFriendRequest pendingRequest in pendingRequests)
             {
-                mappedRequests.Add(MapToFriendRequest(pendingRequest, pendingRequest.Requester.PlayerProfile));
+                mappedRequests.Add(MapToFriendRequest(pendingRequest, pendingRequest.Requester));
             }
 
             return mappedRequests;
         }
 
-        public static FriendshipEvent MapToReceivedFriendshipEvent(DomainFriendRequest newRequest, PlayerProfile requesterProfile)
+        public static FriendshipEvent MapToReceivedFriendshipEvent(DomainFriendRequest newRequest, PlayerAccount requesterPlayerAccount)
         {
             if (newRequest == null)
             {
                 throw new ArgumentNullException(nameof(newRequest));
             }
 
-            if (requesterProfile == null)
+            if (requesterPlayerAccount == null)
             {
-                throw new ArgumentNullException(nameof(requesterProfile));
+                throw new ArgumentNullException(nameof(requesterPlayerAccount));
             }
 
             return new FriendshipEvent
             {
                 EventType = FriendshipEventType.FriendRequestReceived,
-                OtherPlayerPublicTag = requesterProfile.PublicTag,
+                OtherPlayerPublicTag = requesterPlayerAccount.PublicTag,
                 FriendRequestId = newRequest.FriendRequestId,
-                OtherPlayerUsername = requesterProfile.Username,
+                OtherPlayerUsername = requesterPlayerAccount.Username,
                 SentAt = newRequest.CreatedAt
             };
         }
 
-        public static FriendshipEvent MapToFriendshipEvent(FriendshipEventType eventType, PlayerProfile otherPlayerProfile)
+        public static FriendshipEvent MapToFriendshipEvent(FriendshipEventType eventType, PlayerAccount otherPlayerAccount)
         {
-            if (otherPlayerProfile == null)
+            if (otherPlayerAccount == null)
             {
-                throw new ArgumentNullException(nameof(otherPlayerProfile));
+                throw new ArgumentNullException(nameof(otherPlayerAccount));
             }
 
             return new FriendshipEvent
             {
                 EventType = eventType,
-                OtherPlayerPublicTag = otherPlayerProfile.PublicTag
+                OtherPlayerPublicTag = otherPlayerAccount.PublicTag
             };
         }
 

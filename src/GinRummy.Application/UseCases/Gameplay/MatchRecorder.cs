@@ -5,9 +5,9 @@ using System.Linq;
 using GinRummy.Application.Ports.Gameplay;
 using GinRummy.Application.UseCases.DirectDuel;
 using GinRummy.Application.UseCases.SocialCommunication;
+using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Domain.Entities.Gameplay;
 using GinRummy.Domain.Entities.PlayerCareer;
-using GinRummy.Domain.Entities.PlayerCustomization;
 using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.Gameplay
@@ -152,9 +152,9 @@ namespace GinRummy.Application.UseCases.Gameplay
 
         private static DuelPlayer ToDuelPlayer(IUnitOfWork unitOfWork, MatchParticipant participant)
         {
-            PlayerProfile profile = unitOfWork.PlayerAccountRepository.FindProfileByPlayerAccountId(participant.PlayerAccountId.Value);
+            PlayerAccount playerAccount = unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(participant.PlayerAccountId.Value);
 
-            return new DuelPlayer(profile.PlayerAccountId, profile.Username, profile.PublicTag);
+            return new DuelPlayer(playerAccount.PlayerAccountId, playerAccount.Username, playerAccount.PublicTag);
         }
 
         private static void RecordScores(MatchSession matchSession, ActiveMatch activeMatch)

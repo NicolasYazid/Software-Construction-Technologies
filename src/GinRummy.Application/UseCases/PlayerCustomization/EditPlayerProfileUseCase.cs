@@ -31,7 +31,7 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
         {
             int playerAccountId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
             string typedUsername = (username ?? string.Empty).Trim();
-            bool isTooLong = TypedFieldValidator.IsLongerThan(typedUsername, PlayerProfile.UsernameMaxLength)
+            bool isTooLong = TypedFieldValidator.IsLongerThan(typedUsername, PlayerAccount.UsernameMaxLength)
                 || TypedFieldValidator.IsLongerThan(bio, PlayerProfile.BioMaxLength) ? true : false;
             EditProfileResult editProfileResult = FindFieldRejection(
                 TypedFieldValidator.AreTyped(typedUsername),
@@ -42,7 +42,7 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
             {
                 using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
                 {
-                    unitOfWork.PlayerAccountRepository.FindProfile(playerAccountId).ChangeUsername(typedUsername);
+                    unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(playerAccountId).ChangeUsername(typedUsername);
                     unitOfWork.PlayerAccountRepository.FindProfile(playerAccountId).ChangeBio(bio);
                     unitOfWork.Commit();
                 }
@@ -57,10 +57,10 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
             string storedPath = null;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                PlayerProfile player = unitOfWork.PlayerAccountRepository.FindByPublicTag(publicTag);
-                if (player != null)
+                PlayerAccount playerAccount = unitOfWork.PlayerAccountRepository.FindByPublicTag(publicTag);
+                if (playerAccount != null)
                 {
-                    storedPath = unitOfWork.PlayerAccountRepository.FindProfile(player.PlayerAccountId).ProfilePicture;
+                    storedPath = unitOfWork.PlayerAccountRepository.FindProfile(playerAccount.PlayerAccountId).ProfilePicture;
                 }
             }
 

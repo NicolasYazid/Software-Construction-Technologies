@@ -14,11 +14,15 @@ namespace GinRummy.Domain.Entities.Authentication
 
         public const int PasswordHashMaxLength = 255;
 
-        public PlayerAccount(string email, string passwordHash, DateTime createdAt)
+        public const int UsernameMaxLength = 20;
+
+        public PlayerAccount(string email, string passwordHash, DateTime createdAt, string username)
         {
             ValidateEmail(email);
             ValidatePasswordHash(passwordHash);
+            ValidateUsername(username);
 
+            Username = username.Trim();
             Email = NormalizeEmail(email);
             PasswordHash = passwordHash;
             CreatedAt = createdAt;
@@ -31,6 +35,8 @@ namespace GinRummy.Domain.Entities.Authentication
         }
 
         public int PlayerAccountId { get; private set; }
+        public string Username { get; private set; }
+        public int PublicTag { get; private set; }
         public string Email { get; private set; }
         public string PasswordHash { get; private set; }
         public DateTime CreatedAt { get; private set; }
@@ -66,6 +72,46 @@ namespace GinRummy.Domain.Entities.Authentication
             }
 
             return unmetRequirements;
+        }
+
+        public static IList<UsernameRequirement> GetUnmetUsernameRequirements(string username)
+        {
+            string text;
+
+            if (username != null)
+            {
+                text = username;
+            }
+            else
+            {
+                text = string.Empty;
+            }
+
+            List<UsernameRequirement> unmetRequirements = new List<UsernameRequirement>();
+
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                unmetRequirements.Add(UsernameRequirement.Required);
+            }
+
+            if (text.Trim().Length > UsernameMaxLength)
+            {
+                unmetRequirements.Add(UsernameRequirement.MaximumLength);
+            }
+
+            if (ForbiddenCharacterCommon.ContainsForbiddenCharacters(text))
+            {
+                unmetRequirements.Add(UsernameRequirement.NoForbiddenCharacters);
+            }
+
+            return unmetRequirements;
+        }
+
+        public void ChangeUsername(string username)
+        {
+            ValidateUsername(username);
+
+            Username = username.Trim();
         }
 
         public void MarkEmailVerified()
@@ -143,6 +189,18 @@ namespace GinRummy.Domain.Entities.Authentication
             if (string.IsNullOrWhiteSpace(passwordHash))
             {
                 throw new ArgumentException("Password hash is required.", nameof(passwordHash));
+            }
+        }
+
+        private static void ValidateUsername(string username)
+        {
+            IList<UsernameRequirement> unmetRequirements = GetUnmetUsernameRequirements(username);
+
+            if (unmetRequirements.Count > 0)
+            {
+                throw new ArgumentException(
+                    "The username does not meet these requirements: " + string.Join(", ", unmetRequirements) + ".",
+                    nameof(username));
             }
         }
     }

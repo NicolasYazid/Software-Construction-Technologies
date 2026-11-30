@@ -2,8 +2,8 @@
 
 using GinRummy.Application.Ports.Friendships;
 using GinRummy.Domain;
+using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Domain.Entities.Friendships;
-using GinRummy.Domain.Entities.PlayerCustomization;
 using GinRummy.Domain.Ports.Friendships;
 using GinRummy.Domain.Shared;
 
@@ -39,22 +39,22 @@ namespace GinRummy.Application.UseCases.Friendships
         private SendFriendRequestResult StoreFriendRequest(int senderId, int addresseePublicTag)
         {
             SendFriendRequestResult sendFriendRequestResult = SendFriendRequestResult.PlayerNotFound;
-            PlayerProfile senderProfile;
+            PlayerAccount senderPlayerAccount;
             FriendRequest newRequest = null;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                senderProfile = FindSenderProfile(unitOfWork, senderId);
-                PlayerProfile addresseeProfile = unitOfWork.PlayerAccountRepository.FindByPublicTag(addresseePublicTag);
-                if (addresseeProfile != null)
+                senderPlayerAccount = FindSenderPlayerAccount(unitOfWork, senderId);
+                PlayerAccount addresseePlayerAccount = unitOfWork.PlayerAccountRepository.FindByPublicTag(addresseePublicTag);
+                if (addresseePlayerAccount != null)
                 {
                     sendFriendRequestResult = CheckRequestToAddressee(unitOfWork.FriendshipRepository, senderId,
-                        addresseeProfile.PlayerAccountId);
+                        addresseePlayerAccount.PlayerAccountId);
                 }
 
                 if (sendFriendRequestResult == SendFriendRequestResult.Sent)
                 {
                     DateTime sentAt = _friendRequestTimeLimits.RegisterSentRequest(senderId);
-                    newRequest = new FriendRequest(senderId, addresseeProfile.PlayerAccountId, sentAt);
+                    newRequest = new FriendRequest(senderId, addresseePlayerAccount.PlayerAccountId, sentAt);
                     unitOfWork.FriendshipRepository.AddRequest(newRequest);
                     unitOfWork.Commit();
                 }
@@ -62,7 +62,7 @@ namespace GinRummy.Application.UseCases.Friendships
 
             if (sendFriendRequestResult == SendFriendRequestResult.Sent)
             {
-                _friendshipAnnouncer.AnnounceFriendRequestReceived(newRequest, senderProfile);
+                _friendshipAnnouncer.AnnounceFriendRequestReceived(newRequest, senderPlayerAccount);
             }
 
             return sendFriendRequestResult;
@@ -79,15 +79,15 @@ namespace GinRummy.Application.UseCases.Friendships
             return sendFriendRequestResult;
         }
 
-        private static PlayerProfile FindSenderProfile(IUnitOfWork unitOfWork, int senderId)
+        private static PlayerAccount FindSenderPlayerAccount(IUnitOfWork unitOfWork, int senderId)
         {
-            PlayerProfile senderProfile = unitOfWork.PlayerAccountRepository.FindProfileByPlayerAccountId(senderId);
-            if (senderProfile == null)
+            PlayerAccount senderPlayerAccount = unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(senderId);
+            if (senderPlayerAccount == null)
             {
                 throw new InvalidAccessTokenException("The access token does not belong to a registered player.");
             }
 
-            return senderProfile;
+            return senderPlayerAccount;
         }
     }
 }

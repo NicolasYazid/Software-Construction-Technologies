@@ -87,8 +87,8 @@ namespace GinRummy.Application.UseCases.SocialCommunication
 
         private static string BuildFriendPairKey(SentChatMessage friendMessage)
         {
-            int authorId = friendMessage.AuthorProfile.PlayerAccountId;
-            int addresseeId = friendMessage.AddresseeProfile.PlayerAccountId;
+            int authorId = friendMessage.AuthorPlayerAccount.PlayerAccountId;
+            int addresseeId = friendMessage.AddresseePlayerAccount.PlayerAccountId;
 
             return Math.Min(authorId, addresseeId) + FriendPairKeySeparator + Math.Max(authorId, addresseeId);
         }

@@ -111,26 +111,6 @@ namespace GinRummy.Persistence.Repositories
             return foundAccount;
         }
 
-        public PlayerProfile FindProfileByPlayerAccountId(int playerAccountId)
-        {
-            PlayerProfile foundProfile;
-            if (_sharedContext != null)
-            {
-                foundProfile = _sharedContext.PlayerProfiles
-                    .FirstOrDefault(playerProfile => playerProfile.PlayerAccountId == playerAccountId);
-            }
-            else
-            {
-                using (GinRummyContext context = new GinRummyContext(_connectionStringName))
-                {
-                    foundProfile = context.PlayerProfiles
-                            .FirstOrDefault(playerProfile => playerProfile.PlayerAccountId == playerAccountId);
-                }
-            }
-
-            return foundProfile;
-        }
-
         /// <summary>
         /// Adds a new account and persists it immediately.
         /// </summary>
@@ -232,41 +212,41 @@ namespace GinRummy.Persistence.Repositories
         /// Finds a player by the public tag other players see, or null when no player has it.
         /// </summary>
         /// <param name="publicTag">Public tag to search for.</param>
-        /// <returns>The matching profile, or null.</returns>
-        public PlayerProfile FindByPublicTag(int publicTag)
+        /// <returns>The matching account, or null.</returns>
+        public PlayerAccount FindByPublicTag(int publicTag)
         {
-            PlayerProfile foundProfile;
+            PlayerAccount foundAccount;
             if (_sharedContext != null)
             {
-                foundProfile = _sharedContext.PlayerProfiles.FirstOrDefault(playerProfile => playerProfile.PublicTag == publicTag);
+                foundAccount = _sharedContext.PlayerAccounts.FirstOrDefault(account => account.PublicTag == publicTag);
             }
             else
             {
                 using (GinRummyContext context = new GinRummyContext(_connectionStringName))
                 {
-                    foundProfile = context.PlayerProfiles.FirstOrDefault(playerProfile => playerProfile.PublicTag == publicTag);
+                    foundAccount = context.PlayerAccounts.FirstOrDefault(account => account.PublicTag == publicTag);
                 }
             }
 
-            return foundProfile;
+            return foundAccount;
         }
 
         /// <summary>
         /// Gets every registered player.
         /// </summary>
-        /// <returns>All the profiles; empty when none has registered.</returns>
-        public IList<PlayerProfile> GetAllPlayers()
+        /// <returns>All the accounts; empty when none has registered.</returns>
+        public IList<PlayerAccount> GetAllPlayers()
         {
-            IList<PlayerProfile> allPlayers;
+            IList<PlayerAccount> allPlayers;
             if (_sharedContext != null)
             {
-                allPlayers = _sharedContext.PlayerProfiles.ToList();
+                allPlayers = _sharedContext.PlayerAccounts.ToList();
             }
             else
             {
                 using (GinRummyContext context = new GinRummyContext(_connectionStringName))
                 {
-                    allPlayers = context.PlayerProfiles.ToList();
+                    allPlayers = context.PlayerAccounts.ToList();
                 }
             }
 

@@ -2,7 +2,7 @@
 
 using GinRummy.Application.Ports.Friendships;
 using GinRummy.Domain;
-using GinRummy.Domain.Entities.PlayerCustomization;
+using GinRummy.Domain.Entities.Authentication;
 using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.Friendships
@@ -26,22 +26,22 @@ namespace GinRummy.Application.UseCases.Friendships
         public void RemoveFriend(int playerId, int friendPublicTag)
         {
             bool isFriendshipRemoved = false;
-            PlayerProfile playerProfile;
-            PlayerProfile friendProfile;
+            PlayerAccount playerAccount;
+            PlayerAccount friendPlayerAccount;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
-                playerProfile = FindPlayerProfile(unitOfWork, playerId);
-                friendProfile = unitOfWork.PlayerAccountRepository.FindByPublicTag(friendPublicTag);
-                if (friendProfile != null)
+                playerAccount = FindPlayerAccount(unitOfWork, playerId);
+                friendPlayerAccount = unitOfWork.PlayerAccountRepository.FindByPublicTag(friendPublicTag);
+                if (friendPlayerAccount != null)
                 {
-                    isFriendshipRemoved = RemoveExistingFriendship(unitOfWork, playerId, friendProfile.PlayerAccountId);
+                    isFriendshipRemoved = RemoveExistingFriendship(unitOfWork, playerId, friendPlayerAccount.PlayerAccountId);
                 }
             }
 
             if (isFriendshipRemoved)
             {
-                _friendRequestTimeLimits.RegisterRejectionOrRemoval(friendProfile.PlayerAccountId, playerId);
-                _friendshipAnnouncer.AnnounceFriendRemoved(playerProfile, friendProfile);
+                _friendRequestTimeLimits.RegisterRejectionOrRemoval(friendPlayerAccount.PlayerAccountId, playerId);
+                _friendshipAnnouncer.AnnounceFriendRemoved(playerAccount, friendPlayerAccount);
             }
         }
 
@@ -58,15 +58,15 @@ namespace GinRummy.Application.UseCases.Friendships
             return isFriendshipRemoved;
         }
 
-        private static PlayerProfile FindPlayerProfile(IUnitOfWork unitOfWork, int playerId)
+        private static PlayerAccount FindPlayerAccount(IUnitOfWork unitOfWork, int playerId)
         {
-            PlayerProfile playerProfile = unitOfWork.PlayerAccountRepository.FindProfileByPlayerAccountId(playerId);
-            if (playerProfile == null)
+            PlayerAccount playerAccount = unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(playerId);
+            if (playerAccount == null)
             {
                 throw new InvalidAccessTokenException("The access token does not belong to a registered player.");
             }
 
-            return playerProfile;
+            return playerAccount;
         }
     }
 }
