@@ -904,7 +904,7 @@ Tú: {0}   -   Rival: {1}</value>
     <comment>Contenido de GuiLobbyChat</comment>
   </data>
   <data name="LobbyChat_LblChatRules" xml:space="preserve">
-    <value>Sé respetuoso: nada de racismo, sexismo, suplantación ni amenazas. Las faltas pueden terminar en sanción.</value>
+    <value>Sé respetuoso: nada de racismo, sexismo, insultos ni amenazas. Las faltas pueden terminar en sanción.</value>
     <comment>Contenido de GuiLobbyChat</comment>
   </data>
   <data name="LobbyChat_LblChatRulesTitle" xml:space="preserve">

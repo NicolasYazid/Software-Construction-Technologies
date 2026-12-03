@@ -710,7 +710,7 @@ You: {0}   -   Opponent: {1}</value>
     <value>{0} challenged you to a match</value>
   </data>
   <data name="LobbyChat_LblChatRules" xml:space="preserve">
-    <value>Be respectful: no racism, sexism, impersonation or threats. Violations can lead to sanctions.</value>
+    <value>Be respectful: no racism, sexism, insults or threats. Violations can lead to sanctions.</value>
   </data>
   <data name="LobbyChat_LblChatRulesTitle" xml:space="preserve">
     <value>Chat rules</value>
