@@ -747,12 +747,9 @@
         <Setter Property="Height" Value="50" />
     </Style>
 
-    <!-- The dark green rings the presence dot so the dot stays apart from the avatar it sits on. -->
-    <SolidColorBrush x:Key="BrsLobbyRail" Color="#FF041710" />
     <SolidColorBrush x:Key="BrsLobbyPanel" Color="#FF101C15" />
     <SolidColorBrush x:Key="BrsLobbyRule" Color="#33EDE4DC" />
     <SolidColorBrush x:Key="BrsLobbyRowOver" Color="#1FEDE4DC" />
-    <SolidColorBrush x:Key="BrsPresenceOnline" Color="#FF6AD29A" />
     <!-- The fields sit one shade below the switch so the raised tabs and the sunk fields read as two depths of the same brown. -->
     <SolidColorBrush x:Key="BrsLobbyFieldFace" Color="#FF231B14" />
     <SolidColorBrush x:Key="BrsLobbySwitchFace" Color="#FF2A2018" />
@@ -927,16 +924,6 @@
     <Style x:Key="StyAvatarIconSmall" TargetType="Image" BasedOn="{StaticResource StyAvatarIcon}">
         <Setter Property="Width" Value="13" />
         <Setter Property="Height" Value="13" />
-    </Style>
-
-    <Style x:Key="StyPresenceDot" TargetType="Ellipse">
-        <Setter Property="Width" Value="18" />
-        <Setter Property="Height" Value="18" />
-        <Setter Property="Fill" Value="{StaticResource BrsPresenceOnline}" />
-        <Setter Property="Stroke" Value="{StaticResource BrsLobbyRail}" />
-        <Setter Property="StrokeThickness" Value="3" />
-        <Setter Property="HorizontalAlignment" Value="Right" />
-        <Setter Property="VerticalAlignment" Value="Bottom" />
     </Style>
 
     <!-- Every rank letter has its own colour so a rank is told apart at a glance.

@@ -22,7 +22,7 @@ namespace GinRummy.Client.Controls
         private const int ByteMask = 0xFF;
 
         private const int DefaultShortSide = 150;
-        private const double FramesPerSecond = 12.0;
+        private const double FramesPerSecond = 24.0;
         private const double FrameInterval = 1.0 / FramesPerSecond;
         private const double DefaultPatternScale = 1.0;
         private const double PatternScaleTolerance = 0.0001;

@@ -52,8 +52,10 @@
                         <TextBlock x:Name="lblBio" Style="{StaticResource StyProfileSectionTitle}"
                                    Visibility="{Binding IsPlayer, Converter={StaticResource CnvBooleanToVisibility}}"
                                    Text="{Binding [PlayerProfile_LblBio], Source={StaticResource PrvLocalization}}" />
-                        <TextBlock Style="{StaticResource StyProfileText}" Text="{Binding Bio}"
-                                   Visibility="{Binding Visibility, ElementName=lblBio}" />
+                        <ctl:PixelBorder Style="{StaticResource StyStatCard}"
+                                         Visibility="{Binding Visibility, ElementName=lblBio}">
+                            <TextBlock Style="{StaticResource StyProfileText}" Text="{Binding Bio}" />
+                        </ctl:PixelBorder>
 
                         <TextBlock x:Name="lblSocialLinks" Style="{StaticResource StyProfileSectionTitle}"
                                    Visibility="{Binding HasSocialLinks, Converter={StaticResource CnvBooleanToVisibility}}"

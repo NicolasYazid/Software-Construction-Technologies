@@ -188,10 +188,12 @@
                         </TextBlock>
                         <UniformGrid Columns="2" Margin="0,24,0,0">
                             <Button x:Name="btnCancel" Style="{StaticResource StyCardOutlineButton}" Margin="0,0,8,0"
+                                    Background="{StaticResource BrsPrimary}"
                                     Content="{Binding [Shared_BtnCancel], Source={StaticResource PrvLocalization},
                                               Converter={StaticResource CnvUpperCase}}"
                                     Command="{Binding CancelEmailCommand}" />
                             <Button x:Name="btnSave" Style="{StaticResource StyCardPrimaryButton}" Margin="8,0,0,0"
+                                    Background="{StaticResource BrsMenuAction}"
                                     Content="{Binding [Shared_BtnSave], Source={StaticResource PrvLocalization},
                                               Converter={StaticResource CnvUpperCase}}"
                                     Command="{Binding SaveEmailCommand}" />

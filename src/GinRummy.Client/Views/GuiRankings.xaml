@@ -211,6 +211,7 @@
                                     <ItemsControl x:Name="lstRankings" ItemsSource="{Binding Rankings}"
                                                   ItemTemplate="{StaticResource TplRankingRow}" />
                                     <TextBlock x:Name="lblNoFriends" Style="{StaticResource StyPanelEmpty}" Margin="20,16,20,0"
+                                               TextAlignment="Center"
                                                Visibility="{Binding HasNoFriends, Converter={StaticResource CnvBooleanToVisibility}}"
                                                Text="{Binding [Rankings_NoFriends], Source={StaticResource PrvLocalization}}" />
                                 </StackPanel>
