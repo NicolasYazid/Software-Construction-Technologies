@@ -926,15 +926,14 @@
         <Setter Property="Height" Value="13" />
     </Style>
 
-    <!-- Every rank letter has its own colour so a rank is told apart at a glance.
-         The brick and the umber are lighter than their names because a darker letter would sink into the dark face. -->
-    <SolidColorBrush x:Key="BrsRankS" Color="#FFE0B04A" />
-    <SolidColorBrush x:Key="BrsRankA" Color="#FF7FC29B" />
-    <SolidColorBrush x:Key="BrsRankB" Color="#FF6FA3B8" />
-    <SolidColorBrush x:Key="BrsRankC" Color="#FFC98A4B" />
-    <SolidColorBrush x:Key="BrsRankD" Color="#FF9C9A8E" />
-    <SolidColorBrush x:Key="BrsRankE" Color="#FFD46E55" />
-    <SolidColorBrush x:Key="BrsRankF" Color="#FFA8866A" />
+    <!-- Every rank letter has its own colour so a rank is told apart at a glance. -->
+    <SolidColorBrush x:Key="BrsRankS" Color="#FFDFA87B" />
+    <SolidColorBrush x:Key="BrsRankA" Color="#FF55A27A" />
+    <SolidColorBrush x:Key="BrsRankB" Color="#FF648160" />
+    <SolidColorBrush x:Key="BrsRankC" Color="#FF6E6A50" />
+    <SolidColorBrush x:Key="BrsRankD" Color="#FF755C44" />
+    <SolidColorBrush x:Key="BrsRankE" Color="#FF79523D" />
+    <SolidColorBrush x:Key="BrsRankF" Color="#FF8B2C1F" />
     <SolidColorBrush x:Key="BrsRankFace" Color="#FF1F1711" />
 
     <!-- The letter is drawn at 16 pixels because the pixel font uses a grid of sixteen, so no row of the letter blurs.
@@ -955,13 +954,9 @@
                 <Border Background="{StaticResource BrsRankFace}"
                         ctl:PixelShapeCommon.CornerSteps="2"
                         ctl:PixelShapeCommon.PixelUnit="{TemplateBinding ctl:PixelShapeCommon.PixelUnit}">
-                    <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
-                                   Foreground="{TemplateBinding Background}" Opacity="0.4"
-                                   VerticalAlignment="Top" Margin="{TemplateBinding Padding}" />
-                        <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
-                                   Foreground="{TemplateBinding Background}" VerticalAlignment="Top" />
-                    </Grid>
+                    <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
+                               Foreground="{TemplateBinding Background}" Effect="{StaticResource EfxTextRaiseSmall}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
             </Border>
         </Grid>
@@ -972,7 +967,6 @@
         <Setter Property="Width" Value="30" />
         <Setter Property="Height" Value="33" />
         <Setter Property="BorderThickness" Value="3" />
-        <Setter Property="Padding" Value="0,1,0,0" />
         <Setter Property="ctl:PixelShapeCommon.PixelUnit" Value="3" />
         <Setter Property="FontFamily" Value="{StaticResource FntDisplay}" />
         <Setter Property="FontWeight" Value="Normal" />
