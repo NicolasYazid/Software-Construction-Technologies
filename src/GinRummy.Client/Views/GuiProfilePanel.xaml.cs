@@ -20,12 +20,6 @@ namespace GinRummy.Client.Views
 
         private readonly ProfilePanelViewModel _viewModel;
 
-        public GuiProfilePanel()
-            : this(null)
-        {
-        }
-
-        // The main menu has no session and therefore no profile, so the panel keeps the default avatar there.
         public GuiProfilePanel(PlayerProfile ownProfile)
         {
             InitializeComponent();

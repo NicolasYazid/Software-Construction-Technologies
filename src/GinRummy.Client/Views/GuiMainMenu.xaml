@@ -36,21 +36,6 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <ctl:PixelSurface Grid.Column="0" Style="{StaticResource StyMenuChip}"
-                                     HorizontalAlignment="Left" VerticalAlignment="Center" Width="165">
-                    <StackPanel>
-                        <TextBlock x:Name="lblSettings" Style="{StaticResource StyMenuChipCaption}"
-                                   Text="{Binding [MainMenu_LblSettings], Source={StaticResource PrvLocalization},
-                                          Converter={StaticResource CnvUpperCase}}" />
-                        <!-- Settings belong to an account and nobody is signed in on the menu, so the button stays unavailable here. -->
-                        <Button x:Name="btnSettings" Style="{StaticResource StyMenuChipButton}" Margin="0,8,0,0"
-                                IsEnabled="False"
-                                Click="HandleSettingsClick">
-                            <Image Source="{StaticResource IcoGear}" Width="22" Height="22" />
-                        </Button>
-                    </StackPanel>
-                </ctl:PixelSurface>
-
                 <ctl:PixelSurface Grid.Column="1" Style="{StaticResource StyMenuBar}"
                                      HorizontalAlignment="Center" VerticalAlignment="Center">
                     <StackPanel Grid.IsSharedSizeScope="True">

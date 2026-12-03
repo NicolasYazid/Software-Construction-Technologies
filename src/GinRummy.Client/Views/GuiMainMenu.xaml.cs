@@ -46,11 +46,6 @@ namespace GinRummy.Client.Views
             ShowModal(new GuiErrorDialog(kind));
         }
 
-        private void HandleSettingsClick(object sender, RoutedEventArgs e)
-        {
-            ShowModal(new GuiProfilePanel());
-        }
-
         private void HandleHowToPlayClick(object sender, RoutedEventArgs e)
         {
             GuiHouseRules houseRules = new GuiHouseRules();
