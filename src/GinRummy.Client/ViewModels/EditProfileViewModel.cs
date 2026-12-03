@@ -218,27 +218,30 @@ namespace GinRummy.Client.ViewModels
         // Only the required fields are checked here, because the server validates the rest (CU-29, CU-30 and CU-31).
         public void Save(string accessToken)
         {
-            IsSavedNoticeShown = false;
-            ErrorMessageKey = null;
-            if (!IsFormComplete())
+            if (HasChanges())
             {
-                ErrorMessageKey = RequiredFieldKey;
-            }
-            else
-            {
-                bool isSaved = CallProfileEdit(profileService => profileService.SaveProfileChanges(accessToken, Username, _bio));
-                if (isSaved)
+                IsSavedNoticeShown = false;
+                ErrorMessageKey = null;
+                if (!IsFormComplete())
                 {
-                    _profile.Username = Username.Trim();
-                    _profile.Bio = _bio;
+                    ErrorMessageKey = RequiredFieldKey;
                 }
-
-                if (isSaved && _isNewLinkFormOpen)
+                else
                 {
-                    isSaved = LinkSocialMedia(accessToken);
-                }
+                    bool isSaved = CallProfileEdit(profileService => profileService.SaveProfileChanges(accessToken, Username, _bio));
+                    if (isSaved)
+                    {
+                        _profile.Username = Username.Trim();
+                        _profile.Bio = _bio;
+                    }
 
-                IsSavedNoticeShown = isSaved;
+                    if (isSaved && _isNewLinkFormOpen)
+                    {
+                        isSaved = LinkSocialMedia(accessToken);
+                    }
+
+                    IsSavedNoticeShown = isSaved;
+                }
             }
         }
 
@@ -252,6 +255,15 @@ namespace GinRummy.Client.ViewModels
             }
 
             _linkToRemove = null;
+        }
+
+        // An open link form counts as a change, so saving it still shows the field that is missing.
+        private bool HasChanges()
+        {
+            bool isUsernameChanged = Username != _profile.Username ? true : false;
+            bool isBioChanged = _bio != (_profile.Bio ?? string.Empty) ? true : false;
+
+            return isUsernameChanged || isBioChanged || _isNewLinkFormOpen ? true : false;
         }
 
         private bool IsFormComplete()

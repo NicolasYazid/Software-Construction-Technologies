@@ -149,7 +149,7 @@
                 </StackPanel>
 
                 <Button x:Name="btnCreateAccount" Style="{StaticResource StyCardPrimaryButton}"
-                        Width="402" HorizontalAlignment="Left" Margin="0,14,0,0"
+                        Width="402" HorizontalAlignment="Left" Margin="0,14,0,0" IsDefault="True"
                         Content="{Binding [Shared_BtnCreateAccount], Source={StaticResource PrvLocalization},
                                   Converter={StaticResource CnvUpperCase}}"
                         Command="{Binding CreateAccountCommand}" />
