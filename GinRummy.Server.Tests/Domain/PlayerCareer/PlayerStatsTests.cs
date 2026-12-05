@@ -1,4 +1,4 @@
-﻿using GinRummy.Domain.Entities.PlayerCareer;
+﻿using GinRummy.Domain.Entities.PlayerCareer.Statistics;
 
 using NUnit.Framework;
 
@@ -13,28 +13,28 @@ namespace GinRummy.Server.Tests.Domain.PlayerCareer
         [Test]
         public void Test_RecordWin_NewPlayer_AddsThePointsOfAMatch()
         {
-            PlayerStats stats = new PlayerStats(PlayerAccountId);
+            PlayerStatistics stats = new PlayerStatistics(PlayerAccountId);
 
             stats.RecordWin();
 
-            Assert.AreEqual(InitialScore + PlayerStats.PointsPerMatch, stats.Score);
+            Assert.AreEqual(InitialScore + PlayerStatistics.PointsPerMatch, stats.Score);
         }
 
         [Test]
         public void Test_RecordLoss_NewPlayer_SubtractsThePointsOfAMatch()
         {
-            PlayerStats stats = new PlayerStats(PlayerAccountId);
+            PlayerStatistics stats = new PlayerStatistics(PlayerAccountId);
 
             stats.RecordLoss();
 
-            Assert.AreEqual(InitialScore - PlayerStats.PointsPerMatch, stats.Score);
+            Assert.AreEqual(InitialScore - PlayerStatistics.PointsPerMatch, stats.Score);
         }
 
         [Test]
         public void Test_RecordLoss_ScoreAboutToRunOut_LeavesTheScoreAtZero()
         {
-            PlayerStats stats = new PlayerStats(PlayerAccountId);
-            for (int lossCount = 0; lossCount < InitialScore / PlayerStats.PointsPerMatch; lossCount++)
+            PlayerStatistics stats = new PlayerStatistics(PlayerAccountId);
+            for (int lossCount = 0; lossCount < InitialScore / PlayerStatistics.PointsPerMatch; lossCount++)
             {
                 stats.RecordLoss();
             }

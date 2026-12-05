@@ -1,25 +1,26 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 
-using GinRummy.Domain.Entities.PlayerCareer;
+using GinRummy.Domain.Entities.PlayerCareer.Ranks;
+using GinRummy.Domain.Entities.PlayerCareer.Statistics;
 using GinRummy.Domain.Ports.PlayerCareer;
 
 namespace GinRummy.Server.Tests.Application.PlayerCareer
 {
     public class FakeRankingRepository : IRankingRepository
     {
-        private readonly IList<PlayerStats> _stats;
+        private readonly IList<PlayerStatistics> _stats;
         private readonly IDictionary<int, string> _usernames;
         private readonly IDictionary<int, int> _publicTags;
 
-        public FakeRankingRepository(IList<PlayerStats> stats, IDictionary<int, string> usernames, IDictionary<int, int> publicTags)
+        public FakeRankingRepository(IList<PlayerStatistics> stats, IDictionary<int, string> usernames, IDictionary<int, int> publicTags)
         {
             _stats = stats;
             _usernames = usernames;
             _publicTags = publicTags;
         }
 
-        public IList<PlayerStats> GetStatsRankedByScore()
+        public IList<PlayerStatistics> GetStatsRankedByScore()
         {
             return _stats;
         }
@@ -34,7 +35,7 @@ namespace GinRummy.Server.Tests.Application.PlayerCareer
             return new List<Rank>();
         }
 
-        public IList<PlayerStats> GetStatsOfPlayers(IList<int> playerAccountIds)
+        public IList<PlayerStatistics> GetStatsOfPlayers(IList<int> playerAccountIds)
         {
             return _stats.Where(stats => playerAccountIds.Contains(stats.PlayerAccountId)).ToList();
         }

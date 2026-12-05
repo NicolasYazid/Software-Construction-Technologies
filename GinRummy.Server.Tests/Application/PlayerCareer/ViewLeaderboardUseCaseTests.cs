@@ -2,7 +2,9 @@
 using System.Linq;
 
 using GinRummy.Application.UseCases.PlayerCareer;
-using GinRummy.Domain.Entities.PlayerCareer;
+using GinRummy.Domain.Entities.PlayerCareer.Leaderboards;
+using GinRummy.Domain.Entities.PlayerCareer.Ranks;
+using GinRummy.Domain.Entities.PlayerCareer.Statistics;
 using NUnit.Framework;
 
 namespace GinRummy.Server.Tests.Application.PlayerCareer
@@ -22,10 +24,10 @@ namespace GinRummy.Server.Tests.Application.PlayerCareer
         [SetUp]
         public void SetUp()
         {
-            PlayerStats firstStats = new PlayerStats(FirstPlayerId);
-            PlayerStats secondStats = new PlayerStats(SecondPlayerId);
+            PlayerStatistics firstStats = new PlayerStatistics(FirstPlayerId);
+            PlayerStatistics secondStats = new PlayerStatistics(SecondPlayerId);
             secondStats.RecordWin();
-            List<PlayerStats> stats = new List<PlayerStats> { firstStats, secondStats };
+            List<PlayerStatistics> stats = new List<PlayerStatistics> { firstStats, secondStats };
             Dictionary<int, string> usernames = new Dictionary<int, string>
             {
                 { FirstPlayerId, FirstUsername },

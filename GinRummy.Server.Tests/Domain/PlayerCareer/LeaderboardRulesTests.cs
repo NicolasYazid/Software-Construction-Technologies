@@ -1,7 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 
-using GinRummy.Domain.Entities.PlayerCareer;
+using GinRummy.Domain.Entities.PlayerCareer.Leaderboards;
+using GinRummy.Domain.Entities.PlayerCareer.Statistics;
 using NUnit.Framework;
 
 namespace GinRummy.Server.Tests.Domain.PlayerCareer
@@ -33,15 +34,15 @@ namespace GinRummy.Server.Tests.Domain.PlayerCareer
         [Test]
         public void Test_OrderByLeaderboardRules_SecondPlayerHasMoreWins_PutsSecondPlayerFirst()
         {
-            PlayerStats firstStats = new PlayerStats(FirstPlayerId);
-            PlayerStats secondStats = new PlayerStats(SecondPlayerId);
+            PlayerStatistics firstStats = new PlayerStatistics(FirstPlayerId);
+            PlayerStatistics secondStats = new PlayerStatistics(SecondPlayerId);
             RecordWins(firstStats, 1);
             RecordLosses(firstStats, LossesToEmptyScoreAfterOneWin);
             RecordWins(secondStats, SecondPlayerWins);
             RecordLosses(secondStats, LossesToEmptyScoreAfterTwoWins);
-            List<PlayerStats> stats = new List<PlayerStats> { firstStats, secondStats };
+            List<PlayerStatistics> stats = new List<PlayerStatistics> { firstStats, secondStats };
 
-            IList<PlayerStats> orderedStats = LeaderboardRules.OrderByLeaderboardRules(stats, _usernames);
+            IList<PlayerStatistics> orderedStats = LeaderboardRules.OrderByLeaderboardRules(stats, _usernames);
 
             Assert.AreEqual(SecondPlayerId, orderedStats[0].PlayerAccountId);
         }
@@ -49,15 +50,15 @@ namespace GinRummy.Server.Tests.Domain.PlayerCareer
         [Test]
         public void Test_OrderByLeaderboardRules_SameWinsAndSecondPlayerHasMoreScore_PutsSecondPlayerFirst()
         {
-            PlayerStats firstStats = new PlayerStats(FirstPlayerId);
-            PlayerStats secondStats = new PlayerStats(SecondPlayerId);
+            PlayerStatistics firstStats = new PlayerStatistics(FirstPlayerId);
+            PlayerStatistics secondStats = new PlayerStatistics(SecondPlayerId);
             RecordWins(firstStats, 1);
             RecordLosses(firstStats, LossesToEmptyScoreAfterOneWin);
             RecordLosses(secondStats, LossesToEmptyScoreAfterOneWin);
             RecordWins(secondStats, 1);
-            List<PlayerStats> stats = new List<PlayerStats> { firstStats, secondStats };
+            List<PlayerStatistics> stats = new List<PlayerStatistics> { firstStats, secondStats };
 
-            IList<PlayerStats> orderedStats = LeaderboardRules.OrderByLeaderboardRules(stats, _usernames);
+            IList<PlayerStatistics> orderedStats = LeaderboardRules.OrderByLeaderboardRules(stats, _usernames);
 
             Assert.AreEqual(SecondPlayerId, orderedStats[0].PlayerAccountId);
         }
@@ -65,13 +66,13 @@ namespace GinRummy.Server.Tests.Domain.PlayerCareer
         [Test]
         public void Test_OrderByLeaderboardRules_SameWinsAndScoreAndSecondPlayerHasFewerLosses_PutsSecondPlayerFirst()
         {
-            PlayerStats firstStats = new PlayerStats(FirstPlayerId);
-            PlayerStats secondStats = new PlayerStats(SecondPlayerId);
+            PlayerStatistics firstStats = new PlayerStatistics(FirstPlayerId);
+            PlayerStatistics secondStats = new PlayerStatistics(SecondPlayerId);
             RecordLosses(firstStats, LossesToEmptyScoreAfterOneWin);
             RecordLosses(secondStats, LossesToEmptyNewScore);
-            List<PlayerStats> stats = new List<PlayerStats> { firstStats, secondStats };
+            List<PlayerStatistics> stats = new List<PlayerStatistics> { firstStats, secondStats };
 
-            IList<PlayerStats> orderedStats = LeaderboardRules.OrderByLeaderboardRules(stats, _usernames);
+            IList<PlayerStatistics> orderedStats = LeaderboardRules.OrderByLeaderboardRules(stats, _usernames);
 
             Assert.AreEqual(SecondPlayerId, orderedStats[0].PlayerAccountId);
         }
@@ -79,11 +80,11 @@ namespace GinRummy.Server.Tests.Domain.PlayerCareer
         [Test]
         public void Test_OrderByLeaderboardRules_SameStatsAndFirstUsernameComesFirst_PutsFirstPlayerFirst()
         {
-            PlayerStats firstStats = new PlayerStats(FirstPlayerId);
-            PlayerStats secondStats = new PlayerStats(SecondPlayerId);
-            List<PlayerStats> stats = new List<PlayerStats> { secondStats, firstStats };
+            PlayerStatistics firstStats = new PlayerStatistics(FirstPlayerId);
+            PlayerStatistics secondStats = new PlayerStatistics(SecondPlayerId);
+            List<PlayerStatistics> stats = new List<PlayerStatistics> { secondStats, firstStats };
 
-            IList<PlayerStats> orderedStats = LeaderboardRules.OrderByLeaderboardRules(stats, _usernames);
+            IList<PlayerStatistics> orderedStats = LeaderboardRules.OrderByLeaderboardRules(stats, _usernames);
 
             Assert.AreEqual(FirstPlayerId, orderedStats[0].PlayerAccountId);
         }
@@ -97,15 +98,15 @@ namespace GinRummy.Server.Tests.Domain.PlayerCareer
         [Test]
         public void Test_OrderByLeaderboardRules_NullUsernames_ThrowsArgumentNullException()
         {
-            List<PlayerStats> stats = new List<PlayerStats>
+            List<PlayerStatistics> stats = new List<PlayerStatistics>
             {
-                new PlayerStats(FirstPlayerId)
+                new PlayerStatistics(FirstPlayerId)
             };
 
             Assert.Throws<ArgumentNullException>(() => LeaderboardRules.OrderByLeaderboardRules(stats, null));
         }
 
-        private static void RecordWins(PlayerStats stats, int winCount)
+        private static void RecordWins(PlayerStatistics stats, int winCount)
         {
             for (int recordedWins = 0; recordedWins < winCount; recordedWins++)
             {
@@ -113,7 +114,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerCareer
             }
         }
 
-        private static void RecordLosses(PlayerStats stats, int lossCount)
+        private static void RecordLosses(PlayerStatistics stats, int lossCount)
         {
             for (int recordedLosses = 0; recordedLosses < lossCount; recordedLosses++)
             {
