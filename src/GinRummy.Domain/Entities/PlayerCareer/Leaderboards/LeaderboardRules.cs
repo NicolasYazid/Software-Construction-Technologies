@@ -8,11 +8,13 @@ namespace GinRummy.Domain.Entities.PlayerCareer.Leaderboards
 {
     public static class LeaderboardRules
     {
-        public static IList<PlayerStatistics> OrderByLeaderboardRules(IList<PlayerStatistics> stats, IDictionary<int, string> usernames)
+        public static IList<PlayerStatistics> OrderByLeaderboardRules(
+            IList<PlayerStatistics> allPlayerStatistics,
+            IDictionary<int, string> usernames)
         {
-            if (stats == null)
+            if (allPlayerStatistics == null)
             {
-                throw new ArgumentNullException(nameof(stats));
+                throw new ArgumentNullException(nameof(allPlayerStatistics));
             }
 
             if (usernames == null)
@@ -20,14 +22,14 @@ namespace GinRummy.Domain.Entities.PlayerCareer.Leaderboards
                 throw new ArgumentNullException(nameof(usernames));
             }
 
-            IList<PlayerStatistics> orderedStats = stats
-                .OrderByDescending(playerStats => playerStats.Wins)
-                .ThenByDescending(playerStats => playerStats.Score)
-                .ThenBy(playerStats => playerStats.Losses)
-                .ThenBy(playerStats => usernames[playerStats.PlayerAccountId])
+            IList<PlayerStatistics> orderedPlayerStatistics = allPlayerStatistics
+                .OrderByDescending(playerStatistics => playerStatistics.Wins)
+                .ThenByDescending(playerStatistics => playerStatistics.Score)
+                .ThenBy(playerStatistics => playerStatistics.Losses)
+                .ThenBy(playerStatistics => usernames[playerStatistics.PlayerAccountId])
                 .ToList();
 
-            return orderedStats;
+            return orderedPlayerStatistics;
         }
     }
 }

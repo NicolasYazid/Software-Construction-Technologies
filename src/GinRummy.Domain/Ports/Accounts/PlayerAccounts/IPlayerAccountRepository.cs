@@ -16,7 +16,7 @@ namespace GinRummy.Domain.Ports.Accounts.PlayerAccounts
 
         void AddProfile(PlayerProfile newProfile);
 
-        void AddStats(PlayerStatistics newStats);
+        void AddStatistics(PlayerStatistics newPlayerStatistics);
 
         PlayerProfile FindProfile(int playerAccountId);
 
@@ -24,7 +24,7 @@ namespace GinRummy.Domain.Ports.Accounts.PlayerAccounts
 
         IList<PlayerAccount> GetAllPlayers();
 
-        PlayerStatistics FindStats(int playerAccountId);
+        PlayerStatistics FindStatistics(int playerAccountId);
 
         void AddSocialMedia(SocialMedia newLink);
 

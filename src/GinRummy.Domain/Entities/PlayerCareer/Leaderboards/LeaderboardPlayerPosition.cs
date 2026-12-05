@@ -7,7 +7,7 @@ namespace GinRummy.Domain.Entities.PlayerCareer.Leaderboards
 {
     public class LeaderboardPlayerPosition
     {
-        public LeaderboardPlayerPosition(int place, int publicTag, PlayerStatistics stats, RankedUsername rankedUsername)
+        public LeaderboardPlayerPosition(int place, int publicTag, PlayerStatistics playerStatistics, RankedUsername rankedUsername)
         {
             if (rankedUsername == null)
             {
@@ -16,7 +16,7 @@ namespace GinRummy.Domain.Entities.PlayerCareer.Leaderboards
 
             Place = place;
             PublicTag = publicTag;
-            Stats = stats ?? throw new ArgumentNullException(nameof(stats));
+            PlayerStatistics = playerStatistics ?? throw new ArgumentNullException(nameof(playerStatistics));
             Username = rankedUsername.Username ?? throw new ArgumentNullException(nameof(rankedUsername));
             Rank = rankedUsername.Rank;
         }
@@ -25,7 +25,7 @@ namespace GinRummy.Domain.Entities.PlayerCareer.Leaderboards
 
         public int PublicTag { get; private set; }
 
-        public PlayerStatistics Stats { get; private set; }
+        public PlayerStatistics PlayerStatistics { get; private set; }
 
         public string Username { get; private set; }
 

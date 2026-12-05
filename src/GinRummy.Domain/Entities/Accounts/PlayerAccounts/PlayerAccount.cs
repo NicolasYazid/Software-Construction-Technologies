@@ -53,7 +53,7 @@ namespace GinRummy.Domain.Entities.Accounts.PlayerAccounts
         public bool IsTwoFactorEnabled { get; private set; }
         public virtual Entities.PlayerPreferences.PlayerPreferences PlayerPreferences { get; private set; }
         public virtual PlayerProfile PlayerProfile { get; private set; }
-        public virtual PlayerStatistics PlayerStats { get; private set; }
+        public virtual PlayerStatistics PlayerStatistics { get; private set; }
 
         public static IList<EmailRequirement> GetUnmetEmailRequirements(string email)
         {

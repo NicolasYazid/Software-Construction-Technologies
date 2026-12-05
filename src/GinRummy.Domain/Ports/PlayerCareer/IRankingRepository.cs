@@ -7,13 +7,13 @@ namespace GinRummy.Domain.Ports.PlayerCareer
 {
     public interface IRankingRepository
     {
-        IList<PlayerStatistics> GetStatsRankedByScore();
+        IList<PlayerStatistics> GetStatisticsRankedByScore();
 
         IDictionary<int, string> GetUsernamesByPlayerAccountId();
 
         IList<Rank> GetAllRanks();
 
-        IList<PlayerStatistics> GetStatsOfPlayers(IList<int> playerAccountIds);
+        IList<PlayerStatistics> GetStatisticsOfPlayers(IList<int> playerAccountIds);
 
         IDictionary<int, string> GetUsernamesOfPlayers(IList<int> playerAccountIds);
 

@@ -75,7 +75,7 @@ namespace GinRummy.Domain.Entities.Accounts.SignUp
             unitOfWork.PlayerPreferencesRepository.Add(new Entities.PlayerPreferences.PlayerPreferences(newAccount.PlayerAccountId,
                 locale.LocaleId));
             unitOfWork.PlayerAccountRepository.AddProfile(new PlayerProfile(newAccount.PlayerAccountId));
-            unitOfWork.PlayerAccountRepository.AddStats(new PlayerStatistics(newAccount.PlayerAccountId));
+            unitOfWork.PlayerAccountRepository.AddStatistics(new PlayerStatistics(newAccount.PlayerAccountId));
 
             return unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(newAccount.PlayerAccountId);
         }
