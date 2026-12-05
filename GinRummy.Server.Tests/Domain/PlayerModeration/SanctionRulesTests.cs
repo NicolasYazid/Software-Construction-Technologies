@@ -1,8 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 
-using GinRummy.Domain.Entities.PlayerModeration.ProhibitedWords;
-using GinRummy.Domain.Entities.PlayerModeration.Reports;
 using GinRummy.Domain.Entities.PlayerModeration.Sanctions;
 using GinRummy.Domain.Entities.SocialCommunication;
 using NUnit.Framework;
@@ -10,11 +7,8 @@ using NUnit.Framework;
 namespace GinRummy.Server.Tests.Domain.PlayerModeration
 {
     [TestFixture]
-    public class ModerationRulesTests
+    public class SanctionRulesTests
     {
-        private const int ReporterId = 1;
-        private const int AuthorId = 2;
-        private const string ReportedContent = "Good game";
         private const int NoWarningsCount = 0;
         private const int FourthWarningsCount = 4;
         private const int SixthWarningsCount = 6;
@@ -24,46 +18,6 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         private const int ReportId = 4;
 
         private static readonly DateTime s_moment = new DateTime(2026, 11, 30, 12, 0, 0, DateTimeKind.Utc);
-
-        [Test]
-        public void Test_CheckReportedMessage_OwnMessage_ReturnsOwnMessage()
-        {
-            ReportMessageResult reportMessageResult = ReportRules.CheckReportedMessage(ReporterId, ReporterId, true);
-
-            Assert.AreEqual(ReportMessageResult.OwnMessage, reportMessageResult);
-        }
-
-        [Test]
-        public void Test_CheckReportedMessage_MessageNotVisibleToReporter_ReturnsMessageNotVisible()
-        {
-            ReportMessageResult reportMessageResult = ReportRules.CheckReportedMessage(ReporterId, AuthorId, false);
-
-            Assert.AreEqual(ReportMessageResult.MessageNotVisible, reportMessageResult);
-        }
-
-        [Test]
-        public void Test_CheckReportedMessage_VisibleMessageOfAnotherPlayer_ReturnsAccepted()
-        {
-            ReportMessageResult reportMessageResult = ReportRules.CheckReportedMessage(ReporterId, AuthorId, true);
-
-            Assert.AreEqual(ReportMessageResult.Accepted, reportMessageResult);
-        }
-
-        [Test]
-        public void Test_CheckReportedContent_NoProhibitedWords_ReturnsNoProhibitedWord()
-        {
-            List<ProhibitedWord> prohibitedWords = new List<ProhibitedWord>();
-
-            ReportMessageResult reportMessageResult = ReportRules.CheckReportedContent(ReportedContent, prohibitedWords);
-
-            Assert.AreEqual(ReportMessageResult.NoProhibitedWord, reportMessageResult);
-        }
-
-        [Test]
-        public void Test_CheckReportedContent_NullProhibitedWords_ThrowsArgumentNullException()
-        {
-            Assert.Throws<ArgumentNullException>(() => ReportRules.CheckReportedContent(ReportedContent, null));
-        }
 
         [Test]
         public void Test_IsSanctionDue_NoWarnings_ReturnsFalse()
