@@ -43,7 +43,7 @@ namespace GinRummy.Persistence.Configurations
             Property(playerAccount => playerAccount.IsTwoFactorEnabled).HasColumnName("is_two_factor_enabled");
             HasRequired(playerAccount => playerAccount.PlayerPreferences).WithRequiredPrincipal();
             HasRequired(playerAccount => playerAccount.PlayerProfile).WithRequiredPrincipal();
-            HasRequired(playerAccount => playerAccount.PlayerStats).WithRequiredPrincipal();
+            HasRequired(playerAccount => playerAccount.PlayerStatistics).WithRequiredPrincipal();
         }
     }
 }

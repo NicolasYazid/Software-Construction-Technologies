@@ -76,9 +76,9 @@ namespace GinRummy.Persistence.Persistence
         }
 
         /// <summary>
-        /// Gets the PlayerStats set.
+        /// Gets the PlayerStatistics set.
         /// </summary>
-        public DbSet<PlayerStatistics> PlayerStats
+        public DbSet<PlayerStatistics> PlayerStatistics
         {
             get { return Set<PlayerStatistics>(); }
         }
@@ -234,7 +234,7 @@ namespace GinRummy.Persistence.Persistence
             modelBuilder.Configurations.Add(new PlayerPreferencesConfiguration());
             modelBuilder.Configurations.Add(new PlayerAccountConfiguration());
             modelBuilder.Configurations.Add(new PlayerProfileConfiguration());
-            modelBuilder.Configurations.Add(new PlayerStatsConfiguration());
+            modelBuilder.Configurations.Add(new PlayerStatisticsConfiguration());
             modelBuilder.Configurations.Add(new ProhibitedWordConfiguration());
             modelBuilder.Configurations.Add(new ProhibitedWordLocaleConfiguration());
             modelBuilder.Configurations.Add(new RankConfiguration());

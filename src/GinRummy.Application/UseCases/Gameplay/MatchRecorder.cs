@@ -101,8 +101,8 @@ namespace GinRummy.Application.UseCases.Gameplay
             MatchOutcome defeat = new MatchOutcome(false, PlayerStatistics.PointsPerMatch, endedAt);
             unitOfWork.MatchRepository.AddHistory(new MatchHistory(winnerId, loserId, victory));
             unitOfWork.MatchRepository.AddHistory(new MatchHistory(loserId, winnerId, defeat));
-            unitOfWork.PlayerAccountRepository.FindStats(winnerId).RecordWin();
-            unitOfWork.PlayerAccountRepository.FindStats(loserId).RecordLoss();
+            unitOfWork.PlayerAccountRepository.FindStatistics(winnerId).RecordWin();
+            unitOfWork.PlayerAccountRepository.FindStatistics(loserId).RecordLoss();
         }
 
         private static MatchSession FindMatchSession(IUnitOfWork unitOfWork, ActiveMatch activeMatch)

@@ -35,9 +35,9 @@ namespace GinRummy.Services.Mappers.PlayerCareer
                 PublicTag = position.PublicTag,
                 Username = position.Username,
                 RankName = ResolveRankName(position.Rank),
-                Wins = position.Stats.Wins,
-                Losses = position.Stats.Losses,
-                WinRate = position.Stats.WinRate
+                Wins = position.PlayerStatistics.Wins,
+                Losses = position.PlayerStatistics.Losses,
+                WinRate = position.PlayerStatistics.WinRate
             };
 
             return ranking;

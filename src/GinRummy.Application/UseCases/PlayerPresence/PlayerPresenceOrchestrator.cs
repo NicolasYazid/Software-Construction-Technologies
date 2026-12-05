@@ -85,21 +85,21 @@ namespace GinRummy.Application.UseCases.PlayerPresence
         public void ReportCurrentPresenceStateOfPlayers(AccessTokenOwner subscriber, IList<OnlinePlayer> onlinePlayers)
         {
             IList<PlayerAccount> registeredPlayerAccounts;
-            IList<PlayerStatistics> allStats;
+            IList<PlayerStatistics> allPlayerStatistics;
             IList<Rank> ranks;
             IList<RankedPlayer> onlineGuests;
             IList<int> friendPlayerAccountIds;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 registeredPlayerAccounts = unitOfWork.PlayerAccountRepository.GetAllPlayers();
-                allStats = unitOfWork.RankingRepository.GetStatsRankedByScore();
+                allPlayerStatistics = unitOfWork.RankingRepository.GetStatisticsRankedByScore();
                 ranks = unitOfWork.RankingRepository.GetAllRanks();
                 onlineGuests = FindOtherOnlineGuests(unitOfWork, onlinePlayers, subscriber);
                 friendPlayerAccountIds = GetFriendPlayerAccountIds(unitOfWork, subscriber);
             }
 
             IList<PlayerAccount> otherPlayerAccounts = GetPlayersExcept(registeredPlayerAccounts, subscriber);
-            IList<RankedPlayer> rankedPlayers = RankPlayers(otherPlayerAccounts, allStats, ranks).Concat(onlineGuests).ToList();
+            IList<RankedPlayer> rankedPlayers = RankPlayers(otherPlayerAccounts, allPlayerStatistics, ranks).Concat(onlineGuests).ToList();
             IList<AccessTokenOwner> onlineOwners = GetOnlineOwners(onlinePlayers);
             PlayersByState lists = new PlayersByState(rankedPlayers, onlineOwners, friendPlayerAccountIds);
 
@@ -121,7 +121,7 @@ namespace GinRummy.Application.UseCases.PlayerPresence
                 {
                     rankedPlayer = RankPlayer(
                         playerAccount,
-                        unitOfWork.PlayerAccountRepository.FindStats(playerAccountId),
+                        unitOfWork.PlayerAccountRepository.FindStatistics(playerAccountId),
                         unitOfWork.RankingRepository.GetAllRanks());
                 }
             }
@@ -161,26 +161,30 @@ namespace GinRummy.Application.UseCases.PlayerPresence
             return rankedGuest;
         }
 
-        private IList<RankedPlayer> RankPlayers(IList<PlayerAccount> playerAccounts, IList<PlayerStatistics> allStats, IList<Rank> ranks)
+        private IList<RankedPlayer> RankPlayers(
+            IList<PlayerAccount> playerAccounts,
+            IList<PlayerStatistics> allPlayerStatistics,
+            IList<Rank> ranks)
         {
-            Dictionary<int, PlayerStatistics> statsByPlayerAccountId = allStats.ToDictionary(stats => stats.PlayerAccountId);
+            Dictionary<int, PlayerStatistics> playerStatisticsByPlayerAccountId =
+                allPlayerStatistics.ToDictionary(playerStatistics => playerStatistics.PlayerAccountId);
             IList<RankedPlayer> rankedPlayers = new List<RankedPlayer>();
             foreach (PlayerAccount playerAccount in playerAccounts)
             {
-                PlayerStatistics stats;
-                statsByPlayerAccountId.TryGetValue(playerAccount.PlayerAccountId, out stats);
-                rankedPlayers.Add(RankPlayer(playerAccount, stats, ranks));
+                PlayerStatistics playerStatistics;
+                playerStatisticsByPlayerAccountId.TryGetValue(playerAccount.PlayerAccountId, out playerStatistics);
+                rankedPlayers.Add(RankPlayer(playerAccount, playerStatistics, ranks));
             }
 
             return rankedPlayers;
         }
 
-        private RankedPlayer RankPlayer(PlayerAccount playerAccount, PlayerStatistics stats, IList<Rank> ranks)
+        private RankedPlayer RankPlayer(PlayerAccount playerAccount, PlayerStatistics playerStatistics, IList<Rank> ranks)
         {
             int score = 0;
-            if (stats != null)
+            if (playerStatistics != null)
             {
-                score = stats.Score;
+                score = playerStatistics.Score;
             }
 
             return new RankedPlayer(playerAccount, score, _rankResolver.ResolveRank(score, ranks));

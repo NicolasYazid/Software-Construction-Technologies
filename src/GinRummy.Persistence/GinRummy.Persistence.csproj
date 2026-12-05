@@ -64,7 +64,7 @@
     <Compile Include="Configurations\PlayerAccountConfiguration.cs" />
     <Compile Include="Configurations\PlayerPreferencesConfiguration.cs" />
     <Compile Include="Configurations\PlayerProfileConfiguration.cs" />
-    <Compile Include="Configurations\PlayerStatsConfiguration.cs" />
+    <Compile Include="Configurations\PlayerStatisticsConfiguration.cs" />
     <Compile Include="Configurations\ProhibitedWordConfiguration.cs" />
     <Compile Include="Configurations\ProhibitedWordLocaleConfiguration.cs" />
     <Compile Include="Configurations\RankConfiguration.cs" />

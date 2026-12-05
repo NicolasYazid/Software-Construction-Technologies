@@ -36,9 +36,9 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
                 PlayerAccount playerAccount = unitOfWork.PlayerAccountRepository.FindByPublicTag(publicTag);
                 if (playerAccount != null)
                 {
-                    PlayerStatistics stats = unitOfWork.PlayerAccountRepository.FindStats(playerAccount.PlayerAccountId);
-                    Rank rank = _rankResolver.ResolveRank(stats.Score, _rankingRepository.GetAllRanks());
-                    viewedProfile = new ViewedPlayerProfile(playerAccount, stats, rank);
+                    PlayerStatistics playerStatistics = unitOfWork.PlayerAccountRepository.FindStatistics(playerAccount.PlayerAccountId);
+                    Rank rank = _rankResolver.ResolveRank(playerStatistics.Score, _rankingRepository.GetAllRanks());
+                    viewedProfile = new ViewedPlayerProfile(playerAccount, playerStatistics, rank);
                 }
             }
 

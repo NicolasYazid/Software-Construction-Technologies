@@ -17,9 +17,9 @@ namespace GinRummy.Services.Mappers.PlayerCustomization
                 PublicTag = viewedProfile.PlayerAccount.PublicTag,
                 Bio = viewedProfile.PlayerAccount.PlayerProfile.Bio,
                 SocialLinks = MapToSocialLinks(viewedProfile.PlayerAccount.PlayerProfile.SocialMediaLinks),
-                MatchesPlayed = viewedProfile.Stats.MatchesPlayed,
-                WinRate = viewedProfile.Stats.WinRate,
-                Score = viewedProfile.Stats.Score,
+                MatchesPlayed = viewedProfile.PlayerStatistics.MatchesPlayed,
+                WinRate = viewedProfile.PlayerStatistics.WinRate,
+                Score = viewedProfile.PlayerStatistics.Score,
                 RankName = ResolveRankName(viewedProfile.Rank)
             };
 

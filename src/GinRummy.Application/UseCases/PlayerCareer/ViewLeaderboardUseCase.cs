@@ -29,24 +29,24 @@ namespace GinRummy.Application.UseCases.PlayerCareer
 
         public IReadOnlyList<LeaderboardPlayerPosition> GetLeaderboard(int playerId, LeaderboardKind leaderboardKind)
         {
-            IList<PlayerStatistics> stats;
+            IList<PlayerStatistics> allPlayerStatistics;
             IDictionary<int, string> usernames;
             if (leaderboardKind == LeaderboardKind.Friends)
             {
                 IList<int> playerAccountIds = FindPlayerAndFriendIds(playerId);
-                stats = _rankingRepository.GetStatsOfPlayers(playerAccountIds);
+                allPlayerStatistics = _rankingRepository.GetStatisticsOfPlayers(playerAccountIds);
                 usernames = _rankingRepository.GetUsernamesOfPlayers(playerAccountIds);
             }
             else
             {
-                stats = _rankingRepository.GetStatsRankedByScore();
+                allPlayerStatistics = _rankingRepository.GetStatisticsRankedByScore();
                 usernames = _rankingRepository.GetUsernamesByPlayerAccountId();
             }
 
             IList<Rank> ranks = _rankingRepository.GetAllRanks();
             IDictionary<int, int> publicTags = _rankingRepository.GetPublicTagsOfPlayers(
-                stats.Select(playerStats => playerStats.PlayerAccountId).ToList());
-            IReadOnlyList<LeaderboardPlayerPosition> leaderboard = BuildLeaderboard(stats, usernames, publicTags, ranks);
+                allPlayerStatistics.Select(playerStatistics => playerStatistics.PlayerAccountId).ToList());
+            IReadOnlyList<LeaderboardPlayerPosition> leaderboard = BuildLeaderboard(allPlayerStatistics, usernames, publicTags, ranks);
 
             return leaderboard;
         }
@@ -67,20 +67,20 @@ namespace GinRummy.Application.UseCases.PlayerCareer
         }
 
         private IReadOnlyList<LeaderboardPlayerPosition> BuildLeaderboard(
-            IList<PlayerStatistics> stats,
+            IList<PlayerStatistics> allPlayerStatistics,
             IDictionary<int, string> usernames,
             IDictionary<int, int> publicTags,
             IList<Rank> ranks)
         {
             List<LeaderboardPlayerPosition> leaderboard = new List<LeaderboardPlayerPosition>();
-            IList<PlayerStatistics> orderedStats = LeaderboardRules.OrderByLeaderboardRules(stats, usernames);
+            IList<PlayerStatistics> orderedPlayerStatistics = LeaderboardRules.OrderByLeaderboardRules(allPlayerStatistics, usernames);
             int place = FirstPlace;
-            foreach (PlayerStatistics playerStats in orderedStats)
+            foreach (PlayerStatistics playerStatistics in orderedPlayerStatistics)
             {
-                Rank rank = _rankResolver.ResolveRank(playerStats.Score, ranks);
-                string username = usernames[playerStats.PlayerAccountId];
-                int publicTag = publicTags[playerStats.PlayerAccountId];
-                leaderboard.Add(new LeaderboardPlayerPosition(place, publicTag, playerStats, new RankedUsername(username, rank)));
+                Rank rank = _rankResolver.ResolveRank(playerStatistics.Score, ranks);
+                string username = usernames[playerStatistics.PlayerAccountId];
+                int publicTag = publicTags[playerStatistics.PlayerAccountId];
+                leaderboard.Add(new LeaderboardPlayerPosition(place, publicTag, playerStatistics, new RankedUsername(username, rank)));
                 place++;
             }
 

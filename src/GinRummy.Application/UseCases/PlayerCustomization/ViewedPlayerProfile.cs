@@ -8,16 +8,16 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
 {
     public class ViewedPlayerProfile
     {
-        public ViewedPlayerProfile(PlayerAccount playerAccount, PlayerStatistics stats, Rank rank)
+        public ViewedPlayerProfile(PlayerAccount playerAccount, PlayerStatistics playerStatistics, Rank rank)
         {
             PlayerAccount = playerAccount ?? throw new ArgumentNullException(nameof(playerAccount));
-            Stats = stats ?? throw new ArgumentNullException(nameof(stats));
+            PlayerStatistics = playerStatistics ?? throw new ArgumentNullException(nameof(playerStatistics));
             Rank = rank;
         }
 
         public PlayerAccount PlayerAccount { get; private set; }
 
-        public PlayerStatistics Stats { get; private set; }
+        public PlayerStatistics PlayerStatistics { get; private set; }
 
         public Rank Rank { get; private set; }
     }

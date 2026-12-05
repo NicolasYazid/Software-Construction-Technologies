@@ -166,19 +166,19 @@ namespace GinRummy.Persistence.Repositories
         /// <summary>
         /// Adds the statistics of a new account and persists them immediately.
         /// </summary>
-        /// <param name="newStats">Statistics to create.</param>
-        public void AddStats(PlayerStatistics newStats)
+        /// <param name="newPlayerStatistics">Statistics to create.</param>
+        public void AddStatistics(PlayerStatistics newPlayerStatistics)
         {
             if (_sharedContext != null)
             {
-                _sharedContext.PlayerStats.Add(newStats);
+                _sharedContext.PlayerStatistics.Add(newPlayerStatistics);
                 _sharedContext.SaveChanges();
             }
             else
             {
                 using (GinRummyContext context = new GinRummyContext(_connectionStringName))
                 {
-                    context.PlayerStats.Add(newStats);
+                    context.PlayerStatistics.Add(newPlayerStatistics);
                     context.SaveChanges();
                 }
             }
@@ -259,22 +259,22 @@ namespace GinRummy.Persistence.Repositories
         /// </summary>
         /// <param name="playerAccountId">Identifier of the player that owns the statistics.</param>
         /// <returns>The matching statistics, or null.</returns>
-        public PlayerStatistics FindStats(int playerAccountId)
+        public PlayerStatistics FindStatistics(int playerAccountId)
         {
-            PlayerStatistics foundStats;
+            PlayerStatistics foundPlayerStatistics;
             if (_sharedContext != null)
             {
-                foundStats = FindStatsIn(_sharedContext, playerAccountId);
+                foundPlayerStatistics = FindStatisticsIn(_sharedContext, playerAccountId);
             }
             else
             {
                 using (GinRummyContext context = new GinRummyContext(_connectionStringName))
                 {
-                    foundStats = FindStatsIn(context, playerAccountId);
+                    foundPlayerStatistics = FindStatisticsIn(context, playerAccountId);
                 }
             }
 
-            return foundStats;
+            return foundPlayerStatistics;
         }
 
         /// <summary>
@@ -341,12 +341,12 @@ namespace GinRummy.Persistence.Repositories
             return foundAccount;
         }
 
-        private static PlayerStatistics FindStatsIn(GinRummyContext context, int playerAccountId)
+        private static PlayerStatistics FindStatisticsIn(GinRummyContext context, int playerAccountId)
         {
-            PlayerStatistics foundStats = context.PlayerStats
-                .FirstOrDefault(stats => stats.PlayerAccountId == playerAccountId);
+            PlayerStatistics foundPlayerStatistics = context.PlayerStatistics
+                .FirstOrDefault(playerStatistics => playerStatistics.PlayerAccountId == playerAccountId);
 
-            return foundStats;
+            return foundPlayerStatistics;
         }
 
         private static bool IsDuplicateKey(DbUpdateException exception)
