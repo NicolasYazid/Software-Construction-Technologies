@@ -117,10 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AccountBanned_LblMessage" xml:space="preserve">
-    <value>Tu cuenta quedó bloqueada de forma permanente por faltas graves o repetidas.</value>
-    <comment>Contenido de GuiAccountBanned</comment>
-  </data>
   <data name="AccountBanned_LblTitle" xml:space="preserve">
     <value>Cuenta bloqueada</value>
     <comment>Encabezado de GuiAccountBanned</comment>
@@ -136,18 +132,6 @@
   <data name="AccountCreated_LblTitle" xml:space="preserve">
     <value>Cuenta creada</value>
     <comment>Encabezado de GuiAccountCreated</comment>
-  </data>
-  <data name="AccountSuspended_LblMessage" xml:space="preserve">
-    <value>Tu cuenta está suspendida temporalmente por reportes verificados.</value>
-    <comment>Contenido de GuiAccountSuspended</comment>
-  </data>
-  <data name="AccountSuspended_LblTimeRemaining" xml:space="preserve">
-    <value>Tiempo restante: {0}</value>
-    <comment>Contenido de GuiAccountSuspended</comment>
-  </data>
-  <data name="AccountSuspended_LblTitle" xml:space="preserve">
-    <value>Cuenta suspendida</value>
-    <comment>Encabezado de GuiAccountSuspended</comment>
   </data>
   <data name="Card_A11yFormat" xml:space="preserve">
     <value>{0} de {1}</value>
@@ -201,12 +185,11 @@
     <value>ELIMINAR AMIGO</value>
     <comment>Encabezado de GuiConfirmDialog</comment>
   </data>
+  <data name="ConfirmDialog_LblTitleReportMessage" xml:space="preserve">
+    <value>Reportar mensaje</value>
+  </data>
   <data name="ConfirmDialog_LblTitleSocialLinkRemove" xml:space="preserve">
     <value>QUITAR ENLACE</value>
-    <comment>Encabezado de GuiConfirmDialog</comment>
-  </data>
-  <data name="ConfirmDialog_LblTitleSocialLinkReplace" xml:space="preserve">
-    <value>SUSTITUIR ENLACE</value>
     <comment>Encabezado de GuiConfirmDialog</comment>
   </data>
   <data name="ConfirmDialog_LblTitleTwoStepDisable" xml:space="preserve">
@@ -221,6 +204,10 @@
     <value>Cambiar foto</value>
     <comment>Acciones de GuiEditProfile</comment>
   </data>
+  <data name="EditProfile_BtnExit" xml:space="preserve">
+    <value>Salir</value>
+    <comment>Acciones de GuiEditProfile</comment>
+  </data>
   <data name="EditProfile_BtnRemovePhoto" xml:space="preserve">
     <value>Quitar foto</value>
     <comment>Acciones de GuiEditProfile</comment>
@@ -229,13 +216,13 @@
     <value>Quitar</value>
     <comment>Acciones de GuiEditProfile</comment>
   </data>
-  <data name="EditProfile_BtnSocialLinkReplaceConfirm" xml:space="preserve">
-    <value>Sustituir</value>
-    <comment>Acciones de GuiEditProfile</comment>
-  </data>
   <data name="EditProfile_BtnUnlink" xml:space="preserve">
     <value>Quitar</value>
     <comment>Acciones de GuiEditProfile</comment>
+  </data>
+  <data name="EditProfile_ChangesSaved" xml:space="preserve">
+    <value>Cambios guardados</value>
+    <comment>Mensajes del sistema de GuiEditProfile</comment>
   </data>
   <data name="EditProfile_FieldSocialLink" xml:space="preserve">
     <value>Dirección de tu red social</value>
@@ -277,15 +264,6 @@
     <value>¿Quieres quitar este enlace de tu perfil?</value>
     <comment>Mensajes del sistema de GuiEditProfile</comment>
   </data>
-  <data name="EditProfile_SocialLinkReplaceConfirm" xml:space="preserve">
-    <value>Ya tienes un enlace de esa red
-¿Quieres sustituirlo?</value>
-    <comment>Mensajes del sistema de GuiEditProfile</comment>
-  </data>
-  <data name="EditProfile_UsernameChanged" xml:space="preserve">
-    <value>Tu nombre se actualizó</value>
-    <comment>Mensajes del sistema de GuiEditProfile</comment>
-  </data>
   <data name="ErrorDialog_BtnRetry" xml:space="preserve">
     <value>Reintentar</value>
     <comment>Acciones de GuiErrorDialog</comment>
@@ -314,6 +292,10 @@
     <value>YA ESTÁS EN UNA PARTIDA</value>
     <comment>Encabezado de GuiErrorDialog</comment>
   </data>
+  <data name="ErrorDialog_LblTitleMatchFinished" xml:space="preserve">
+    <value>PARTIDA TERMINADA</value>
+    <comment>Encabezado de GuiErrorDialog</comment>
+  </data>
   <data name="ErrorDialog_LblTitleServiceUnavailable" xml:space="preserve">
     <value>SERVICIO NO DISPONIBLE</value>
     <comment>Encabezado de GuiErrorDialog</comment>
@@ -329,6 +311,14 @@
   <data name="ErrorDialog_LblTitleUnexpected" xml:space="preserve">
     <value>ALGO SALIÓ MAL</value>
     <comment>Encabezado de GuiErrorDialog</comment>
+  </data>
+  <data name="Error_AuthCodeAlreadyUsed" xml:space="preserve">
+    <value>Ese código ya se usó</value>
+    <comment>Mensajes del sistema de GuiTwoStep</comment>
+  </data>
+  <data name="Error_AuthCodeExpired" xml:space="preserve">
+    <value>El código expiró, solicita uno nuevo</value>
+    <comment>Mensajes del sistema de GuiTwoStep</comment>
   </data>
   <data name="Error_AuthCodeInvalid" xml:space="preserve">
     <value>El código no es correcto</value>
@@ -354,6 +344,10 @@
     <value>Espera un momento antes de pedir otro código</value>
     <comment>Mensajes del sistema de GuiVerifyEmail</comment>
   </data>
+  <data name="Error_AuthSamePassword" xml:space="preserve">
+    <value>La nueva contraseña debe ser distinta de la actual</value>
+    <comment>Mensajes del sistema de GuiNewPassword</comment>
+  </data>
   <data name="Error_AuthSessionExpired" xml:space="preserve">
     <value>Tu sesión ya no es válida, vuelve a iniciar sesión</value>
     <comment>Mensajes del sistema de GuiErrorDialog</comment>
@@ -368,6 +362,10 @@
   </data>
   <data name="Error_GamePlayerBusy" xml:space="preserve">
     <value>Ya estás en una partida</value>
+    <comment>Mensajes del sistema de GuiErrorDialog</comment>
+  </data>
+  <data name="Error_GameMatchFinished" xml:space="preserve">
+    <value>No te reconectaste a tiempo. Si tu rival seguía conectado, ganó la partida por abandono.</value>
     <comment>Mensajes del sistema de GuiErrorDialog</comment>
   </data>
   <data name="Error_ModAccountSuspended" xml:space="preserve">
@@ -403,6 +401,10 @@ Inténtalo de nuevo en unos minutos.</value>
     <value>El texto es demasiado largo. Máximo {0} caracteres.</value>
     <comment>Mensajes del sistema de GuiSignUp y GuiEditProfile. {0} = longitud máxima del campo.</comment>
   </data>
+  <data name="Error_ValInvalidCodeFormat" xml:space="preserve">
+    <value>El código debe tener seis dígitos válidos</value>
+    <comment>Mensajes del sistema de GuiTwoStep</comment>
+  </data>
   <data name="Error_ValInvalidEmailFormat" xml:space="preserve">
     <value>Escribe una dirección de correo válida</value>
     <comment>Mensajes del sistema de GuiSignUp</comment>
@@ -412,7 +414,7 @@ Inténtalo de nuevo en unos minutos.</value>
     <comment>Mensajes del sistema de GuiSignUp</comment>
   </data>
   <data name="Error_ValRequiredField" xml:space="preserve">
-    <value>Completa los campos marcados</value>
+    <value>Completa los campos vacíos</value>
     <comment>Mensajes del sistema de GuiSignUp</comment>
   </data>
   <data name="Error_ValUnsupportedImage" xml:space="preserve">
@@ -458,6 +460,10 @@ Busca a un jugador por su etiqueta pública para enviarle una solicitud.</value>
   </data>
   <data name="GameTable_BtnNextHand" xml:space="preserve">
     <value>SIGUIENTE MANO</value>
+    <comment>Acciones de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_BtnSeeMatchResult" xml:space="preserve">
+    <value>VER RESULTADO</value>
     <comment>Acciones de GuiGameTable</comment>
   </data>
   <data name="GameTable_BtnPass" xml:space="preserve">
@@ -518,8 +524,20 @@ Busca a un jugador por su etiqueta pública para enviarle una solicitud.</value>
 Tú: {0}   -   Rival: {1}</value>
     <comment>Contenido de GuiGameTable</comment>
   </data>
+  <data name="GameTable_LblGinAnnounce" xml:space="preserve">
+    <value>{0} CERRÓ SIN CARTAS SUELTAS Y {2} NO PUEDE ACOMODAR</value>
+    <comment>Contenido de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_LblGinBonus" xml:space="preserve">
+    <value>Más el bono de gin</value>
+    <comment>Contenido de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_LblGinTitle" xml:space="preserve">
+    <value>Gin</value>
+    <comment>Contenido de GuiGameTable</comment>
+  </data>
   <data name="GameTable_LblHandHint" xml:space="preserve">
-    <value>Toca una carta para seleccionarla y arrástrala para reordenar</value>
+    <value>Toca una carta para seleccionarla, arrástrala para reordenar o suéltala en el descarte para tirarla</value>
     <comment>Contenido de GuiGameTable</comment>
   </data>
   <data name="GameTable_LblHandRoleDefended" xml:space="preserve">
@@ -552,6 +570,14 @@ Tú: {0}   -   Rival: {1}</value>
   </data>
   <data name="GameTable_LblMeldRun" xml:space="preserve">
     <value>ESCALERA</value>
+    <comment>Contenido de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_LblMeldThree" xml:space="preserve">
+    <value>TRIADA</value>
+    <comment>Contenido de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_LblMeldFour" xml:space="preserve">
+    <value>CUARTETO</value>
     <comment>Contenido de GuiGameTable</comment>
   </data>
   <data name="GameTable_LblMeldSet" xml:space="preserve">
@@ -598,6 +624,18 @@ Tú: {0}   -   Rival: {1}</value>
     <value>Meta</value>
     <comment>Contenido de GuiGameTable</comment>
   </data>
+  <data name="GameTable_LblUndercutAnnounce" xml:space="preserve">
+    <value>{0} CERRÓ CON {1} Y {2} QUEDÓ CON IGUAL O MENOS DEADWOOD</value>
+    <comment>Contenido de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_LblUndercutBonus" xml:space="preserve">
+    <value>Más el bono de undercut</value>
+    <comment>Contenido de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_LblUndercutTitle" xml:space="preserve">
+    <value>Undercut</value>
+    <comment>Contenido de GuiGameTable</comment>
+  </data>
   <data name="GameTable_LblUnmatched" xml:space="preserve">
     <value>SIN COMBINAR</value>
     <comment>Contenido de GuiGameTable</comment>
@@ -608,6 +646,14 @@ Tú: {0}   -   Rival: {1}</value>
   </data>
   <data name="GameTable_LblVictoryReasonTarget" xml:space="preserve">
     <value>¡Alcanzaste la meta de puntos!</value>
+    <comment>Contenido de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_LblVoidAnnounce" xml:space="preserve">
+    <value>NADIE CERRÓ ANTES DE AGOTAR EL MAZO, ASÍ QUE NADIE ANOTA</value>
+    <comment>Contenido de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_LblVoidTitle" xml:space="preserve">
+    <value>Mano anulada</value>
     <comment>Contenido de GuiGameTable</comment>
   </data>
   <data name="GameTable_LblWaiting" xml:space="preserve">
@@ -664,6 +710,10 @@ Tú: {0}   -   Rival: {1}</value>
   </data>
   <data name="GuestLobby_FriendsDisabled" xml:space="preserve">
     <value>Crea una cuenta para tener amigos</value>
+    <comment>Mensajes del sistema de GuiGuestLobby</comment>
+  </data>
+  <data name="GuestLobby_RankingsDisabled" xml:space="preserve">
+    <value>¡Únete a la partida! Crea una cuenta para entrar en las clasificaciones y retar a tus amigos.</value>
     <comment>Mensajes del sistema de GuiGuestLobby</comment>
   </data>
   <data name="HouseRules_LblCardHead" xml:space="preserve">
@@ -830,14 +880,6 @@ Tú: {0}   -   Rival: {1}</value>
     <value>Cancelar reto</value>
     <comment>Acciones de GuiLobbyChat</comment>
   </data>
-  <data name="LobbyChat_BtnCancelSearch" xml:space="preserve">
-    <value>Cancelar búsqueda</value>
-    <comment>Acciones de GuiLobbyChat</comment>
-  </data>
-  <data name="LobbyChat_BtnFindMatch" xml:space="preserve">
-    <value>Buscar partida</value>
-    <comment>Acciones de GuiLobbyChat</comment>
-  </data>
   <data name="LobbyChat_BtnProfile" xml:space="preserve">
     <value>Perfil</value>
     <comment>Acciones de GuiLobbyChat</comment>
@@ -845,6 +887,9 @@ Tú: {0}   -   Rival: {1}</value>
   <data name="LobbyChat_BtnRankings" xml:space="preserve">
     <value>Clasificación</value>
     <comment>Acciones de GuiLobbyChat</comment>
+  </data>
+  <data name="LobbyChat_BtnReportConfirm" xml:space="preserve">
+    <value>Reportar</value>
   </data>
   <data name="LobbyChat_ChallengeDeclined" xml:space="preserve">
     <value>Tu reto fue rechazado</value>
@@ -854,25 +899,17 @@ Tú: {0}   -   Rival: {1}</value>
     <value>Has retado a este jugador</value>
     <comment>Mensajes del sistema de GuiLobbyChat</comment>
   </data>
-  <data name="LobbyChat_EmptyNoPlayers" xml:space="preserve">
-    <value>No hay jugadores buscando partida.</value>
-    <comment>Panel de jugadores de GuiLobbyChat</comment>
-  </data>
   <data name="LobbyChat_LblChallengeReceived" xml:space="preserve">
     <value>{0} te retó a una partida</value>
     <comment>Contenido de GuiLobbyChat</comment>
   </data>
   <data name="LobbyChat_LblChatRules" xml:space="preserve">
-    <value>Sé respetuoso: nada de racismo, sexismo, suplantación ni amenazas. Las faltas pueden terminar en sanción.</value>
+    <value>Sé respetuoso: nada de racismo, sexismo, insultos ni amenazas. Las faltas pueden terminar en sanción.</value>
     <comment>Contenido de GuiLobbyChat</comment>
   </data>
   <data name="LobbyChat_LblChatRulesTitle" xml:space="preserve">
     <value>Reglas del chat</value>
     <comment>Encabezado de GuiLobbyChat</comment>
-  </data>
-  <data name="LobbyChat_LblSearchingMatch" xml:space="preserve">
-    <value>BUSCANDO PARTIDA</value>
-    <comment>Contenido de GuiLobbyChat</comment>
   </data>
   <data name="LobbyChat_LblVersus" xml:space="preserve">
     <value>vs</value>
@@ -890,6 +927,46 @@ Tú: {0}   -   Rival: {1}</value>
     <value>Solicitud de amistad</value>
     <comment>Menú contextual de GuiLobbyChat</comment>
   </data>
+  <data name="LobbyChat_MniFriendRequestSent" xml:space="preserve">
+    <value>Solicitud enviada</value>
+    <comment>Menú contextual de GuiLobbyChat</comment>
+  </data>
+  <data name="LobbyChat_FriendRequestToYourself" xml:space="preserve">
+    <value>No puedes enviarte una solicitud a ti mismo</value>
+    <comment>Mensajes del sistema de GuiLobbyChat</comment>
+  </data>
+  <data name="LobbyChat_FriendRequestAlreadyFriends" xml:space="preserve">
+    <value>Ese jugador ya es tu amigo</value>
+    <comment>Mensajes del sistema de GuiLobbyChat</comment>
+  </data>
+  <data name="LobbyChat_FriendRequestAlreadySent" xml:space="preserve">
+    <value>Ya le enviaste una solicitud a ese jugador</value>
+    <comment>Mensajes del sistema de GuiLobbyChat</comment>
+  </data>
+  <data name="LobbyChat_IncomingRequestExists" xml:space="preserve">
+    <value>Ese jugador ya te envió una solicitud</value>
+    <comment>Mensajes del sistema de GuiLobbyChat</comment>
+  </data>
+  <data name="LobbyChat_FriendRequestTooManyPending" xml:space="preserve">
+    <value>Este jugador ya tiene muchas solicitudes pendientes</value>
+    <comment>Mensajes del sistema de GuiLobbyChat</comment>
+  </data>
+  <data name="LobbyChat_FriendRequestOwnFriendLimit" xml:space="preserve">
+    <value>Ya alcanzaste el límite de amigos</value>
+    <comment>Mensajes del sistema de GuiLobbyChat</comment>
+  </data>
+  <data name="LobbyChat_FriendRequestPlayerFriendLimit" xml:space="preserve">
+    <value>Este jugador ya alcanzó el límite de amigos</value>
+    <comment>Mensajes del sistema de GuiLobbyChat</comment>
+  </data>
+  <data name="LobbyChat_FriendRequestTooManyPerMinute" xml:space="preserve">
+    <value>Enviaste demasiadas solicitudes, espera un momento</value>
+    <comment>Mensajes del sistema de GuiLobbyChat</comment>
+  </data>
+  <data name="LobbyChat_FriendRequestWaitingTime" xml:space="preserve">
+    <value>Espera un momento antes de volver a enviarle una solicitud a este jugador</value>
+    <comment>Mensajes del sistema de GuiLobbyChat</comment>
+  </data>
   <data name="LobbyChat_MniProfile" xml:space="preserve">
     <value>Perfil</value>
     <comment>Menú contextual de GuiLobbyChat</comment>
@@ -898,13 +975,16 @@ Tú: {0}   -   Rival: {1}</value>
     <value>Eliminar amigo</value>
     <comment>Menú contextual de GuiLobbyChat</comment>
   </data>
+  <data name="LobbyChat_MniSendMessage" xml:space="preserve">
+    <value>Enviar mensaje</value>
+    <comment>Menú contextual de GuiLobbyChat</comment>
+  </data>
   <data name="LobbyChat_MniReport" xml:space="preserve">
     <value>Reportar</value>
     <comment>Menú contextual de GuiLobbyChat</comment>
   </data>
-  <data name="LobbyChat_NoOpponentAvailable" xml:space="preserve">
-    <value>Aún no hay rivales disponibles. Seguimos buscando.</value>
-    <comment>Mensajes del sistema de GuiLobbyChat</comment>
+  <data name="LobbyChat_ReportConfirm" xml:space="preserve">
+    <value>¿Estás seguro de que quieres reportar el mensaje de este jugador?</value>
   </data>
   <data name="LobbyChat_TabEveryone" xml:space="preserve">
     <value>Todos</value>
@@ -925,10 +1005,6 @@ Tú: {0}   -   Rival: {1}</value>
   <data name="LobbyChat_TxtMessagePlaceholder" xml:space="preserve">
     <value>Escribe un mensaje</value>
     <comment>Formulario de GuiLobbyChat</comment>
-  </data>
-  <data name="LobbyStatus_LookingToPlay" xml:space="preserve">
-    <value>BUSCANDO PARTIDA  {0}</value>
-    <comment>Tabla y grupos de GuiLobbyChat</comment>
   </data>
   <data name="LogIn_LblEmail" xml:space="preserve">
     <value>Correo electrónico</value>
@@ -970,13 +1046,27 @@ Tú: {0}   -   Rival: {1}</value>
     <value>Idioma</value>
     <comment>Contenido de GuiMainMenu</comment>
   </data>
-  <data name="MainMenu_LblSettings" xml:space="preserve">
-    <value>Configuración</value>
-    <comment>Contenido de GuiMainMenu</comment>
-  </data>
   <data name="MainMenu_LblTagline" xml:space="preserve">
     <value>Tu jugada. Tu victoria.</value>
     <comment>Contenido de GuiMainMenu</comment>
+  </data>
+  <data name="Moderation_BanMessage" xml:space="preserve">
+    <value>Tu cuenta ha sido baneada permanentemente por faltas repetidas a las reglas de comportamiento.</value>
+  </data>
+  <data name="Moderation_BanReason" xml:space="preserve">
+    <value>Violación a las reglas de comportamiento.</value>
+  </data>
+  <data name="Moderation_SanctionMessageAllChats" xml:space="preserve">
+    <value>Tus chats estarán bloqueados durante 5 minutos por mal comportamiento.</value>
+  </data>
+  <data name="Moderation_SanctionMessageLobbyAndMatch" xml:space="preserve">
+    <value>Tu chat en el lobby y en las partidas estará bloqueado durante 5 minutos por mal comportamiento.</value>
+  </data>
+  <data name="Moderation_SanctionReason" xml:space="preserve">
+    <value>Lenguaje ofensivo</value>
+  </data>
+  <data name="Moderation_WarningNotice" xml:space="preserve">
+    <value>Aviso: has recibido una advertencia por haber escrito el siguiente mensaje el día {0:d} a las {0:t}: "{1}". Recuerda que puedes ser reportado por otros jugadores, sé más cuidadoso la próxima vez.</value>
   </data>
   <data name="NewPassword_BtnUpdate" xml:space="preserve">
     <value>Actualizar contraseña</value>
@@ -1018,6 +1108,18 @@ Tú: {0}   -   Rival: {1}</value>
     <value>No tienes solicitudes pendientes</value>
     <comment>Contenido de GuiNotifications</comment>
   </data>
+  <data name="Notifications_OwnFriendLimit" xml:space="preserve">
+    <value>Ya tienes el máximo de 30 amigos</value>
+    <comment>Aviso de GuiNotifications</comment>
+  </data>
+  <data name="Notifications_RequestAccepted" xml:space="preserve">
+    <value>Ahora son amigos</value>
+    <comment>Aviso de GuiNotifications</comment>
+  </data>
+  <data name="Notifications_RequesterFriendLimit" xml:space="preserve">
+    <value>Ese jugador ya tiene el máximo de 30 amigos</value>
+    <comment>Aviso de GuiNotifications</comment>
+  </data>
   <data name="Notifications_TabFriendRequests" xml:space="preserve">
     <value>Solicitudes</value>
     <comment>Pestañas de GuiNotifications</comment>
@@ -1025,10 +1127,6 @@ Tú: {0}   -   Rival: {1}</value>
   <data name="Notifications_TabSanctions" xml:space="preserve">
     <value>Sanciones</value>
     <comment>Pestañas de GuiNotifications</comment>
-  </data>
-  <data name="PlayerProfile_BtnAddFriend" xml:space="preserve">
-    <value>Solicitar amistad</value>
-    <comment>Acciones de GuiPlayerProfile</comment>
   </data>
   <data name="PlayerProfile_BtnClose" xml:space="preserve">
     <value>Cerrar perfil</value>
@@ -1074,10 +1172,6 @@ Tú: {0}   -   Rival: {1}</value>
     <value>Cambiar contraseña</value>
     <comment>Acciones de GuiProfilePanel</comment>
   </data>
-  <data name="ProfilePanel_BtnLink" xml:space="preserve">
-    <value>Vincular</value>
-    <comment>Acciones de GuiProfilePanel</comment>
-  </data>
   <data name="ProfilePanel_BtnTwoStepDisableConfirm" xml:space="preserve">
     <value>Desactivar</value>
     <comment>Acciones de GuiProfilePanel</comment>
@@ -1085,10 +1179,6 @@ Tú: {0}   -   Rival: {1}</value>
   <data name="ProfilePanel_EmailChanged" xml:space="preserve">
     <value>Tu correo se actualizó</value>
     <comment>Mensajes del sistema de GuiProfilePanel</comment>
-  </data>
-  <data name="ProfilePanel_LblAudio" xml:space="preserve">
-    <value>Audio y sonido</value>
-    <comment>Contenido de GuiProfilePanel</comment>
   </data>
   <data name="ProfilePanel_LblChangeEmailTitle" xml:space="preserve">
     <value>Cambiar correo</value>
@@ -1108,14 +1198,6 @@ Tú: {0}   -   Rival: {1}</value>
   </data>
   <data name="ProfilePanel_LblLanguage" xml:space="preserve">
     <value>Idioma</value>
-    <comment>Contenido de GuiProfilePanel</comment>
-  </data>
-  <data name="ProfilePanel_LblLinkedAccounts" xml:space="preserve">
-    <value>Cuentas vinculadas</value>
-    <comment>Contenido de GuiProfilePanel</comment>
-  </data>
-  <data name="ProfilePanel_LblMasterVolume" xml:space="preserve">
-    <value>Volumen general</value>
     <comment>Contenido de GuiProfilePanel</comment>
   </data>
   <data name="ProfilePanel_LblNewEmail" xml:space="preserve">
@@ -1138,6 +1220,14 @@ Tú: {0}   -   Rival: {1}</value>
     <value>Pide un código al iniciar sesión.</value>
     <comment>Contenido de GuiProfilePanel</comment>
   </data>
+  <data name="ProfilePanel_PasswordChanged" xml:space="preserve">
+    <value>Tu contraseña se actualizó</value>
+    <comment>Mensajes del sistema de GuiProfilePanel</comment>
+  </data>
+  <data name="ProfilePanel_SameEmail" xml:space="preserve">
+    <value>Ese ya es el correo de tu cuenta</value>
+    <comment>Mensajes del sistema de GuiProfilePanel</comment>
+  </data>
   <data name="ProfilePanel_LogOutForfeitWarning" xml:space="preserve">
     <value>Si cierras sesión abandonas la partida y cuenta como derrota</value>
     <comment>Mensajes del sistema de GuiProfilePanel</comment>
@@ -1148,6 +1238,10 @@ Tú: {0}   -   Rival: {1}</value>
   </data>
   <data name="ProfilePanel_TwoStepDisabled" xml:space="preserve">
     <value>La verificación en dos pasos está desactivada</value>
+    <comment>Mensajes del sistema de GuiProfilePanel</comment>
+  </data>
+  <data name="ProfilePanel_TwoStepEnabled" xml:space="preserve">
+    <value>La verificación en dos pasos está activada</value>
     <comment>Mensajes del sistema de GuiProfilePanel</comment>
   </data>
   <data name="ProfilePanel_TxtNewEmailPlaceholder" xml:space="preserve">
@@ -1185,6 +1279,10 @@ Tú: {0}   -   Rival: {1}</value>
   <data name="Rankings_LossesShortFormat" xml:space="preserve">
     <value>{0}D</value>
     <comment>Podio de GuiRankings</comment>
+  </data>
+  <data name="Rankings_NoFriends" xml:space="preserve">
+    <value>¡La competencia es mejor acompañado! Agrega amigos para comparar sus puntuaciones.</value>
+    <comment>Contenido de GuiRankings</comment>
   </data>
   <data name="Rankings_NoMatches" xml:space="preserve">
     <value>Ningún jugador coincide con la búsqueda</value>
@@ -1346,13 +1444,16 @@ Tú: {0}   -   Rival: {1}</value>
     <value>Guardar</value>
     <comment>Acciones (compartida)</comment>
   </data>
-  <data name="Shared_ChkKeepSignedIn" xml:space="preserve">
-    <value>Mantener sesión iniciada</value>
-    <comment>Formulario (compartida)</comment>
+  <data name="Shared_CodeNotSent" xml:space="preserve">
+    <value>No pudimos enviarte el código. Inténtalo de nuevo en unos minutos.</value>
+    <comment>Mensajes del sistema (compartida): GuiLogIn, GuiTwoStep</comment>
   </data>
   <data name="Shared_LblOr" xml:space="preserve">
     <value>o</value>
     <comment>Contenido (compartida)</comment>
+  </data>
+  <data name="Shared_ReportSent" xml:space="preserve">
+    <value>Reporte enviado.</value>
   </data>
   <data name="Shared_TabFriends" xml:space="preserve">
     <value>Amigos</value>
@@ -1506,20 +1607,88 @@ Tú: {0}   -   Rival: {1}</value>
     <value>Código de 6 dígitos</value>
     <comment>Formulario de GuiVerifyEmail</comment>
   </data>
-  <data name="SignUp_DemoCodeGenerated" xml:space="preserve">
-    <value>Tu código de verificación es: {0}</value>
-    <comment>Mensaje temporal de demostración; el envío real por correo llega con el servidor</comment>
+  <data name="Error_SocialPlayerNotFound" xml:space="preserve">
+    <value>No encontramos a ningún jugador con esa etiqueta</value>
+    <comment>Mensajes del sistema de GuiLobbyChat</comment>
   </data>
-  <data name="Error_AuthEmailNotFound" xml:space="preserve">
-    <value>No existe una cuenta con ese correo.</value>
-    <comment>Login: el correo no corresponde a ningún jugador</comment>
+  <data name="Search_OwnTagNotice" xml:space="preserve">
+    <value>Esa es tu propia etiqueta</value>
+    <comment>Mensajes del sistema de GuiLobbyChat</comment>
   </data>
-  <data name="Error_AuthWrongPassword" xml:space="preserve">
-    <value>La contraseña es incorrecta.</value>
-    <comment>Login: contraseña incorrecta para un correo existente</comment>
+  <data name="Error_ValInvalidUrl" xml:space="preserve">
+    <value>Esa dirección no es válida</value>
+    <comment>Mensajes del sistema de GuiEditProfile</comment>
   </data>
-  <data name="LogIn_DemoSignInSuccess" xml:space="preserve">
-    <value>Inicio de sesión exitoso. ¡Bienvenido, {0}!</value>
-    <comment>Mensaje temporal de demostración; el acceso real al lobby llega con el servidor</comment>
+  <data name="LobbyChat_ChallengeUnavailable" xml:space="preserve">
+    <value>El jugador no está disponible para un reto</value>
+    <comment>Mensajes del sistema de GuiLobbyChat</comment>
+  </data>
+  <data name="GameTable_BtnDrawFromStock" xml:space="preserve">
+    <value>Robar del mazo</value>
+    <comment>Acciones de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_BtnDrawFromDiscardPile" xml:space="preserve">
+    <value>Tomar del pozo</value>
+    <comment>Acciones de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_BtnDiscard" xml:space="preserve">
+    <value>Descartar</value>
+    <comment>Acciones de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_BtnKnock" xml:space="preserve">
+    <value>Cerrar mano</value>
+    <comment>Acciones de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_BtnSortHand" xml:space="preserve">
+    <value>Ordenar</value>
+    <comment>Acciones de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_LblOpponentTurn" xml:space="preserve">
+    <value>Turno de {0}</value>
+    <comment>Contenido de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_LblInvalidMove" xml:space="preserve">
+    <value>Esa jugada no es válida</value>
+    <comment>Contenido de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_LblRoundVoid" xml:space="preserve">
+    <value>MAZO AGOTADO: NADIE GANA LA MANO</value>
+    <comment>Contenido de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_LblDeadwoodOf" xml:space="preserve">
+    <value>Deadwood de {0}</value>
+    <comment>Contenido de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_LblHandRoleDefender" xml:space="preserve">
+    <value>{0} • DEFENDIÓ</value>
+    <comment>Contenido de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_LogTookDiscardFormat" xml:space="preserve">
+    <value>Tomó {0} del pozo de descarte</value>
+    <comment>Registro de partida de GuiGameTable</comment>
+  </data>
+  <data name="Error_GameCannotChallengeSelf" xml:space="preserve">
+    <value>No puedes retarte a ti mismo</value>
+    <comment>Mensajes del sistema de GuiLobbyChat</comment>
+  </data>
+  <data name="Error_GameOpponentBusy" xml:space="preserve">
+    <value>Ese jugador ya está en una partida</value>
+    <comment>Mensajes del sistema de GuiLobbyChat</comment>
+  </data>
+  <data name="Error_GameChallengeExpired" xml:space="preserve">
+    <value>Ese reto ya no está disponible</value>
+    <comment>Mensajes del sistema de GuiLobbyChat</comment>
+  </data>
+  <data name="Error_DataConcurrentChallenge" xml:space="preserve">
+    <value>Ese jugador te retó al mismo tiempo</value>
+    <comment>Mensajes del sistema de GuiLobbyChat</comment>
+  </data>
+  <data name="LobbyChat_PlayerNotAvailable" xml:space="preserve">
+    <value>Ese jugador no está disponible</value>
+    <comment>Mensajes del sistema de GuiLobbyChat</comment>
+  </data>
+  <data name="LobbyChat_ChallengeCancelled" xml:space="preserve">
+    <value>Cancelaste tu reto</value>
+    <comment>Mensajes del sistema de GuiLobbyChat</comment>
   </data>
 </root>

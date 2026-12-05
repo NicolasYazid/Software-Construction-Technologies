@@ -22,30 +22,44 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <Border Style="{StaticResource StyAvatarProfile}" VerticalAlignment="Top">
-                        <Image Style="{StaticResource StyAvatarIconProfile}" />
-                    </Border>
+                    <Grid Width="112" Height="112" VerticalAlignment="Top">
+                        <Border Style="{StaticResource StyAvatarProfile}">
+                            <Image Style="{StaticResource StyAvatarIconProfile}" />
+                        </Border>
+                        <Image x:Name="imgProfilePicture" Stretch="UniformToFill"
+                               Source="{Binding Picture, Converter={StaticResource CnvPictureSource}}">
+                            <Image.Clip>
+                                <EllipseGeometry Center="56,56" RadiusX="56" RadiusY="56" />
+                            </Image.Clip>
+                        </Image>
+                    </Grid>
 
                     <StackPanel Grid.Column="1" Margin="30,0,20,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource StyProfileName}" Text="{Binding Username}" />
                             <Label x:Name="lblRankName" Style="{StaticResource StyRankBadge}" Margin="16,0,0,0"
-                                   Content="{Binding RankName}" />
+                                   Content="{Binding RankName}"
+                                   Visibility="{Binding IsPlayer, Converter={StaticResource CnvBooleanToVisibility}}" />
                         </StackPanel>
                         <TextBlock x:Name="lblPublicTag" Style="{StaticResource StyProfileTag}" Margin="0,8,0,0"
-                                   Text="{Binding PublicTag}" />
+                                   Text="{Binding PublicTag, StringFormat='#{0}'}"
+                                   Visibility="{Binding IsPlayer, Converter={StaticResource CnvBooleanToVisibility}}" />
 
                         <TextBlock x:Name="lblGuestHasNoProfile" Style="{StaticResource StyProfileText}"
-                                   Margin="0,20,0,0" Visibility="Collapsed"
-                                   Text="{Binding [PlayerProfile_GuestHasNoProfile], Source={StaticResource Loc}}" />
+                                   Margin="0,20,0,0" Visibility="{Binding IsGuest, Converter={StaticResource CnvBooleanToVisibility}}"
+                                   Text="{Binding [PlayerProfile_GuestHasNoProfile], Source={StaticResource PrvLocalization}}" />
 
                         <TextBlock x:Name="lblBio" Style="{StaticResource StyProfileSectionTitle}"
-                                   Text="{Binding [PlayerProfile_LblBio], Source={StaticResource Loc}}" />
-                        <TextBlock Style="{StaticResource StyProfileText}" Text="{Binding Bio}"
-                                   Visibility="{Binding Visibility, ElementName=lblBio}" />
+                                   Visibility="{Binding IsPlayer, Converter={StaticResource CnvBooleanToVisibility}}"
+                                   Text="{Binding [PlayerProfile_LblBio], Source={StaticResource PrvLocalization}}" />
+                        <ctl:PixelBorder Style="{StaticResource StyStatCard}"
+                                         Visibility="{Binding Visibility, ElementName=lblBio}">
+                            <TextBlock Style="{StaticResource StyProfileText}" Text="{Binding Bio}" />
+                        </ctl:PixelBorder>
 
                         <TextBlock x:Name="lblSocialLinks" Style="{StaticResource StyProfileSectionTitle}"
-                                   Text="{Binding [PlayerProfile_LblSocialLinks], Source={StaticResource Loc}}" />
+                                   Visibility="{Binding HasSocialLinks, Converter={StaticResource CnvBooleanToVisibility}}"
+                                   Text="{Binding [PlayerProfile_LblSocialLinks], Source={StaticResource PrvLocalization}}" />
                         <ItemsControl ItemsSource="{Binding SocialLinks}"
                                       Visibility="{Binding Visibility, ElementName=lblSocialLinks}">
                             <ItemsControl.ItemsPanel>
@@ -55,9 +69,15 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ctl:PixelBorder Style="{StaticResource StySocialChip}" ToolTip="{Binding Url}">
-                                        <TextBlock Style="{StaticResource StySocialChipText}" Text="{Binding PlatformName}" />
-                                    </ctl:PixelBorder>
+                                    <Button Cursor="Hand" ToolTip="{Binding Url}" Click="HandleSocialLinkClick">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <ctl:PixelBorder Style="{StaticResource StySocialChip}">
+                                                    <TextBlock Style="{StaticResource StySocialChipText}" Text="{Binding PlatformName}" />
+                                                </ctl:PixelBorder>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -65,34 +85,55 @@
 
                     <Button x:Name="btnClose" Grid.Column="2" Style="{StaticResource StyLobbyNavButton}"
                             VerticalAlignment="Top" Margin="0" FontSize="22"
-                            Content="{Binding [PlayerProfile_BtnClose], Source={StaticResource Loc},
+                            Content="{Binding [PlayerProfile_BtnClose], Source={StaticResource PrvLocalization},
                                       Converter={StaticResource CnvUpperCase}}"
-                            Click="OnCloseClick" />
+                            Click="HandleCloseClick" />
                 </Grid>
 
-                <!-- The cards follow the visibility of their first label, which the code switches
-                     after the matches the player has played (CU-27 FA-01). -->
+                <!-- The cards follow the visibility of their first label, set by the view model from the matches played (CU-27 FA-01). -->
                 <UniformGrid Grid.Row="1" Columns="3" Margin="0,34,0,0"
                              Visibility="{Binding Visibility, ElementName=lblMatchesPlayed}">
                     <ctl:PixelBorder Style="{StaticResource StyStatCard}" Margin="0,0,12,0">
                         <StackPanel>
                             <TextBlock x:Name="lblMatchesPlayed" Style="{StaticResource StyStatLabel}"
-                                       Text="{Binding [PlayerProfile_LblMatchesPlayed], Source={StaticResource Loc}}" />
-                            <TextBlock x:Name="lblMatchesPlayedValue" Style="{StaticResource StyStatValue}" />
+                                       Visibility="{Binding HasMatches, Converter={StaticResource CnvBooleanToVisibility}}"
+                                       Text="{Binding [PlayerProfile_LblMatchesPlayed], Source={StaticResource PrvLocalization}}" />
+                            <TextBlock x:Name="lblMatchesPlayedValue" Style="{StaticResource StyStatValue}">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource CnvCultureNumber}" ConverterParameter="N0">
+                                        <Binding Path="MatchesPlayed" />
+                                        <Binding Path="CurrentCulture" Source="{StaticResource PrvLocalization}" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
                         </StackPanel>
                     </ctl:PixelBorder>
                     <ctl:PixelBorder Style="{StaticResource StyStatCard}" Margin="6,0,6,0">
                         <StackPanel>
                             <TextBlock x:Name="lblWinRate" Style="{StaticResource StyStatLabel}"
-                                       Text="{Binding [PlayerProfile_LblWinRate], Source={StaticResource Loc}}" />
-                            <TextBlock x:Name="lblWinRateValue" Style="{StaticResource StyStatValue}" />
+                                       Text="{Binding [PlayerProfile_LblWinRate], Source={StaticResource PrvLocalization}}" />
+                            <TextBlock x:Name="lblWinRateValue" Style="{StaticResource StyStatValue}">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource CnvCultureNumber}" ConverterParameter="P0">
+                                        <Binding Path="WinRate" />
+                                        <Binding Path="CurrentCulture" Source="{StaticResource PrvLocalization}" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
                         </StackPanel>
                     </ctl:PixelBorder>
                     <ctl:PixelBorder Style="{StaticResource StyStatCard}" Margin="12,0,0,0">
                         <StackPanel>
                             <TextBlock x:Name="lblScore" Style="{StaticResource StyStatLabel}"
-                                       Text="{Binding [PlayerProfile_LblScore], Source={StaticResource Loc}}" />
-                            <TextBlock x:Name="lblScoreValue" Style="{StaticResource StyStatValue}" />
+                                       Text="{Binding [PlayerProfile_LblScore], Source={StaticResource PrvLocalization}}" />
+                            <TextBlock x:Name="lblScoreValue" Style="{StaticResource StyStatValue}">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource CnvCultureNumber}" ConverterParameter="N0">
+                                        <Binding Path="Score" />
+                                        <Binding Path="CurrentCulture" Source="{StaticResource PrvLocalization}" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
                         </StackPanel>
                     </ctl:PixelBorder>
                 </UniformGrid>
@@ -100,30 +141,20 @@
                 <ctl:PixelBorder Grid.Row="1" Style="{StaticResource StyStatCard}" Margin="0,34,0,0"
                         Width="300" HorizontalAlignment="Left"
                         Visibility="{Binding Visibility, ElementName=lblNoMatchesYet}">
-                    <TextBlock x:Name="lblNoMatchesYet" Style="{StaticResource StyStatLabel}" Visibility="Collapsed"
+                    <TextBlock x:Name="lblNoMatchesYet" Style="{StaticResource StyStatLabel}"
+                               Visibility="{Binding HasNoMatchesYet, Converter={StaticResource CnvBooleanToVisibility}}"
                                Foreground="{StaticResource BrsBody}"
-                               Text="{Binding [PlayerProfile_NoMatchesYet], Source={StaticResource Loc}}" />
+                               Text="{Binding [PlayerProfile_NoMatchesYet], Source={StaticResource PrvLocalization}}" />
                 </ctl:PixelBorder>
 
                 <DockPanel Grid.Row="2" Margin="0,40,0,0" LastChildFill="False">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button x:Name="btnAddFriend" Style="{StaticResource StyDialogPrimaryButton}"
-                                Background="{StaticResource BrsMenuEarth}" FontSize="22"
-                                Content="{Binding [PlayerProfile_BtnAddFriend], Source={StaticResource Loc},
-                                          Converter={StaticResource CnvUpperCase}}"
-                                Click="OnAddFriendClick" />
-                        <!-- The dictionary has no key of this screen for the action, so it borrows
-                             the one of the context menu of the lobby, as its notes allow. -->
-                        <Button x:Name="btnRemoveFriend" Style="{StaticResource StyDialogSecondaryButton}"
-                                FontSize="22"
-                                Content="{Binding [LobbyChat_MniRemoveFriend], Source={StaticResource Loc},
-                                          Converter={StaticResource CnvUpperCase}}"
-                                Click="OnRemoveFriendClick" />
                         <Button x:Name="btnEditProfile" Style="{StaticResource StyDialogPrimaryButton}"
                                 FontSize="22"
-                                Content="{Binding [PlayerProfile_BtnEditProfile], Source={StaticResource Loc},
+                                Content="{Binding [PlayerProfile_BtnEditProfile], Source={StaticResource PrvLocalization},
                                           Converter={StaticResource CnvUpperCase}}"
-                                Click="OnEditProfileClick" />
+                                Visibility="{Binding IsOwnProfile, Converter={StaticResource CnvBooleanToVisibility}}"
+                                Click="HandleEditProfileClick" />
                     </StackPanel>
                 </DockPanel>
             </Grid>

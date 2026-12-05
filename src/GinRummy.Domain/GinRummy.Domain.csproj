@@ -1,0 +1,168 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{58DDE2C2-10BB-49D9-BD13-0D4AFA4445E9}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>GinRummy.Domain</RootNamespace>
+    <AssemblyName>GinRummy.Domain</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Exceptions\EmailAlreadyRegisteredException.cs" />
+    <Compile Include="Entities\Accounts\AccessTokens\AccessToken.cs" />
+    <Compile Include="Entities\Accounts\AccessTokens\AccessTokenOwner.cs" />
+    <Compile Include="Entities\Accounts\SignUp\SignUpForm.cs" />
+    <Compile Include="Entities\Accounts\EmailVerification\ResendVerificationCodeSummary.cs" />
+    <Compile Include="Entities\Accounts\EmailVerification\ResendVerificationCodeResult.cs" />
+    <Compile Include="Entities\Accounts\EmailVerification\VerifyEmailResult.cs" />
+    <Compile Include="Entities\Accounts\SignUp\SignUpSummary.cs" />
+    <Compile Include="Entities\Accounts\SignUp\SignUpResult.cs" />
+    <Compile Include="Entities\DirectDuel\Challenge.cs" />
+    <Compile Include="Entities\DirectDuel\ChallengePlayerResult.cs" />
+    <Compile Include="Entities\DirectDuel\ChallengeState.cs" />
+    <Compile Include="Entities\Accounts\AccountChanges\ChangeAccountSummary.cs" />
+    <Compile Include="Entities\Accounts\AccountChanges\ChangeAccountResult.cs" />
+    <Compile Include="Entities\Accounts\Emails\Email.cs" />
+    <Compile Include="Entities\Accounts\Guests\GuestAccess.cs" />
+    <Compile Include="Entities\Accounts\Emails\SendEmailResult.cs" />
+    <Compile Include="Entities\Accounts\VerificationCodes\CheckSendLimitResult.cs" />
+    <Compile Include="Entities\Friendships\FriendRequest.cs" />
+    <Compile Include="Entities\Friendships\RespondFriendRequestResult.cs" />
+    <Compile Include="Entities\Friendships\SendFriendRequestResult.cs" />
+    <Compile Include="Entities\Friendships\FriendRequestRules.cs" />
+    <Compile Include="Entities\Friendships\Friendship.cs" />
+    <Compile Include="Entities\Gameplay\MatchHistory.cs" />
+    <Compile Include="Entities\Gameplay\MatchParticipant.cs" />
+    <Compile Include="Entities\Gameplay\MatchSession.cs" />
+    <Compile Include="Entities\Gameplay\MatchState.cs" />
+    <Compile Include="Entities\Accounts\Emails\EmailRequirement.cs" />
+    <Compile Include="Entities\Accounts\Guests\GuestSession.cs" />
+    <Compile Include="Entities\Accounts\VerificationCodes\IssuedVerificationCode.cs" />
+    <Compile Include="Entities\PlayerCareer\LeaderboardPlayerPosition.cs" />
+    <Compile Include="Entities\PlayerCareer\LeaderboardRules.cs" />
+    <Compile Include="Entities\PlayerCareer\LeaderboardKind.cs" />
+    <Compile Include="Entities\PlayerPreferences\Locale.cs" />
+    <Compile Include="Entities\Accounts\LogIn\LogInSummary.cs" />
+    <Compile Include="Entities\Accounts\LogIn\LogInResult.cs" />
+    <Compile Include="Entities\Accounts\Credentials\CheckCredentialsResult.cs" />
+    <Compile Include="Entities\SocialCommunication\MessageChannel.cs" />
+    <Compile Include="Entities\SocialCommunication\ChatMessageRules.cs" />
+    <Compile Include="Entities\PlayerPreferences\PlayerPreferences.cs" />
+    <Compile Include="Entities\Accounts\PlayerAccounts\PlayerAccount.cs" />
+    <Compile Include="Entities\PlayerPresence\PlayerPresenceState.cs" />
+    <Compile Include="Entities\PlayerCustomization\PlayerProfile.cs" />
+    <Compile Include="Entities\PlayerCustomization\EditProfileResult.cs" />
+    <Compile Include="Entities\PlayerCareer\PlayerStats.cs" />
+    <Compile Include="Entities\PlayerModeration\ProhibitedWord.cs" />
+    <Compile Include="Entities\PlayerModeration\ProhibitedWordLocale.cs" />
+    <Compile Include="Entities\PlayerCareer\Rank.cs" />
+    <Compile Include="Entities\PlayerCareer\RankLocale.cs" />
+    <Compile Include="Entities\PlayerCustomization\SocialMedia.cs" />
+    <Compile Include="Entities\PlayerCustomization\LinkSocialMediaSummary.cs" />
+    <Compile Include="Entities\Accounts\VerificationCodes\VerificationCode.cs" />
+    <Compile Include="Entities\Accounts\VerificationCodes\VerificationPurpose.cs" />
+    <Compile Include="Entities\PlayerModeration\Report.cs" />
+    <Compile Include="Entities\PlayerModeration\ReportedMessage.cs" />
+    <Compile Include="Entities\PlayerModeration\ReportMessageResult.cs" />
+    <Compile Include="Entities\PlayerModeration\Sanction.cs" />
+    <Compile Include="Entities\PlayerModeration\SanctionSchedule.cs" />
+    <Compile Include="Entities\PlayerModeration\PermanentBan.cs" />
+    <Compile Include="Entities\PlayerModeration\Warning.cs" />
+    <Compile Include="Entities\PlayerCustomization\UsernameRequirement.cs" />
+    <Compile Include="Exceptions\GameCoreException.cs" />
+    <Compile Include="Exceptions\InvalidAccessTokenException.cs" />
+    <Compile Include="Entities\Gameplay\Card.cs" />
+    <Compile Include="Entities\Gameplay\Match.cs" />
+    <Compile Include="Entities\Gameplay\CardSuit.cs" />
+    <Compile Include="Entities\Gameplay\Round.cs" />
+    <Compile Include="Entities\Gameplay\KnockedHand.cs" />
+    <Compile Include="Entities\Gameplay\MeldFinder.cs" />
+    <Compile Include="Entities\Gameplay\MeldRules.cs" />
+    <Compile Include="Entities\Gameplay\RoundResult.cs" />
+    <Compile Include="Entities\Gameplay\RoundSummary.cs" />
+    <Compile Include="Entities\Gameplay\RoundMoveKind.cs" />
+    <Compile Include="Entities\Gameplay\RoundRules.cs" />
+    <Compile Include="Entities\Gameplay\StandardDeck.cs" />
+    <Compile Include="Entities\Gameplay\RoundState.cs" />
+    <Compile Include="Shared\IClock.cs" />
+    <Compile Include="Ports\Accounts\Emails\IEmailSender.cs" />
+    <Compile Include="Ports\PlayerCustomization\IProfilePictureStorage.cs" />
+    <Compile Include="Ports\Accounts\Emails\IVerificationEmailComposer.cs" />
+    <Compile Include="Ports\Accounts\AccessTokens\IAccessTokenSigner.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Ports\DirectDuel\IChallengeRepository.cs" />
+    <Compile Include="Ports\Friendships\IFriendshipRepository.cs" />
+    <Compile Include="Ports\Gameplay\IMatchRepository.cs" />
+    <Compile Include="Ports\Accounts\Guests\IGuestSessionRepository.cs" />
+    <Compile Include="Ports\PlayerPreferences\ILocaleRepository.cs" />
+    <Compile Include="Ports\PlayerModeration\IModerationRepository.cs" />
+    <Compile Include="Ports\Accounts\PlayerAccounts\IPlayerAccountRepository.cs" />
+    <Compile Include="Ports\PlayerPreferences\IPlayerPreferencesRepository.cs" />
+    <Compile Include="Ports\PlayerCareer\IRankingRepository.cs" />
+    <Compile Include="Shared\IUnitOfWork.cs" />
+    <Compile Include="Ports\Accounts\VerificationCodes\IVerificationCodeHasher.cs" />
+    <Compile Include="Ports\Accounts\VerificationCodes\IVerificationCodeRepository.cs" />
+    <Compile Include="Ports\Accounts\Credentials\IPasswordHasher.cs" />
+    <Compile Include="Ports\Accounts\VerificationCodes\IVerificationCodeGenerator.cs" />
+    <Compile Include="Entities\Accounts\Credentials\Password.cs" />
+    <Compile Include="Entities\Accounts\Credentials\PasswordRequirement.cs" />
+    <Compile Include="Entities\Accounts\PlayerAccounts\AccountAccessPolicy.cs" />
+    <Compile Include="Entities\Accounts\SignUp\AccountRegistrar.cs" />
+    <Compile Include="Shared\ForbiddenCharacterCommon.cs" />
+    <Compile Include="Entities\PlayerCustomization\ProfilePictureCommon.cs" />
+    <Compile Include="Entities\PlayerModeration\ProhibitedWordDetector.cs" />
+    <Compile Include="Entities\PlayerModeration\ModerationRules.cs" />
+    <Compile Include="Entities\PlayerCareer\RankResolver.cs" />
+    <Compile Include="Shared\SecureRandom.cs" />
+    <Compile Include="Shared\TypedFieldValidator.cs" />
+    <Compile Include="Shared\ValidateFieldsResult.cs" />
+    <Compile Include="Shared\ValidityPeriod.cs" />
+    <Compile Include="Entities\Gameplay\MatchOutcome.cs" />
+    <Compile Include="Entities\Accounts\Emails\EmailDelivery.cs" />
+    <Compile Include="Entities\Accounts\VerificationCodes\VerificationRequest.cs" />
+    <Compile Include="Entities\PlayerCareer\RankedUsername.cs" />
+    <Compile Include="Entities\Accounts\VerificationCodes\VerificationCodeChecker.cs" />
+    <Compile Include="Entities\Accounts\VerificationCodes\CheckVerificationCodeResult.cs" />
+    <Compile Include="Entities\Accounts\VerificationCodes\VerificationCodeIssuer.cs" />
+    <Compile Include="Entities\Accounts\VerificationCodes\VerificationCodeRedeemer.cs" />
+    <Compile Include="Entities\Accounts\VerificationCodes\VerificationCodeSender.cs" />
+    <Compile Include="Exceptions\VerificationEmailNotSentException.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Ports\PlayerPresence\" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

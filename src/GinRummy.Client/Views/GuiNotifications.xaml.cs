@@ -1,9 +1,10 @@
-﻿using System.Collections.ObjectModel;
+﻿using System;
 using System.Windows;
 using System.Windows.Controls;
 
 using GinRummy.Client.Models;
 using GinRummy.Client.Services;
+using GinRummy.Client.ViewModels;
 
 namespace GinRummy.Client.Views
 {
@@ -13,53 +14,72 @@ namespace GinRummy.Client.Views
     /// </summary>
     public partial class GuiNotifications : GuiModalBase
     {
-        private readonly ObservableCollection<FriendRequestDto> _friendRequests;
+        private readonly FriendshipConnection _friendshipConnection;
+        private readonly NotificationsViewModel _viewModel;
 
-        public GuiNotifications()
+        public GuiNotifications(FriendshipConnection friendshipConnection)
         {
             InitializeComponent();
-            SampleDataService dataService = new SampleDataService();
-            _friendRequests = new ObservableCollection<FriendRequestDto>(dataService.GetFriendRequests());
-            lstFriendRequests.ItemsSource = _friendRequests;
-            RefreshEmptyState();
+            _friendshipConnection = friendshipConnection ?? throw new ArgumentNullException(nameof(friendshipConnection));
+            _viewModel = ((App)Application.Current).CreateNotificationsViewModel(_friendshipConnection);
+            _viewModel.StartReceivingRequests();
+            _viewModel.RequestsUnavailable += HandleRequestsUnavailable;
+            DataContext = _viewModel;
+            Loaded += HandleNotificationsLoaded;
+            Closed += HandleScreenClosed;
         }
 
-        private void OnTabSelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void HandleTabSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             // The two tabs are two screens of the prototype, so choosing the other tab opens its screen here instead of switching a panel.
             // The selection the tab control makes while it loads is not a choice of the player.
             if (IsLoaded && tabSanctions.IsSelected)
             {
-                NavigateTo(new GuiSanctions());
+                NavigateTo(new GuiSanctions(_friendshipConnection));
             }
         }
 
-        private void OnAcceptClick(object sender, RoutedEventArgs e)
-        {
-            // The screen only takes the request off the list because the server creates the friendship (CU-14).
-            RemoveRequest(sender);
-        }
-
-        private void OnDeclineClick(object sender, RoutedEventArgs e)
-        {
-            RemoveRequest(sender);
-        }
-
-        private void OnCloseClick(object sender, RoutedEventArgs e)
+        private void HandleCloseClick(object sender, RoutedEventArgs e)
         {
             Close();
         }
 
-        private void RemoveRequest(object sender)
+        private void HandleScreenClosed(object sender, EventArgs e)
         {
-            FriendRequestDto request = ((FrameworkElement)sender).DataContext as FriendRequestDto;
-            _friendRequests.Remove(request);
-            RefreshEmptyState();
+            _viewModel.StopReceivingRequests();
+            _viewModel.RequestsUnavailable -= HandleRequestsUnavailable;
+            Closed -= HandleScreenClosed;
         }
 
-        private void RefreshEmptyState()
+        private void HandleNotificationsLoaded(object sender, RoutedEventArgs e)
         {
-            lblNoPendingRequests.Visibility = VisibilityCommon.FromCondition(_friendRequests.Count == 0);
+            Loaded -= HandleNotificationsLoaded;
+            _viewModel.LoadPendingRequests();
+        }
+
+        private void HandleRequestsUnavailable(object sender, ErrorDialogKind errorDialogKind)
+        {
+            GuiErrorDialog errorDialog = new GuiErrorDialog(errorDialogKind);
+            if (errorDialogKind == ErrorDialogKind.SessionExpired)
+            {
+                errorDialog.Closed += HandleSessionExpiredDialogClosed;
+            }
+            else
+            {
+                errorDialog.Closed += HandleErrorDialogClosed;
+            }
+
+            ShowModal(errorDialog);
+        }
+
+        private void HandleErrorDialogClosed(object sender, EventArgs e)
+        {
+            Close();
+        }
+
+        private void HandleSessionExpiredDialogClosed(object sender, EventArgs e)
+        {
+            LeaveLobby();
         }
     }
 }

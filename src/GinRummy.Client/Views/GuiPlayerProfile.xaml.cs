@@ -1,8 +1,8 @@
 ﻿using System;
-using System.Globalization;
 using System.Windows;
 
 using GinRummy.Client.Models;
+using GinRummy.Client.ViewModels;
 
 namespace GinRummy.Client.Views
 {
@@ -13,85 +13,71 @@ namespace GinRummy.Client.Views
     /// </summary>
     public partial class GuiPlayerProfile : GuiModalBase
     {
-        private const string CountFormat = "N0";
-        private const string RateFormat = "P0";
+        private readonly PlayerProfile _profile;
+        private readonly PlayerProfileViewModel _viewModel;
 
-        private readonly PlayerProfileDto _profile;
-
-        public GuiPlayerProfile(PlayerProfileDto profile)
+        public GuiPlayerProfile(PlayerProfile profile)
         {
             InitializeComponent();
             _profile = profile;
-            DataContext = profile;
-            ApplyRelation();
-            RefreshFormattedText();
+            _viewModel = ((App)Application.Current).CreatePlayerProfileViewModel(profile);
+            _viewModel.ProfileUnavailable += HandleProfileUnavailable;
+            DataContext = _viewModel;
+            Loaded += HandleProfileLoaded;
         }
 
-        // The separators and the percent sign of the performance numbers depend on the culture (CU-20 step 6).
-        protected override void RefreshFormattedText()
+        // The profile is loaded once the modal is on screen, because a failed load opens the error dialog over it.
+        private void HandleProfileLoaded(object sender, RoutedEventArgs e)
         {
-            if (_profile != null)
+            Loaded -= HandleProfileLoaded;
+            _viewModel.LoadProfile(((App)Application.Current).SignedInPlayer.AccessToken);
+        }
+
+        private void HandleProfileUnavailable(object sender, ErrorDialogKind kind)
+        {
+            GuiErrorDialog errorDialog = new GuiErrorDialog(kind);
+            if (kind == ErrorDialogKind.SessionExpired)
             {
-                CultureInfo culture = Localization.CurrentCulture;
-                lblMatchesPlayedValue.Text = _profile.MatchesPlayed.ToString(CountFormat, culture);
-                lblWinRateValue.Text = _profile.WinRate.ToString(RateFormat, culture);
-                lblScoreValue.Text = _profile.Score.ToString(CountFormat, culture);
+                errorDialog.Closed += HandleSessionExpiredDialogClosed;
             }
-        }
-
-        private void ApplyRelation()
-        {
-            bool isPlayer = !_profile.IsGuest;
-            bool isOther = isPlayer && !_profile.IsOwnProfile;
-            bool hasMatches = _profile.MatchesPlayed > 0;
-
-            // A guest has no profile of its own, so only its temporary name is shown (CU-27 FA-04).
-            // A profile without links leaves out its section (CU-27 FA-03).
-            lblGuestHasNoProfile.Visibility = VisibilityCommon.FromCondition(_profile.IsGuest);
-            lblRankName.Visibility = VisibilityCommon.FromCondition(isPlayer);
-            lblPublicTag.Visibility = VisibilityCommon.FromCondition(isPlayer);
-            lblBio.Visibility = VisibilityCommon.FromCondition(isPlayer);
-            lblSocialLinks.Visibility = VisibilityCommon.FromCondition(isPlayer && (_profile.SocialLinks.Count > 0));
-            lblMatchesPlayed.Visibility = VisibilityCommon.FromCondition(isPlayer && hasMatches);
-            lblNoMatchesYet.Visibility = VisibilityCommon.FromCondition(isPlayer && !hasMatches);
-            btnAddFriend.Visibility = VisibilityCommon.FromCondition(isOther && !_profile.IsFriend);
-            btnAddFriend.IsEnabled = !_profile.HasPendingRequest;
-            btnRemoveFriend.Visibility = VisibilityCommon.FromCondition(isOther && _profile.IsFriend);
-            btnEditProfile.Visibility = VisibilityCommon.FromCondition(_profile.IsOwnProfile);
-        }
-
-        private void OnAddFriendClick(object sender, RoutedEventArgs e)
-        {
-            // Once the server creates the request, the action stays disabled while it waits for an answer.
-            // This keeps a second request from being sent (CU-12 and its EX-07).
-            _profile.HasPendingRequest = true;
-            ApplyRelation();
-        }
-
-        private void OnRemoveFriendClick(object sender, RoutedEventArgs e)
-        {
-            GuiConfirmDialog confirmDialog = new GuiConfirmDialog(ConfirmDialogKind.RemoveFriend);
-            confirmDialog.Closed += OnRemoveFriendConfirmClosed;
-            ShowModal(confirmDialog);
-        }
-
-        private void OnRemoveFriendConfirmClosed(object sender, EventArgs e)
-        {
-            // Without the friendship, the profile offers a request again (CU-16 Post-3).
-            if (((GuiConfirmDialog)sender).IsConfirmed)
+            else
             {
-                _profile.IsFriend = false;
-                ApplyRelation();
+                errorDialog.Closed += HandleErrorDialogClosed;
             }
+
+            ShowModal(errorDialog);
         }
 
-        private void OnEditProfileClick(object sender, RoutedEventArgs e)
+        // A profile that could not be read has nothing to show, so the player goes back to the lobby (CU-27 EX-01, EX-02, EX-03).
+        private void HandleErrorDialogClosed(object sender, EventArgs e)
         {
-            GuiEditProfile editProfile = new GuiEditProfile();
+            Close();
+        }
+
+        // An expired session cannot stay in the lobby, so the lobby closes too (CU-27 EX-04).
+        private void HandleSessionExpiredDialogClosed(object sender, EventArgs e)
+        {
+            LeaveLobby();
+        }
+
+        private void HandleEditProfileClick(object sender, RoutedEventArgs e)
+        {
+            GuiEditProfile editProfile = new GuiEditProfile(_profile);
+            editProfile.Closed += HandleEditProfileClosed;
             ShowModal(editProfile);
         }
 
-        private void OnCloseClick(object sender, RoutedEventArgs e)
+        private void HandleEditProfileClosed(object sender, EventArgs e)
+        {
+            _viewModel.RefreshProfile();
+        }
+
+        private void HandleSocialLinkClick(object sender, RoutedEventArgs e)
+        {
+            _viewModel.OpenSocialLink((SocialLink)((FrameworkElement)sender).DataContext);
+        }
+
+        private void HandleCloseClick(object sender, RoutedEventArgs e)
         {
             Close();
         }

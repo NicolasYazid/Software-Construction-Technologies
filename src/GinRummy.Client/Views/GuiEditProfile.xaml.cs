@@ -1,10 +1,8 @@
 ﻿using System;
-using System.Collections.ObjectModel;
 using System.Windows;
-using System.Windows.Controls;
 
 using GinRummy.Client.Models;
-using GinRummy.Client.Services;
+using GinRummy.Client.ViewModels;
 using Microsoft.Win32;
 
 namespace GinRummy.Client.Views
@@ -15,186 +13,86 @@ namespace GinRummy.Client.Views
     /// </summary>
     public partial class GuiEditProfile : GuiModalBase
     {
-        private const int MaxBioLength = 500;
-        private const string MaxImageSizeText = "2 MB";
         private const string ImageFilter = "*.jpg;*.jpeg;*.png|*.jpg;*.jpeg;*.png";
-        private const string BioCounterKey = "EditProfile_LblBioCounter";
-        private const string ImageRequirementsKey = "EditProfile_LblImageRequirements";
-        private const string RequiredFieldKey = "Error_ValRequiredField";
 
-        private readonly ObservableCollection<SocialLinkDto> _socialLinks;
-        private SocialLinkDto _linkToRemove;
-        private SocialLinkDto _linkToReplace;
+        private readonly EditProfileViewModel _viewModel;
 
-        public GuiEditProfile()
+        public GuiEditProfile(PlayerProfile profile)
         {
             InitializeComponent();
-            SampleDataService dataService = new SampleDataService();
-            PlayerProfileDto profile = dataService.GetOwnProfile();
-            _socialLinks = new ObservableCollection<SocialLinkDto>(profile.SocialLinks);
-            lstSocialLinks.ItemsSource = _socialLinks;
-            cmbPlatform.ItemsSource = dataService.GetPlatforms();
-            cmbPlatform.SelectedIndex = 0;
-            txtUsername.Text = profile.Username;
-            txtBio.MaxLength = MaxBioLength;
-            txtBio.Text = profile.Bio;
-            RefreshFormattedText();
+            _viewModel = ((App)Application.Current).CreateEditProfileViewModel(profile);
+            _viewModel.SocialLinkRemovalRequested += HandleSocialLinkRemovalRequested;
+            _viewModel.ErrorDialogRequested += HandleErrorDialogRequested;
+            DataContext = _viewModel;
+            cmbSocialPlatformName.IsVisibleChanged += HandleSocialPlatformNameVisibleChanged;
         }
 
-        protected override void RefreshFormattedText()
+        private static string AccessToken
         {
-            if (lblBioCounter != null)
-            {
-                lblBioCounter.Text = Localization.Format(BioCounterKey, MaxBioLength - txtBio.Text.Length);
-                lblImageRequirements.Text = Localization.Format(ImageRequirementsKey, MaxImageSizeText);
-            }
+            get { return ((App)Application.Current).SignedInPlayer.AccessToken; }
         }
 
-        private void OnBioTextChanged(object sender, TextChangedEventArgs e)
+        private void HandleChangePhotoClick(object sender, RoutedEventArgs e)
         {
-            RefreshFormattedText();
-        }
-
-        private void OnChangePhotoClick(object sender, RoutedEventArgs e)
-        {
-            // The filter shows only the patterns because a filter description is visible text that the dictionary does not carry.
+            // The filter shows only the patterns because a filter description is visible text that the language resources do not carry.
             OpenFileDialog fileDialog = new OpenFileDialog();
             fileDialog.Filter = ImageFilter;
             if (fileDialog.ShowDialog(Window.GetWindow(this)) == true)
             {
-                ShowPicture(fileDialog.FileName);
+                _viewModel.ChangePicture(AccessToken, fileDialog.FileName);
             }
         }
 
-        private void OnRemovePhotoClick(object sender, RoutedEventArgs e)
+        private void HandleRemovePhotoClick(object sender, RoutedEventArgs e)
         {
-            // Without a picture the profile shows the default avatar again (CU-28 FA-03).
-            imgProfilePicture.Source = null;
+            _viewModel.RemovePicture(AccessToken);
         }
 
-        private void OnAddSocialLinkClick(object sender, RoutedEventArgs e)
+        private void HandleSaveClick(object sender, RoutedEventArgs e)
         {
-            lblPlatform.Visibility = Visibility.Visible;
-            btnAddSocialLink.Visibility = Visibility.Collapsed;
-            txtSocialUrl.Focus();
+            _viewModel.Save(AccessToken);
         }
 
-        private void OnUnlinkClick(object sender, RoutedEventArgs e)
+        private void HandleSocialPlatformNameVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
-            _linkToRemove = ((FrameworkElement)sender).DataContext as SocialLinkDto;
+            if (cmbSocialPlatformName.IsVisible)
+            {
+                cmbSocialPlatformName.Focus();
+            }
+        }
+
+        private void HandleSocialLinkRemovalRequested(object sender, EventArgs e)
+        {
             GuiConfirmDialog confirmDialog = new GuiConfirmDialog(ConfirmDialogKind.SocialLinkRemove);
-            confirmDialog.Closed += OnUnlinkConfirmClosed;
+            confirmDialog.Closed += HandleUnlinkConfirmClosed;
             ShowModal(confirmDialog);
         }
 
-        private void OnUnlinkConfirmClosed(object sender, EventArgs e)
+        private void HandleUnlinkConfirmClosed(object sender, EventArgs e)
         {
-            if (((GuiConfirmDialog)sender).IsConfirmed)
-            {
-                _socialLinks.Remove(_linkToRemove);
-            }
-
-            _linkToRemove = null;
+            _viewModel.CompleteSocialLinkRemoval(((GuiConfirmDialog)sender).IsConfirmed, AccessToken);
         }
 
-        private void OnSaveClick(object sender, RoutedEventArgs e)
+        private void HandleErrorDialogRequested(object sender, ErrorDialogKind kind)
         {
-            lblUsernameChanged.Visibility = Visibility.Collapsed;
-            bool isLinkPending = lblPlatform.Visibility == Visibility.Visible;
-            bool hasUsername = txtUsername.Text.Trim().Length > 0;
-            bool hasSocialUrl = txtSocialUrl.Text.Trim().Length > 0;
-            bool isComplete = hasUsername && (!isLinkPending || hasSocialUrl);
-            if (isComplete)
+            GuiErrorDialog errorDialog = new GuiErrorDialog(kind);
+            if (kind == ErrorDialogKind.SessionExpired)
             {
-                // Only the required fields are checked here because the server validates the rest (CU-29, CU-30, CU-31).
-                if (isLinkPending)
-                {
-                    SaveSocialLink();
-                }
+                errorDialog.Closed += HandleSessionExpiredDialogClosed;
+            }
 
-                HideError();
-                lblUsernameChanged.Visibility = Visibility.Visible;
-            }
-            else
-            {
-                ShowError(RequiredFieldKey);
-            }
+            ShowModal(errorDialog);
         }
 
-        private void OnCancelClick(object sender, RoutedEventArgs e)
+        // An expired session cannot stay in the lobby, so the lobby closes too.
+        private void HandleSessionExpiredDialogClosed(object sender, EventArgs e)
+        {
+            LeaveLobby();
+        }
+
+        private void HandleExitClick(object sender, RoutedEventArgs e)
         {
             Close();
-        }
-
-        private void SaveSocialLink()
-        {
-            string platformName = cmbPlatform.SelectedItem as string;
-            SocialLinkDto existing = FindSocialLink(platformName);
-
-            // A profile keeps one link per platform, so a second link replaces the first after confirmation (CU-31 FA-03).
-            if (existing == null)
-            {
-                AddSocialLink(platformName);
-            }
-            else
-            {
-                _linkToReplace = existing;
-                GuiConfirmDialog confirmDialog = new GuiConfirmDialog(ConfirmDialogKind.SocialLinkReplace);
-                confirmDialog.Closed += OnReplaceLinkConfirmClosed;
-                ShowModal(confirmDialog);
-            }
-        }
-
-        private void OnReplaceLinkConfirmClosed(object sender, EventArgs e)
-        {
-            if (((GuiConfirmDialog)sender).IsConfirmed)
-            {
-                _socialLinks.Remove(_linkToReplace);
-                AddSocialLink(_linkToReplace.PlatformName);
-            }
-
-            _linkToReplace = null;
-        }
-
-        private void AddSocialLink(string platformName)
-        {
-            SocialLinkDto link = new SocialLinkDto();
-            link.PlatformName = platformName;
-            link.Url = txtSocialUrl.Text.Trim();
-            _socialLinks.Add(link);
-            txtSocialUrl.Clear();
-            lblPlatform.Visibility = Visibility.Collapsed;
-            btnAddSocialLink.Visibility = Visibility.Visible;
-        }
-
-        private SocialLinkDto FindSocialLink(string platformName)
-        {
-            SocialLinkDto found = null;
-            foreach (SocialLinkDto link in _socialLinks)
-            {
-                if (string.Equals(link.PlatformName, platformName, StringComparison.Ordinal))
-                {
-                    found = link;
-                }
-            }
-
-            return found;
-        }
-
-        private void ShowPicture(string path)
-        {
-            // TODO: pendiente migrar a WCF. The picture stays unchanged until the server exposes the CU-28 service.
-        }
-
-        private void ShowError(string messageKey)
-        {
-            lblErrorMessage.Text = Localization.GetText(messageKey);
-            lblErrorMessage.Visibility = Visibility.Visible;
-        }
-
-        private void HideError()
-        {
-            lblErrorMessage.Visibility = Visibility.Collapsed;
         }
     }
 }

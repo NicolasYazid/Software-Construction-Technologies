@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:GinRummy.Client.Views"
         xmlns:ctl="clr-namespace:GinRummy.Client.Controls"
-        Title="{Binding [Shared_AppTitle], Source={StaticResource Loc}}"
+        Title="{Binding [Shared_AppTitle], Source={StaticResource PrvLocalization}}"
         SizeToContent="WidthAndHeight"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen"
@@ -11,13 +11,8 @@
         TextOptions.TextFormattingMode="Display">
     <Grid Width="1460" Height="775" Background="{StaticResource BrsMenuRoot}">
 
-        <!-- Same paint as the side panel of the other screens, with the greens of the menu.
-             It reaches less far into the field than the panel does, so the spiral comes out
-             larger than the window and only its centre is seen, which is what gives the menu
-             a background and not a picture. The resolution is the one that keeps the blocks
-             measuring the same as on the panel: both come out at about three pixels of screen.
-             The paint covers the whole window, so the background of the grid is only seen
-             while the first frame is being drawn. -->
+        <!-- The paint reaches less far into the field than on the panel, so only the centre of the spiral shows as a background.
+             The resolution keeps the blocks the same size as on the panel. -->
         <ctl:PaintedBackground BlockResolution="250" PatternScale="1.45"
                                 DeepColour="{StaticResource ClrMenuLiquidDeep}"
                                 MidColour="{StaticResource ClrMenuLiquidMid}"
@@ -28,11 +23,7 @@
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <!-- It spans both rows so that it is centred on the whole window and not on the gap
-                 the bar leaves above it, which is what pushed it up. The top and bottom margins
-                 are equal, so the centre of both rows is the centre of the window. At this size
-                 it does not reach the bar; the usable width is the other limit, because above
-                 about 190 it touches the side margins. -->
+            <!-- It spans both rows so it is centred on the whole window and not on the gap the bar leaves above it. -->
             <ctl:BrandMark Grid.Row="0" Grid.RowSpan="2" MarkFontSize="175"
                               MarkForeground="{StaticResource BrsMenuLight}"
                               Effect="{StaticResource EfxTextShadow}"
@@ -44,24 +35,6 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-
-                <ctl:PixelSurface Grid.Column="0" Style="{StaticResource StyMenuChip}"
-                                     HorizontalAlignment="Left" VerticalAlignment="Center" Width="165">
-                    <StackPanel>
-                        <TextBlock x:Name="lblSettings" Style="{StaticResource StyMenuChipCaption}"
-                                   Text="{Binding [MainMenu_LblSettings], Source={StaticResource Loc},
-                                          Converter={StaticResource CnvUpperCase}}" />
-                        <!-- It opens the same settings as the gear of the lobby, which belong to an
-                             account. The menu is only on screen while nobody is signed in, because
-                             a signed-in player stands in the lobby in its place, so the button
-                             stays unavailable here; the language has its own selector beside it. -->
-                        <Button x:Name="btnSettings" Style="{StaticResource StyMenuChipButton}" Margin="0,8,0,0"
-                                IsEnabled="False"
-                                Click="OnSettingsClick">
-                            <Image Source="{StaticResource IcoGear}" Width="22" Height="22" />
-                        </Button>
-                    </StackPanel>
-                </ctl:PixelSurface>
 
                 <ctl:PixelSurface Grid.Column="1" Style="{StaticResource StyMenuBar}"
                                      HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -75,21 +48,21 @@
                             <Button Grid.Column="0" x:Name="btnCreateAccount"
                                     Background="{StaticResource BrsMenuAction}"
                                     Style="{StaticResource StyMenuButton}" Margin="6,0,6,0"
-                                    Content="{Binding [Shared_BtnCreateAccount], Source={StaticResource Loc},
+                                    Content="{Binding [Shared_BtnCreateAccount], Source={StaticResource PrvLocalization},
                                               Converter={StaticResource CnvUpperCase}}"
-                                    Click="OnCreateAccountClick" />
+                                    Click="HandleCreateAccountClick" />
                             <Button Grid.Column="1" x:Name="btnLogIn"
                                     Background="{StaticResource BrsMenuAccent}"
                                     Style="{StaticResource StyMenuPrimaryButton}" Margin="6,0,6,0"
-                                    Content="{Binding [Shared_BtnLogIn], Source={StaticResource Loc},
+                                    Content="{Binding [Shared_BtnLogIn], Source={StaticResource PrvLocalization},
                                               Converter={StaticResource CnvUpperCase}}"
-                                    Click="OnLogInClick" />
+                                    Click="HandleLogInClick" />
                             <Button Grid.Column="2" x:Name="btnPlayAsGuest"
                                     Background="{StaticResource BrsMenuEarth}"
                                     Style="{StaticResource StyMenuButton}" Margin="6,0,6,0"
-                                    Content="{Binding [MainMenu_BtnPlayAsGuest], Source={StaticResource Loc},
+                                    Content="{Binding [MainMenu_BtnPlayAsGuest], Source={StaticResource PrvLocalization},
                                               Converter={StaticResource CnvUpperCase}}"
-                                    Click="OnPlayAsGuestClick" />
+                                    Click="HandlePlayAsGuestClick" />
                         </Grid>
                         <Grid HorizontalAlignment="Center" Margin="0,14,0,0">
                             <Grid.ColumnDefinitions>
@@ -99,15 +72,15 @@
                             <Button Grid.Column="0" x:Name="btnHowToPlay"
                                     Background="{StaticResource BrsMenuNeutral}"
                                     Style="{StaticResource StyMenuSmallButton}" Margin="6,0,6,0"
-                                    Content="{Binding [Shared_BtnHowToPlay], Source={StaticResource Loc},
+                                    Content="{Binding [Shared_BtnHowToPlay], Source={StaticResource PrvLocalization},
                                               Converter={StaticResource CnvUpperCase}}"
-                                    Click="OnHowToPlayClick" />
+                                    Click="HandleHowToPlayClick" />
                             <Button Grid.Column="1" x:Name="btnExit"
                                     Background="{StaticResource BrsMenuWarn}"
                                     Style="{StaticResource StyMenuSmallAltButton}" Margin="6,0,6,0"
-                                    Content="{Binding [MainMenu_BtnExit], Source={StaticResource Loc},
+                                    Content="{Binding [MainMenu_BtnExit], Source={StaticResource PrvLocalization},
                                               Converter={StaticResource CnvUpperCase}}"
-                                    Click="OnExitClick" />
+                                    Click="HandleExitClick" />
                         </Grid>
                     </StackPanel>
                 </ctl:PixelSurface>
@@ -116,12 +89,12 @@
                                      HorizontalAlignment="Right" VerticalAlignment="Center" Width="165">
                     <StackPanel>
                         <TextBlock x:Name="lblLanguage" Style="{StaticResource StyMenuChipCaption}"
-                                   Text="{Binding [MainMenu_LblLanguage], Source={StaticResource Loc},
+                                   Text="{Binding [MainMenu_LblLanguage], Source={StaticResource PrvLocalization},
                                           Converter={StaticResource CnvUpperCase}}" />
                         <ComboBox x:Name="cmbLanguage" Style="{StaticResource StyMenuLanguageBox}" Margin="0,8,0,0"
                                   Tag="{StaticResource IcoGlobe}"
-                                  ItemsSource="{Binding AvailableCultures, Source={StaticResource Loc}}"
-                                  SelectedItem="{Binding SelectedCulture, Source={StaticResource Loc}, Mode=TwoWay}"
+                                  ItemsSource="{Binding AvailableCultures, Source={StaticResource PrvLocalization}}"
+                                  SelectedItem="{Binding SelectedCulture, Source={StaticResource PrvLocalization}, Mode=TwoWay}"
                                   IsEditable="False">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate>

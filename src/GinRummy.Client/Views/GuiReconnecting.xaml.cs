@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Windows;
-using System.Windows.Threading;
+
+using GinRummy.Client.ViewModels;
 
 namespace GinRummy.Client.Views
 {
@@ -10,57 +11,49 @@ namespace GinRummy.Client.Views
     /// </summary>
     public partial class GuiReconnecting : GuiModalBase
     {
-        // The length of the reconnection window is still an open decision of the team.
-        // This value only drives the countdown until the server supplies the real one.
-        private const int ReconnectionWindowSeconds = 60;
-        private const int TimerIntervalSeconds = 1;
-        private const string TimeRemainingKey = "Reconnecting_LblTimeRemaining";
+        private readonly ReconnectingViewModel _viewModel;
 
-        private readonly DispatcherTimer _countdownTimer;
-        private TimeSpan _remainingTime;
-
-        public GuiReconnecting()
+        public GuiReconnecting(Func<bool> tryReconnect)
         {
             InitializeComponent();
-            _remainingTime = TimeSpan.FromSeconds(ReconnectionWindowSeconds);
-            _countdownTimer = new DispatcherTimer();
-            _countdownTimer.Interval = TimeSpan.FromSeconds(TimerIntervalSeconds);
-            _countdownTimer.Tick += OnCountdownTick;
-            _countdownTimer.Start();
-            Closed += OnScreenClosed;
-            RefreshFormattedText();
+            _viewModel = ((App)Application.Current).CreateReconnectingViewModel(tryReconnect);
+            _viewModel.Reconnected += HandleReconnected;
+            _viewModel.GaveUp += HandleGaveUp;
+            DataContext = _viewModel;
+            Loaded += HandleScreenLoaded;
+            Closed += HandleScreenClosed;
         }
 
-        protected override void RefreshFormattedText()
+        public bool IsReconnected { get; private set; }
+
+        private void HandleScreenLoaded(object sender, RoutedEventArgs e)
         {
-            if (lblTimeRemaining != null)
-            {
-                lblTimeRemaining.Text = Localization.Format(
-                    TimeRemainingKey,
-                    DurationCommon.ToClock(_remainingTime, Localization.CurrentCulture));
-            }
+            _viewModel.Start();
         }
 
-        private void OnCountdownTick(object sender, EventArgs e)
+        private void HandleReconnected(object sender, EventArgs e)
         {
-            if (_remainingTime > TimeSpan.Zero)
-            {
-                _remainingTime = _remainingTime.Subtract(TimeSpan.FromSeconds(TimerIntervalSeconds));
-            }
-
-            RefreshFormattedText();
+            IsReconnected = true;
+            Close();
         }
 
-        private void OnCancelClick(object sender, RoutedEventArgs e)
+        private void HandleGaveUp(object sender, EventArgs e)
         {
             Close();
         }
 
-        private void OnScreenClosed(object sender, EventArgs e)
+        private void HandleCancelClick(object sender, RoutedEventArgs e)
         {
-            _countdownTimer.Stop();
-            _countdownTimer.Tick -= OnCountdownTick;
-            Closed -= OnScreenClosed;
+            Close();
+        }
+
+        private void HandleScreenClosed(object sender, EventArgs e)
+        {
+            _viewModel.Stop();
+            _viewModel.Reconnected -= HandleReconnected;
+            _viewModel.GaveUp -= HandleGaveUp;
+            Loaded -= HandleScreenLoaded;
+            Closed -= HandleScreenClosed;
         }
     }
 }

@@ -5,14 +5,10 @@
         xmlns:ctl="clr-namespace:GinRummy.Client.Controls"
         UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display">
-    <!-- The height is not stated: the window declares SizeToContent, so letting the grid grow
-         with the card is what keeps the last button inside it whatever the size of the text. -->
+    <!-- The height is not stated so the window, which sizes to its content, keeps the last button inside whatever the text. -->
     <Grid Width="938" Background="{StaticResource BrsPageBackground}">
 
-        <!-- The panel stretches to the height of the card instead of being measured on its own.
-             The paint sits inside a canvas, which never reports the size of its children: the
-             surface of the paint reports the size of its own bitmap, and left free that measure
-             was what stretched the window far past the content. -->
+        <!-- The paint sits in a canvas because, left free, the size of its bitmap stretched the window far past the content. -->
         <Grid HorizontalAlignment="Right" Width="465" ClipToBounds="True">
             <Canvas>
                 <ctl:PaintedBackground Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Canvas}}"
@@ -33,20 +29,23 @@
             <StackPanel>
 
                 <TextBlock x:Name="lblTitle" Style="{StaticResource StyCardTitle}"
-                           Text="{Binding [SignUp_LblTitle], Source={StaticResource Loc}, Converter={StaticResource CnvUpperCase}}" />
+                           Text="{Binding [SignUp_LblTitle], Source={StaticResource PrvLocalization},
+                                  Converter={StaticResource CnvUpperCase}}" />
                 <TextBlock x:Name="lblSubtitle" Style="{StaticResource StyCardSubtitle}" Margin="0,10,0,0"
-                           Text="{Binding [SignUp_LblSubtitle], Source={StaticResource Loc}}" />
+                           Text="{Binding [SignUp_LblSubtitle], Source={StaticResource PrvLocalization}}" />
 
                 <TextBlock x:Name="lblEmail" Style="{StaticResource StyFieldLabel}" Margin="0,12,0,8"
-                           Text="{Binding [SignUp_LblEmail], Source={StaticResource Loc}, Converter={StaticResource CnvUpperCase}}" />
+                           Text="{Binding [SignUp_LblEmail], Source={StaticResource PrvLocalization},
+                                  Converter={StaticResource CnvUpperCase}}" />
                 <ctl:PixelBorder Style="{StaticResource StyFieldShell}" Width="402" HorizontalAlignment="Left">
                     <DockPanel LastChildFill="True">
                         <Image Source="{StaticResource IcoMail}" Width="19" Height="19"
                                VerticalAlignment="Center" Margin="0,0,12,0" />
                         <Grid>
-                            <TextBox x:Name="txtEmail" Style="{StaticResource StyFieldInput}" MaxLength="254" />
+                            <TextBox x:Name="txtEmail" Style="{StaticResource StyFieldInput}" MaxLength="{Binding EmailMaxLength, Mode=OneTime}"
+                                     Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" />
                             <TextBlock Style="{StaticResource StyFieldPlaceholder}"
-                                       Text="{Binding [SignUp_TxtEmailPlaceholder], Source={StaticResource Loc}}"
+                                       Text="{Binding [SignUp_TxtEmailPlaceholder], Source={StaticResource PrvLocalization}}"
                                        Visibility="{Binding Text, ElementName=txtEmail,
                                                     Converter={StaticResource CnvEmptyTextToVisibility}}" />
                         </Grid>
@@ -54,15 +53,17 @@
                 </ctl:PixelBorder>
 
                 <TextBlock x:Name="lblUsername" Style="{StaticResource StyFieldLabel}" Margin="0,12,0,8"
-                           Text="{Binding [SignUp_LblUsername], Source={StaticResource Loc}, Converter={StaticResource CnvUpperCase}}" />
+                           Text="{Binding [SignUp_LblUsername], Source={StaticResource PrvLocalization},
+                                  Converter={StaticResource CnvUpperCase}}" />
                 <ctl:PixelBorder Style="{StaticResource StyFieldShell}" Width="402" HorizontalAlignment="Left">
                     <DockPanel LastChildFill="True">
                         <Image Source="{StaticResource IcoUser}" Width="19" Height="19"
                                VerticalAlignment="Center" Margin="0,0,12,0" />
                         <Grid>
-                            <TextBox x:Name="txtUsername" Style="{StaticResource StyFieldInput}" MaxLength="20" />
+                            <TextBox x:Name="txtUsername" Style="{StaticResource StyFieldInput}" MaxLength="{Binding UsernameMaxLength, Mode=OneTime}"
+                                     Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" />
                             <TextBlock Style="{StaticResource StyFieldPlaceholder}"
-                                       Text="{Binding [SignUp_TxtUsernamePlaceholder], Source={StaticResource Loc}}"
+                                       Text="{Binding [SignUp_TxtUsernamePlaceholder], Source={StaticResource PrvLocalization}}"
                                        Visibility="{Binding Text, ElementName=txtUsername,
                                                     Converter={StaticResource CnvEmptyTextToVisibility}}" />
                         </Grid>
@@ -70,7 +71,8 @@
                 </ctl:PixelBorder>
 
                 <TextBlock x:Name="lblPassword" Style="{StaticResource StyFieldLabel}" Margin="0,12,0,8"
-                           Text="{Binding [SignUp_LblPassword], Source={StaticResource Loc}, Converter={StaticResource CnvUpperCase}}" />
+                           Text="{Binding [SignUp_LblPassword], Source={StaticResource PrvLocalization},
+                                  Converter={StaticResource CnvUpperCase}}" />
                 <ctl:PixelBorder Style="{StaticResource StyFieldShell}" Width="402" HorizontalAlignment="Left">
                     <DockPanel LastChildFill="True">
                         <Image Source="{StaticResource IcoLock}" Width="19" Height="19"
@@ -78,20 +80,21 @@
                         <Button x:Name="btnTogglePassword" DockPanel.Dock="Right"
                                 Style="{StaticResource StyIconButton}"
                                 VerticalAlignment="Center" Margin="12,0,0,0"
-                                ToolTip="{Binding [Shared_TipTogglePassword], Source={StaticResource Loc}}"
-                                Click="OnTogglePasswordClick">
+                                ToolTip="{Binding [Shared_TipTogglePassword], Source={StaticResource PrvLocalization}}"
+                                Click="HandleTogglePasswordClick">
                             <Image Source="{StaticResource IcoEye}" Width="19" Height="19" />
                         </Button>
                         <Grid>
-                            <PasswordBox x:Name="pwdPassword" Style="{StaticResource StyFieldPassword}" MaxLength="64" />
-                            <TextBox x:Name="txtPasswordShown" Style="{StaticResource StyFieldInput}" MaxLength="64"
-                                     Visibility="Collapsed" />
+                            <PasswordBox x:Name="pwdPassword" Style="{StaticResource StyFieldPassword}" MaxLength="{Binding PasswordMaxLength, Mode=OneTime}"
+                                         ctl:PasswordBindingCommon.BoundPassword="{Binding Password}" />
+                            <TextBox x:Name="txtPasswordShown" Style="{StaticResource StyFieldInput}" MaxLength="{Binding PasswordMaxLength, Mode=OneTime}"
+                                     Visibility="Collapsed" Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}" />
                         </Grid>
                     </DockPanel>
                 </ctl:PixelBorder>
 
                 <TextBlock x:Name="lblConfirmPassword" Style="{StaticResource StyFieldLabel}" Margin="0,12,0,8"
-                           Text="{Binding [SignUp_LblConfirmPassword], Source={StaticResource Loc},
+                           Text="{Binding [SignUp_LblConfirmPassword], Source={StaticResource PrvLocalization},
                                   Converter={StaticResource CnvUpperCase}}" />
                 <ctl:PixelBorder Style="{StaticResource StyFieldShell}" Width="402" HorizontalAlignment="Left">
                     <DockPanel LastChildFill="True">
@@ -100,48 +103,62 @@
                         <Button x:Name="btnToggleConfirmPassword" DockPanel.Dock="Right"
                                 Style="{StaticResource StyIconButton}"
                                 VerticalAlignment="Center" Margin="12,0,0,0"
-                                ToolTip="{Binding [Shared_TipTogglePassword], Source={StaticResource Loc}}"
-                                Click="OnToggleConfirmPasswordClick">
+                                ToolTip="{Binding [Shared_TipTogglePassword], Source={StaticResource PrvLocalization}}"
+                                Click="HandleToggleConfirmPasswordClick">
                             <Image Source="{StaticResource IcoEye}" Width="19" Height="19" />
                         </Button>
                         <Grid>
-                            <PasswordBox x:Name="pwdConfirmPassword" Style="{StaticResource StyFieldPassword}" MaxLength="64" />
-                            <TextBox x:Name="txtConfirmPasswordShown" Style="{StaticResource StyFieldInput}" MaxLength="64"
-                                     Visibility="Collapsed" />
+                            <PasswordBox x:Name="pwdConfirmPassword" Style="{StaticResource StyFieldPassword}" MaxLength="{Binding PasswordMaxLength, Mode=OneTime}"
+                                         ctl:PasswordBindingCommon.BoundPassword="{Binding ConfirmPassword}" />
+                            <TextBox x:Name="txtConfirmPasswordShown" Style="{StaticResource StyFieldInput}" MaxLength="{Binding PasswordMaxLength, Mode=OneTime}"
+                                     Visibility="Collapsed" Text="{Binding ConfirmPassword, UpdateSourceTrigger=PropertyChanged}" />
                         </Grid>
                     </DockPanel>
                 </ctl:PixelBorder>
 
                 <TextBlock x:Name="lblErrorMessage" Style="{StaticResource StyCardError}"
-                           Width="402" HorizontalAlignment="Left" Margin="0,12,0,0" />
+                           Width="402" HorizontalAlignment="Left" Margin="0,12,0,0"
+                           Visibility="{Binding HasErrorMessage, Converter={StaticResource CnvBooleanToVisibility}}">
+                    <TextBlock.Text>
+                        <MultiBinding Converter="{StaticResource CnvResourceText}">
+                            <Binding Path="ErrorMessageKey" />
+                            <Binding Path="CurrentCulture" Source="{StaticResource PrvLocalization}" />
+                            <Binding Path="ErrorMessageArgument" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
                 <TextBlock x:Name="lblGuestSessionNotKept" Style="{StaticResource StyCardNotice}"
                            Width="402" HorizontalAlignment="Left" Margin="0,12,0,0"
-                           Text="{Binding [SignUp_GuestSessionNotKept], Source={StaticResource Loc}}" />
+                           Visibility="{Binding IsGuestSessionNoticeShown, Converter={StaticResource CnvBooleanToVisibility}}"
+                           Text="{Binding [SignUp_GuestSessionNotKept], Source={StaticResource PrvLocalization}}" />
+                <!-- This notice stays collapsed because the call to the server runs on the interface thread, which cannot draw it. -->
                 <TextBlock x:Name="lblCreatingAccount" Style="{StaticResource StyCardNotice}"
-                           Width="402" HorizontalAlignment="Left" Margin="0,12,0,0"
-                           Text="{Binding [SignUp_LblCreatingAccount], Source={StaticResource Loc}}" />
+                           Width="402" HorizontalAlignment="Left" Margin="0,12,0,0" Visibility="Collapsed"
+                           Text="{Binding [SignUp_LblCreatingAccount], Source={StaticResource PrvLocalization}}" />
 
                 <StackPanel Margin="0,10,0,0">
                     <TextBlock x:Name="lblReqMinLength" Style="{StaticResource StyCardNotice}"
                                Visibility="Visible" Width="402" HorizontalAlignment="Left"
-                               Text="{Binding [SignUp_LblReqMinLength], Source={StaticResource Loc}}" />
+                               Text="{Binding [SignUp_LblReqMinLength], Source={StaticResource PrvLocalization}}" />
                     <TextBlock x:Name="lblReqLetter" Style="{StaticResource StyCardNotice}"
                                Visibility="Visible" Width="402" HorizontalAlignment="Left"
-                               Text="{Binding [SignUp_LblReqLetter], Source={StaticResource Loc}}" />
+                               Text="{Binding [SignUp_LblReqLetter], Source={StaticResource PrvLocalization}}" />
                     <TextBlock x:Name="lblReqNumber" Style="{StaticResource StyCardNotice}"
                                Visibility="Visible" Width="402" HorizontalAlignment="Left"
-                               Text="{Binding [SignUp_LblReqNumber], Source={StaticResource Loc}}" />
+                               Text="{Binding [SignUp_LblReqNumber], Source={StaticResource PrvLocalization}}" />
                 </StackPanel>
 
                 <Button x:Name="btnCreateAccount" Style="{StaticResource StyCardPrimaryButton}"
-                        Width="402" HorizontalAlignment="Left" Margin="0,14,0,0"
-                        Content="{Binding [Shared_BtnCreateAccount], Source={StaticResource Loc}, Converter={StaticResource CnvUpperCase}}"
-                        Click="OnCreateAccountClick" />
+                        Width="402" HorizontalAlignment="Left" Margin="0,14,0,0" IsDefault="True"
+                        Content="{Binding [Shared_BtnCreateAccount], Source={StaticResource PrvLocalization},
+                                  Converter={StaticResource CnvUpperCase}}"
+                        Command="{Binding CreateAccountCommand}" />
 
                 <Button x:Name="btnCancel" Style="{StaticResource StyCardTextButton}"
                         Width="402" HorizontalAlignment="Left" Margin="0,14,0,0"
-                        Content="{Binding [Shared_BtnCancel], Source={StaticResource Loc}, Converter={StaticResource CnvUpperCase}}"
-                        Click="OnCancelClick" />
+                        Content="{Binding [Shared_BtnCancel], Source={StaticResource PrvLocalization},
+                                  Converter={StaticResource CnvUpperCase}}"
+                        Click="HandleCancelClick" />
 
             </StackPanel>
         </Border>

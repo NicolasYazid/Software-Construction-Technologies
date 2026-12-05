@@ -1,5 +1,8 @@
 ﻿using System.Windows;
 
+using GinRummy.Client.Models;
+using GinRummy.Client.ViewModels;
+
 namespace GinRummy.Client.Views
 {
     /// <summary>
@@ -7,19 +10,19 @@ namespace GinRummy.Client.Views
     /// </summary>
     public partial class GuiAccountBanned : GuiModalBase
     {
-        public GuiAccountBanned(string reasonName)
+        public GuiAccountBanned(AccountRestriction restriction)
         {
             InitializeComponent();
-            lblReasonBan.Text = reasonName;
+            DataContext = ((App)Application.Current).CreateAccountBannedViewModel(restriction.ReasonKey, restriction.MessageKey);
         }
 
-        private void OnLogOutClick(object sender, RoutedEventArgs e)
+        private void HandleLogOutClick(object sender, RoutedEventArgs e)
         {
             // Leaving only closes the screen because a banned account never gets a session to end (CU-02 EX-05).
             Close();
         }
 
-        private void OnTermsOfServiceClick(object sender, RoutedEventArgs e)
+        private void HandleTermsOfServiceClick(object sender, RoutedEventArgs e)
         {
             GuiTermsOfService termsOfService = new GuiTermsOfService();
             ShowModal(termsOfService);

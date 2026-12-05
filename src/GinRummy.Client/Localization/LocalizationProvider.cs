@@ -1,14 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Globalization;
 using System.Resources;
 using System.Threading;
 
+using GinRummy.Client.Mvvm;
+
 namespace GinRummy.Client.Localization
 {
     // It notifies the interface when the culture changes so that every binding refreshes its text without reopening any window.
-    public sealed class LocalizationProvider : INotifyPropertyChanged
+    public sealed class LocalizationProvider : ViewModelBase
     {
         public const string DefaultCultureCode = "es-MX";
 
@@ -16,11 +17,9 @@ namespace GinRummy.Client.Localization
 
         private const string ResourceBaseName = "GinRummy.Client.Resources.Strings";
         private const string IndexerPropertyName = "Item[]";
-        private const string CurrentCulturePropertyName = "CurrentCulture";
-        private const string SelectedCulturePropertyName = "SelectedCulture";
         private const int DefaultCultureIndex = 0;
 
-        private static readonly LocalizationProvider _singleInstance = new LocalizationProvider();
+        private static readonly LocalizationProvider s_singleInstance = new LocalizationProvider();
 
         private readonly ResourceManager _resourceManager;
         private readonly List<CultureOption> _availableCultures;
@@ -39,11 +38,9 @@ namespace GinRummy.Client.Localization
             _selectedCulture = _availableCultures[DefaultCultureIndex];
         }
 
-        public event PropertyChangedEventHandler PropertyChanged;
-
         public static LocalizationProvider Instance
         {
-            get { return _singleInstance; }
+            get { return s_singleInstance; }
         }
 
         public string this[string resourceKey]
@@ -73,19 +70,20 @@ namespace GinRummy.Client.Localization
             }
         }
 
+        // A language the client has no texts for falls back to the default one, so the selector always shows the active language.
         public void SetCulture(string cultureCode)
         {
-            CultureInfo culture = CultureInfo.GetCultureInfo(cultureCode);
+            _selectedCulture = FindOption(cultureCode);
+            CultureInfo culture = CultureInfo.GetCultureInfo(_selectedCulture.Code);
             _currentCulture = culture;
             Thread.CurrentThread.CurrentCulture = culture;
             Thread.CurrentThread.CurrentUICulture = culture;
             CultureInfo.DefaultThreadCurrentCulture = culture;
             CultureInfo.DefaultThreadCurrentUICulture = culture;
-            _selectedCulture = FindOption(cultureCode);
             _resourceManager.ReleaseAllResources();
-            RaisePropertyChanged(IndexerPropertyName);
-            RaisePropertyChanged(CurrentCulturePropertyName);
-            RaisePropertyChanged(SelectedCulturePropertyName);
+            OnPropertyChanged(IndexerPropertyName);
+            OnPropertyChanged(nameof(CurrentCulture));
+            OnPropertyChanged(nameof(SelectedCulture));
         }
 
         public string GetText(string resourceKey)
@@ -121,15 +119,6 @@ namespace GinRummy.Client.Localization
             }
 
             return foundOption;
-        }
-
-        private void RaisePropertyChanged(string propertyName)
-        {
-            PropertyChangedEventHandler handler = PropertyChanged;
-            if (handler != null)
-            {
-                handler(this, new PropertyChangedEventArgs(propertyName));
-            }
         }
     }
 }

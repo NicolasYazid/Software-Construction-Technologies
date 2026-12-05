@@ -18,10 +18,10 @@ namespace GinRummy.Client.Controls
                 "IsInset",
                 typeof(bool),
                 typeof(OverlayInsetCommon),
-                new PropertyMetadata(false, OnIsInsetChanged));
+                new PropertyMetadata(false, HandleIsInsetChanged));
 
-        // A static class has no instance state, so each list stores its own handler to be able to unsubscribe it later.
-        private static readonly DependencyProperty LayoutHandlerProperty =
+        // Each list keeps the handler it subscribed, so turning the inset off and on again never leaves two handlers measuring it.
+        private static readonly DependencyProperty s_layoutHandlerProperty =
             DependencyProperty.RegisterAttached(
                 "LayoutHandler",
                 typeof(EventHandler),
@@ -50,22 +50,22 @@ namespace GinRummy.Client.Controls
             }
         }
 
-        private static void OnIsInsetChanged(DependencyObject element, DependencyPropertyChangedEventArgs e)
+        private static void HandleIsInsetChanged(DependencyObject element, DependencyPropertyChangedEventArgs e)
         {
             Control list = element as Control;
             if (list != null)
             {
-                EventHandler handler = (EventHandler)list.GetValue(LayoutHandlerProperty);
+                EventHandler handler = (EventHandler)list.GetValue(s_layoutHandlerProperty);
                 if (handler != null)
                 {
                     list.LayoutUpdated -= handler;
-                    list.ClearValue(LayoutHandlerProperty);
+                    list.ClearValue(s_layoutHandlerProperty);
                 }
 
                 if ((bool)e.NewValue)
                 {
                     handler = (sender, args) => ApplyInset(list);
-                    list.SetValue(LayoutHandlerProperty, handler);
+                    list.SetValue(s_layoutHandlerProperty, handler);
                     list.LayoutUpdated += handler;
                 }
             }
@@ -90,8 +90,8 @@ namespace GinRummy.Client.Controls
                         Rect bounds = BoundsIn(card, parent);
                         double cardTop = bounds.Top - card.Margin.Top;
                         double cardBottom = bounds.Bottom + card.Margin.Bottom;
-                        bool isOverlappingList = (cardBottom > listBounds.Top) && (cardTop < listBounds.Bottom);
-                        bool isAbove = (bounds.Top + (bounds.Height * Half)) < listMiddle;
+                        bool isOverlappingList = IsOverlapping(cardTop, cardBottom, listBounds);
+                        bool isAbove = IsAbove(bounds, listMiddle);
                         if (isOverlappingList && isAbove)
                         {
                             top = Math.Max(top, cardBottom - listBounds.Top);
@@ -107,9 +107,21 @@ namespace GinRummy.Client.Controls
             }
         }
 
+        private static bool IsOverlapping(double cardTop, double cardBottom, Rect listBounds)
+        {
+            return (cardBottom > listBounds.Top) && (cardTop < listBounds.Bottom) ? true : false;
+        }
+
+        private static bool IsAbove(Rect cardBounds, double listMiddle)
+        {
+            return (cardBounds.Top + (cardBounds.Height * Half)) < listMiddle ? true : false;
+        }
+
         private static bool IsFloatingCard(FrameworkElement card, Control list)
         {
-            return (card != null) && !ReferenceEquals(card, list) && card.IsVisible;
+            bool isOtherCard = (card != null) && !ReferenceEquals(card, list) ? true : false;
+
+            return isOtherCard && card.IsVisible ? true : false;
         }
 
         // The padding is written only when it changes, because each write triggers a new layout pass that runs this measurement again.
@@ -117,7 +129,9 @@ namespace GinRummy.Client.Controls
         {
             Thickness current = list.Padding;
             bool hasChanged = (Math.Abs(current.Top - top) > Tolerance)
-                || (Math.Abs(current.Bottom - bottom) > Tolerance);
+                || (Math.Abs(current.Bottom - bottom) > Tolerance)
+                ? true
+                : false;
             if (hasChanged)
             {
                 list.Padding = new Thickness(current.Left, top, current.Right, bottom);

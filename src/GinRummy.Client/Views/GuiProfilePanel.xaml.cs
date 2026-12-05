@@ -1,158 +1,158 @@
 ﻿using System;
-using System.Collections.ObjectModel;
 using System.Windows;
+using System.Windows.Controls;
 
+using GinRummy.Client.Localization;
 using GinRummy.Client.Models;
-using GinRummy.Client.Services;
+using GinRummy.Client.ViewModels;
 
 namespace GinRummy.Client.Views
 {
     /// <summary>
     /// Profile panel (P14). Holds the settings of the account: the change of email of CU-07
     /// and of password of CU-06, the second factor of CU-04 and CU-05, the language of CU-20
-    /// and the closing of the session of CU-03.
+    /// and the closing of the session of CU-03. Without a session it only holds the language.
     /// </summary>
     public partial class GuiProfilePanel : GuiModalBase
     {
         private const int PasswordMaskLength = 10;
         private const char PasswordMaskFiller = 'x';
 
-        private readonly ObservableCollection<LinkedAccountDto> _linkedAccounts;
-        private string _pendingEmail;
+        private readonly ProfilePanelViewModel _viewModel;
 
-        public GuiProfilePanel()
+        public GuiProfilePanel(PlayerProfile ownProfile)
         {
             InitializeComponent();
-            SampleDataService dataService = new SampleDataService();
-            AccountSettingsDto settings = dataService.GetAccountSettings();
-            lblEmailAddress.Text = settings.Email;
+            _viewModel = ((App)Application.Current).CreateProfilePanelViewModel();
+            _viewModel.EmailVerificationRequested += HandleEmailVerificationRequested;
+            _viewModel.TwoStepEnableRequested += HandleTwoStepEnableRequested;
+            _viewModel.TwoStepDisableRequested += HandleTwoStepDisableRequested;
+            _viewModel.ErrorDialogRequested += HandleErrorDialogRequested;
+            _viewModel.ChatFilterChanged += HandleChatFilterChanged;
+            DataContext = _viewModel;
+            pnlAvatar.DataContext = ownProfile;
             pwdPassword.Password = new string(PasswordMaskFiller, PasswordMaskLength);
-            tglTwoStep.IsChecked = settings.IsTwoStepEnabled;
-            sldMasterVolume.Value = settings.MasterVolume;
-            tglChatFilter.IsChecked = settings.IsChatFilterEnabled;
-            _linkedAccounts = new ObservableCollection<LinkedAccountDto>(settings.LinkedAccounts);
-            lstLinkedAccounts.ItemsSource = _linkedAccounts;
+            txtNewEmail.IsVisibleChanged += HandleNewEmailVisibleChanged;
+            Loaded += HandlePanelLoaded;
         }
 
-        private void OnChangeEmailClick(object sender, RoutedEventArgs e)
+        // The settings are read once the panel is on screen, because a failed read opens the error dialog over it.
+        private void HandlePanelLoaded(object sender, RoutedEventArgs e)
         {
-            txtNewEmail.Clear();
-            lblErrorMessage.Visibility = Visibility.Collapsed;
-            lblChangeEmailTitle.Visibility = Visibility.Visible;
-            txtNewEmail.Focus();
+            Loaded -= HandlePanelLoaded;
+            _viewModel.LoadAccountSettings();
         }
 
-        private void OnCancelEmailClick(object sender, RoutedEventArgs e)
+        private void HandleNewEmailVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
-            lblChangeEmailTitle.Visibility = Visibility.Collapsed;
-        }
-
-        private void OnSaveEmailClick(object sender, RoutedEventArgs e)
-        {
-            string newEmail = txtNewEmail.Text.Trim();
-
-            // Only the empty field is caught here (CU-07 FA-02).
-            // The server checks the format and the uniqueness of the address before it sends the code.
-            if (newEmail.Length == 0)
+            if (txtNewEmail.IsVisible)
             {
-                lblErrorMessage.Visibility = Visibility.Visible;
-            }
-            else
-            {
-                lblChangeEmailTitle.Visibility = Visibility.Collapsed;
-                _pendingEmail = newEmail;
-                GuiVerifyEmail verifyEmail = new GuiVerifyEmail(VerificationPurpose.EmailChange, newEmail);
-                verifyEmail.Closed += OnVerifyEmailClosed;
-                ShowModal(verifyEmail);
+                txtNewEmail.Focus();
             }
         }
 
-        private void OnChangePasswordClick(object sender, RoutedEventArgs e)
+        // Only a confirmed code changes the email, so closing the screen without one leaves the panel as it was (CU-07).
+        private void HandleEmailVerificationRequested(object sender, EventArgs e)
         {
-            GuiNewPassword newPassword = new GuiNewPassword(true);
-            ShowModal(newPassword);
+            VerifyEmailViewModel emailChange = ((App)Application.Current).CreateEmailChangeVerifyEmailViewModel(_viewModel.PendingEmail);
+            emailChange.CodeVerified += HandleEmailChangeVerified;
+            ShowModal(new GuiVerifyEmail(emailChange));
         }
 
-        private void OnTwoStepClick(object sender, RoutedEventArgs e)
+        private void HandleEmailChangeVerified(object sender, EventArgs e)
         {
-            lblTwoStepDisabled.Visibility = Visibility.Collapsed;
-            if (tglTwoStep.IsChecked == true)
-            {
-                EnableTwoStep();
-            }
-            else
-            {
-                DisableTwoStep();
-            }
+            _viewModel.CompleteEmailChange();
         }
 
-        private void OnLinkClick(object sender, RoutedEventArgs e)
+        private void HandleChangePasswordClick(object sender, RoutedEventArgs e)
         {
-            ReplaceLinkedAccount(sender, true);
+            PasswordChangeViewModel passwordChange = ((App)Application.Current).CreatePasswordChangeViewModel();
+            passwordChange.PasswordUpdated += HandlePasswordChangeRequested;
+            ShowModal(new GuiNewPassword(passwordChange));
         }
 
-        private void OnUnlinkClick(object sender, RoutedEventArgs e)
+        // The server already emailed the code when this runs, so the code screen opens while the password screen closes (CU-06).
+        private void HandlePasswordChangeRequested(object sender, EventArgs e)
         {
-            ReplaceLinkedAccount(sender, false);
+            PasswordChangeViewModel passwordChange = (PasswordChangeViewModel)sender;
+            TwoStepViewModel codeCheck = ((App)Application.Current).CreateTwoStepPasswordChangeViewModel(
+                passwordChange.CurrentPassword,
+                passwordChange.NewPassword);
+            codeCheck.CodeVerified += HandlePasswordChanged;
+            ShowModal(new GuiTwoStep(codeCheck));
         }
 
-        private void OnLogOutClick(object sender, RoutedEventArgs e)
+        private void HandlePasswordChanged(object sender, EventArgs e)
         {
-            // Closing the session closes the lobby too (CU-03 step 5).
-            // That leaves the player in the main menu that opened the lobby.
-            GuiWindowBase lobby = Host;
-            Close();
-            if (lobby != null)
-            {
-                lobby.Close();
-            }
+            _viewModel.CompletePasswordChange();
         }
 
-        private void EnableTwoStep()
+        // The panel already asked for the code, so the code screen only confirms it and the panel reads the result again (CU-04).
+        private void HandleTwoStepEnableRequested(object sender, EventArgs e)
         {
-            // Enabling two-step verification requires a confirmed code (CU-04), and that check is left to the verification screen.
-            // That screen is the one that talks to the server.
-            GuiTwoStep twoStep = new GuiTwoStep(TwoStepPurpose.EnableTwoStep);
+            GuiTwoStep twoStep = new GuiTwoStep(((App)Application.Current).CreateTwoStepActivationViewModel());
+            twoStep.Closed += HandleTwoStepActivationClosed;
             ShowModal(twoStep);
         }
 
-        private void DisableTwoStep()
+        private void HandleTwoStepActivationClosed(object sender, EventArgs e)
+        {
+            _viewModel.CompleteTwoStepEnable();
+        }
+
+        private void HandleTwoStepDisableRequested(object sender, EventArgs e)
         {
             GuiConfirmDialog confirmDialog = new GuiConfirmDialog(ConfirmDialogKind.TwoStepDisable);
-            confirmDialog.Closed += OnTwoStepDisableConfirmClosed;
+            confirmDialog.Closed += HandleTwoStepDisableConfirmClosed;
             ShowModal(confirmDialog);
         }
 
-        private void OnVerifyEmailClosed(object sender, EventArgs e)
+        private void HandleTwoStepDisableConfirmClosed(object sender, EventArgs e)
         {
-            lblEmailAddress.Text = _pendingEmail;
-            lblEmailChanged.Visibility = Visibility.Visible;
+            GuiConfirmDialog confirmDialog = (GuiConfirmDialog)sender;
+            _viewModel.CompleteTwoStepDisable(confirmDialog.IsConfirmed, confirmDialog.EnteredPassword);
         }
 
-        private void OnTwoStepDisableConfirmClosed(object sender, EventArgs e)
+        // The selector applies the language by itself, so only a change made by the player is kept on the server (CU-20).
+        // The first selection only shows the active language, and it has no previous item.
+        // Without a session the language stays in memory only, because nobody keeps it (CU-20 FA-01).
+        private void HandleLanguageSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            // Cancelling returns the switch to where it was (CU-05 FA-02).
-            if (((GuiConfirmDialog)sender).IsConfirmed)
+            App application = (App)Application.Current;
+            bool isPlayerChange = (e.RemovedItems.Count > 0) && (e.AddedItems.Count > 0) ? true : false;
+            if (isPlayerChange && (application.SignedInPlayer != null))
             {
-                lblTwoStepDisabled.Visibility = Visibility.Visible;
-            }
-            else
-            {
-                tglTwoStep.IsChecked = true;
+                string localeCode = ((CultureOption)e.AddedItems[0]).Code;
+                _viewModel.SaveLanguage(application.SignedInPlayer.AccessToken, localeCode);
             }
         }
 
-        private void ReplaceLinkedAccount(object sender, bool isLinked)
+        // The chat reads the preference of the session, so it follows the change without asking the server again (CU-17 step 10).
+        private void HandleChatFilterChanged(object sender, EventArgs e)
         {
-            LinkedAccountDto account = ((FrameworkElement)sender).DataContext as LinkedAccountDto;
-            int index = _linkedAccounts.IndexOf(account);
-            if (index >= 0)
+            ((App)Application.Current).SignedInPlayer.IsChatFilterEnabled = _viewModel.IsChatFilterEnabled;
+        }
+
+        private void HandleErrorDialogRequested(object sender, ErrorDialogKind kind)
+        {
+            GuiErrorDialog errorDialog = new GuiErrorDialog(kind);
+            if (kind == ErrorDialogKind.SessionExpired)
             {
-                LinkedAccountDto updated = new LinkedAccountDto();
-                updated.PlatformName = account.PlatformName;
-                updated.IsLinked = isLinked;
-                _linkedAccounts[index] = updated;
+                errorDialog.Closed += HandleSessionExpiredDialogClosed;
             }
+
+            ShowModal(errorDialog);
+        }
+
+        // An expired session leaves the lobby the same way as closing the session (CU-20 and CU-03).
+        private void HandleSessionExpiredDialogClosed(object sender, EventArgs e)
+        {
+            LeaveLobby();
+        }
+
+        private void HandleLogOutClick(object sender, RoutedEventArgs e)
+        {
+            LeaveLobby();
         }
     }
 }

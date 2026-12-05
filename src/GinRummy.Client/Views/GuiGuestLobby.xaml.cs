@@ -1,75 +1,129 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Windows;
 
 using GinRummy.Client.Controls;
 using GinRummy.Client.Models;
-using GinRummy.Client.Services;
+using GinRummy.Client.ViewModels;
 
 namespace GinRummy.Client.Views
 {
     /// <summary>
-    /// Lobby of a guest (P16). Serves CU-02 FA-01 and the guest flows of CU-11 FA-02, CU-17
-    /// FA-02 and CU-22 FA-01: the guest reads the chat and looks for a match, but can neither
-    /// write nor have friends until it creates an account (CU-01 FA-05).
+    /// Lobby of a guest (P16). Serves CU-02 FA-01 and the guest flows of CU-11 FA-02 and CU-17
+    /// FA-02: the guest follows the players, searches them by tag and challenges them
+    /// (CU-23, CU-24, CU-25), but can neither write, have friends nor enter the rankings until it
+    /// creates an account (CU-01 FA-05).
     /// </summary>
     public partial class GuiGuestLobby : GuiWindowBase
     {
-        private readonly IList<ChatEntryDto> _chatEntries;
+        private readonly LobbyChatViewModel _viewModel;
+        private readonly LobbyChallengeViewModel _challengeViewModel;
+        private readonly PlayerModerationViewModel _playerModerationViewModel;
 
         public GuiGuestLobby()
         {
             InitializeComponent();
-            SampleDataService dataService = new SampleDataService();
-            LobbySnapshotDto lobby = dataService.GetGuestLobby();
-            _chatEntries = lobby.ChatEntries;
-            DataContext = lobby;
-            lstMessages.ItemsSource = _chatEntries;
-            Loaded += OnScreenLoaded;
-            Closed += OnScreenClosed;
+            _viewModel = ((App)Application.Current).CreateGuestLobbyViewModel();
+            _viewModel.PresenceUnavailable += HandlePresenceUnavailable;
+            DataContext = _viewModel;
+            _challengeViewModel = ((App)Application.Current).CreateLobbyChallengeViewModel();
+            _challengeViewModel.RoundStarted += HandleRoundStarted;
+            _challengeViewModel.SessionExpired += HandleSessionExpired;
+            pnlChallenges.DataContext = _challengeViewModel;
+            _playerModerationViewModel = ((App)Application.Current).CreatePlayerModerationViewModel();
+            Loaded += HandleScreenLoaded;
+            Closed += HandleScreenClosed;
         }
 
-        private void OnScreenLoaded(object sender, RoutedEventArgs e)
+        // The follow-up of the players starts once the window is on screen, because a failure opens the error dialog over it.
+        private void HandleScreenLoaded(object sender, RoutedEventArgs e)
         {
-            if (_chatEntries.Count > 0)
+            if (_viewModel.ChatEntries.Count > 0)
             {
                 OverlayInsetCommon.ScrollToEnd(lstMessages);
             }
+
+            _viewModel.StartPresence();
+            _challengeViewModel.Start();
         }
 
-        private void OnFindMatchClick(object sender, RoutedEventArgs e)
+        private void HandlePresenceUnavailable(object sender, EventArgs e)
         {
-            // The search stays in the state of CU-22 FA-03, the one the prototype draws, until the server pairs the players.
-            lblSearchingMatch.Visibility = Visibility.Visible;
-            btnFindMatch.IsEnabled = false;
+            ShowModal(new GuiErrorDialog(ErrorDialogKind.ServiceUnavailable));
         }
 
-        private void OnCancelSearchClick(object sender, RoutedEventArgs e)
+        // A context menu lives outside the visual tree of the window, so its item hands the row it was opened on to the challenge.
+        private void HandleChallengeClick(object sender, RoutedEventArgs e)
         {
-            lblSearchingMatch.Visibility = Visibility.Collapsed;
-            btnFindMatch.IsEnabled = true;
+            LobbyPlayerViewModel player = ((FrameworkElement)sender).DataContext as LobbyPlayerViewModel;
+            if (player != null)
+            {
+                _challengeViewModel.Challenge(player);
+            }
         }
 
-        private void OnLogInClick(object sender, RoutedEventArgs e)
+        private void HandleRoundStarted(object sender, GameTableViewModel table)
+        {
+            GuiGameTable gameTable = new GuiGameTable(table, _viewModel.MatchChat, _playerModerationViewModel);
+            gameTable.Closed += HandleGameTableClosed;
+            OpenOver(gameTable);
+        }
+
+        private void HandleGameTableClosed(object sender, EventArgs e)
+        {
+            ((Window)sender).Closed -= HandleGameTableClosed;
+            _challengeViewModel.LeaveMatch();
+        }
+
+        private void HandleSessionExpired(object sender, EventArgs e)
+        {
+            GuiErrorDialog errorDialog = new GuiErrorDialog(ErrorDialogKind.SessionExpired);
+            errorDialog.Closed += HandleSessionExpiredDialogClosed;
+            ShowModal(errorDialog);
+        }
+
+        private void HandleSessionExpiredDialogClosed(object sender, EventArgs e)
+        {
+            Close();
+        }
+
+        private void HandleLogInClick(object sender, RoutedEventArgs e)
         {
             ReturnToMenuWith(new GuiLogIn());
         }
 
-        private void OnCreateAccountClick(object sender, RoutedEventArgs e)
+        private void HandleCreateAccountClick(object sender, RoutedEventArgs e)
         {
-            ReturnToMenuWith(new GuiSignUp());
+            ReturnToMenuWith(new GuiSignUp(true));
         }
 
-        private void OnHowToPlayClick(object sender, RoutedEventArgs e)
+        private void HandleRankingsClick(object sender, RoutedEventArgs e)
+        {
+            pnlRankingsNotice.Visibility = Visibility.Visible;
+        }
+
+        private void HandleDismissRankingsNoticeClick(object sender, RoutedEventArgs e)
+        {
+            pnlRankingsNotice.Visibility = Visibility.Collapsed;
+        }
+
+        private void HandleHowToPlayClick(object sender, RoutedEventArgs e)
         {
             GuiHouseRules houseRules = new GuiHouseRules();
             ShowModal(houseRules);
         }
 
-        private void OnScreenClosed(object sender, EventArgs e)
+        // Leaving the lobby ends the presence subscription, so the other players stop seeing the guest.
+        private void HandleScreenClosed(object sender, EventArgs e)
         {
-            Loaded -= OnScreenLoaded;
-            Closed -= OnScreenClosed;
+            _viewModel.StopCountdown();
+            _viewModel.StopPresence();
+            _challengeViewModel.Stop();
+            _challengeViewModel.RoundStarted -= HandleRoundStarted;
+            _challengeViewModel.SessionExpired -= HandleSessionExpired;
+            _viewModel.PresenceUnavailable -= HandlePresenceUnavailable;
+            Loaded -= HandleScreenLoaded;
+            Closed -= HandleScreenClosed;
+            ((App)Application.Current).ForgetSignedInPlayer();
         }
     }
 }

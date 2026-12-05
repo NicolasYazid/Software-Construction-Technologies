@@ -1,0 +1,145 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{68290B7B-BB27-4987-A15F-1810E6A24196}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>GinRummy.Contracts</RootNamespace>
+    <AssemblyName>GinRummy.Contracts</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.ServiceModel" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Services\PlayerPresence\IPlayerPresenceCallback.cs" />
+    <Compile Include="Services\SocialCommunication\IChatMessageCallback.cs" />
+    <Compile Include="DataContracts\AccountProtection\AccountChangeOutcome.cs" />
+    <Compile Include="DataContracts\AccountProtection\AccountChangeStatus.cs" />
+    <Compile Include="DataContracts\AccountProtection\AccountSettingsDetails.cs" />
+    <Compile Include="DataContracts\Authentication\LogInOutcome.cs" />
+    <Compile Include="DataContracts\Authentication\LogInStatus.cs" />
+    <Compile Include="DataContracts\SocialCommunication\ChatAccessOutcome.cs" />
+    <Compile Include="DataContracts\SocialCommunication\ChatAccessStatus.cs" />
+    <Compile Include="DataContracts\SocialCommunication\MessageDestination.cs" />
+    <Compile Include="DataContracts\SocialCommunication\MessageToSend.cs" />
+    <Compile Include="DataContracts\SocialCommunication\PlayerMessage.cs" />
+    <Compile Include="DataContracts\PlayerPresence\PlayerPresence.cs" />
+    <Compile Include="DataContracts\PlayerPresence\PlayerPresenceReport.cs" />
+    <Compile Include="DataContracts\PlayerPresence\PresenceStatus.cs" />
+    <Compile Include="DataContracts\Authentication\NewAccount.cs" />
+    <Compile Include="DataContracts\Authentication\CodeRequestOutcome.cs" />
+    <Compile Include="DataContracts\Authentication\CodeRequestStatus.cs" />
+    <Compile Include="DataContracts\Authentication\CodeVerificationStatus.cs" />
+    <Compile Include="DataContracts\Authentication\SignUpOutcome.cs" />
+    <Compile Include="DataContracts\Authentication\SignUpStatus.cs" />
+    <Compile Include="DataContracts\Friendship\FriendRequest.cs" />
+    <Compile Include="DataContracts\Friendship\FriendRequestOutcome.cs" />
+    <Compile Include="DataContracts\Friendship\FriendRequestResponseOutcome.cs" />
+    <Compile Include="DataContracts\Friendship\FriendshipEvent.cs" />
+    <Compile Include="DataContracts\Friendship\FriendshipEventType.cs" />
+    <Compile Include="Faults\Shared\ServiceFault.cs" />
+    <Compile Include="Faults\Shared\ServiceFaultCode.cs" />
+    <Compile Include="Services\Authentication\ILogInService.cs" />
+    <Compile Include="Services\SocialCommunication\IChatMessageService.cs" />
+    <Compile Include="Services\PlayerPresence\IPlayerPresenceService.cs" />
+    <Compile Include="Services\AccountProtection\IAccountSettingsService.cs" />
+    <Compile Include="Services\PlayerCareer\ILeaderboardService.cs" />
+    <Compile Include="Services\PlayerModeration\IPlayerModerationCallback.cs" />
+    <Compile Include="Services\PlayerModeration\IPlayerModerationService.cs" />
+    <Compile Include="DataContracts\PlayerModeration\PlayerModerationEvent.cs" />
+    <Compile Include="DataContracts\PlayerModeration\PlayerModerationEventKind.cs" />
+    <Compile Include="DataContracts\PlayerCareer\LeaderboardType.cs" />
+    <Compile Include="DataContracts\PlayerCareer\PlayerRanking.cs" />
+    <Compile Include="DataContracts\PlayerCustomization\PlayerProfileDetails.cs" />
+    <Compile Include="DataContracts\PlayerCustomization\ProfileEditStatus.cs" />
+    <Compile Include="DataContracts\PlayerCustomization\SocialLinkDetails.cs" />
+    <Compile Include="DataContracts\PlayerCustomization\SocialLinkOutcome.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Services\Authentication\ISignUpService.cs" />
+    <Compile Include="Services\PlayerCustomization\IPlayerProfileService.cs" />
+    <Compile Include="DataContracts\Gameplay\CardSuit.cs" />
+    <Compile Include="DataContracts\Gameplay\PlayingCard.cs" />
+    <Compile Include="DataContracts\Gameplay\RoundDetails.cs" />
+    <Compile Include="DataContracts\DirectDuel\ChallengeOutcome.cs" />
+    <Compile Include="DataContracts\Gameplay\RoundMoveKind.cs" />
+    <Compile Include="DataContracts\Gameplay\RoundOutcome.cs" />
+    <Compile Include="DataContracts\Gameplay\RoundStep.cs" />
+    <Compile Include="DataContracts\Gameplay\RoundSummary.cs" />
+    <Compile Include="Services\DirectDuel\IDirectDuelCallback.cs" />
+    <Compile Include="Services\DirectDuel\IDirectDuelService.cs" />
+    <Compile Include="Services\Friendship\IFriendRequestResponseService.cs" />
+    <Compile Include="Services\Friendship\IFriendshipCallback.cs" />
+    <Compile Include="Services\Friendship\IFriendshipService.cs" />
+    <Compile Include="Services\Friendship\IPendingFriendRequestService.cs" />
+    <Compile Include="Services\Gameplay\IGameCallback.cs" />
+    <Compile Include="Services\Gameplay\IGameService.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="DataContracts\AccountProtection\" />
+    <Folder Include="DataContracts\Authentication\" />
+    <Folder Include="DataContracts\DirectDuel\" />
+    <Folder Include="DataContracts\Friendship\" />
+    <Folder Include="DataContracts\Gameplay\" />
+    <Folder Include="DataContracts\PlayerCareer\" />
+    <Folder Include="DataContracts\PlayerCustomization\" />
+    <Folder Include="DataContracts\PlayerModeration\" />
+    <Folder Include="DataContracts\PlayerPreferences\" />
+    <Folder Include="DataContracts\PlayerPresence\" />
+    <Folder Include="DataContracts\SocialCommunication\" />
+    <Folder Include="Faults\AccountProtection\" />
+    <Folder Include="Faults\Authentication\" />
+    <Folder Include="Faults\DirectDuel\" />
+    <Folder Include="Faults\Friendship\" />
+    <Folder Include="Faults\Gameplay\" />
+    <Folder Include="Faults\PlayerCareer\" />
+    <Folder Include="Faults\PlayerCustomization\" />
+    <Folder Include="Faults\PlayerModeration\" />
+    <Folder Include="Faults\PlayerPreferences\" />
+    <Folder Include="Faults\PlayerPresence\" />
+    <Folder Include="Faults\Shared\" />
+    <Folder Include="Faults\SocialCommunication\" />
+    <Folder Include="Services\AccountProtection\" />
+    <Folder Include="Services\Authentication\" />
+    <Folder Include="Services\DirectDuel\" />
+    <Folder Include="Services\Friendship\" />
+    <Folder Include="Services\Gameplay\" />
+    <Folder Include="Services\PlayerCareer\" />
+    <Folder Include="Services\PlayerCustomization\" />
+    <Folder Include="Services\PlayerPreferences\" />
+    <Folder Include="Services\PlayerPresence\" />
+    <Folder Include="Services\SocialCommunication\" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

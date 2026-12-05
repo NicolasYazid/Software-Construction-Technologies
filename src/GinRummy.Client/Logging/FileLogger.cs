@@ -11,7 +11,7 @@ namespace GinRummy.Client.Logging
         private const string EntryFormat = "{0:yyyy-MM-dd HH:mm:ss.fff} [{1}] {2}: {3}";
 
         // Every category writes to the same file, so the lock keeps two entries from different threads from mixing.
-        private static readonly object _fileLock = new object();
+        private static readonly object s_fileLock = new object();
 
         private readonly string _categoryName;
         private readonly string _logFilePath;
@@ -24,7 +24,7 @@ namespace GinRummy.Client.Logging
             _minimumLevel = minimumLevel;
         }
 
-        // Scopes are not written to the file, so the caller receives no scope to dispose of.
+        // The file holds one line per entry and has no place to record a scope, so the caller receives nothing to dispose of.
         public IDisposable BeginScope<TState>(TState state)
         {
             return null;
@@ -32,7 +32,7 @@ namespace GinRummy.Client.Logging
 
         public bool IsEnabled(LogLevel logLevel)
         {
-            return (logLevel != LogLevel.None) && (logLevel >= _minimumLevel);
+            return (logLevel != LogLevel.None) && (logLevel >= _minimumLevel) ? true : false;
         }
 
         public void Log<TState>(
@@ -67,7 +67,7 @@ namespace GinRummy.Client.Logging
         {
             try
             {
-                lock (_fileLock)
+                lock (s_fileLock)
                 {
                     Directory.CreateDirectory(Path.GetDirectoryName(_logFilePath));
                     File.AppendAllText(_logFilePath, entry + Environment.NewLine);

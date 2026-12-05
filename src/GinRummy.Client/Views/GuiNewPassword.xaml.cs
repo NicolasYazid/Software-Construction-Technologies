@@ -1,99 +1,69 @@
-﻿using System.Windows;
+﻿using System;
+using System.Windows;
+
+using GinRummy.Client.Models;
+using GinRummy.Client.ViewModels;
 
 namespace GinRummy.Client.Views
 {
     /// <summary>
     /// New password screen (P08). Serves CU-06 and the last step of CU-08. Both the title and
-    /// the current password field depend on the flow the screen was opened from, because the
-    /// recovery flow reaches this screen precisely when the player no longer knows the
-    /// password that is in force.
+    /// the current password field depend on the flow the screen was opened from.
     /// </summary>
     public partial class GuiNewPassword : GuiModalBase
     {
-        private const string TitleKeyRecovery = "NewPassword_LblTitle";
-        private const string TitleKeyChange = "NewPassword_LblTitleChange";
-        private const string PasswordMismatchKey = "Error_ValPasswordMismatch";
+        private static readonly Thickness s_newPasswordLabelAfterText = new Thickness(0, 28, 0, 8);
+        private static readonly Thickness s_newPasswordLabelAfterField = new Thickness(0, 22, 0, 8);
 
-        private static readonly Thickness NewPasswordLabelAfterText = new Thickness(0, 28, 0, 8);
-        private static readonly Thickness NewPasswordLabelAfterField = new Thickness(0, 22, 0, 8);
-
-        private readonly bool _isChangeFromProfile;
+        private readonly NewPasswordViewModel _viewModel;
 
         public GuiNewPassword()
-            : this(false)
+            : this(((App)Application.Current).CreateNewPasswordViewModel())
         {
         }
 
-        public GuiNewPassword(bool isChangeFromProfile)
+        // The change from the profile has its own view model because only it reaches the server; the recovery still uses the prototype.
+        public GuiNewPassword(NewPasswordViewModel viewModel)
         {
             InitializeComponent();
-            _isChangeFromProfile = isChangeFromProfile;
+            _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
+            _viewModel.PasswordUpdated += HandlePasswordUpdated;
+            PasswordChangeViewModel passwordChangeViewModel = viewModel as PasswordChangeViewModel;
+            if (passwordChangeViewModel != null)
+            {
+                passwordChangeViewModel.ErrorDialogRequested += HandleErrorDialogRequested;
+            }
+
+            DataContext = _viewModel;
             ApplyFlowLayout();
-            RefreshFormattedText();
-        }
-
-        protected override void RefreshFormattedText()
-        {
-            if (lblTitle != null)
-            {
-                string titleKey = ResolveTitleKey();
-                lblTitle.Text = Localization.GetText(titleKey);
-            }
-        }
-
-        private string ResolveTitleKey()
-        {
-            string titleKey = TitleKeyRecovery;
-            if (_isChangeFromProfile)
-            {
-                titleKey = TitleKeyChange;
-            }
-
-            return titleKey;
         }
 
         private void ApplyFlowLayout()
         {
-            Visibility currentPasswordVisibility = Visibility.Collapsed;
-            Thickness newPasswordLabelMargin = NewPasswordLabelAfterText;
-
-            if (_isChangeFromProfile)
+            Thickness newPasswordLabelMargin = s_newPasswordLabelAfterText;
+            if (_viewModel.IsChangeFromProfile)
             {
-                currentPasswordVisibility = Visibility.Visible;
-                newPasswordLabelMargin = NewPasswordLabelAfterField;
+                newPasswordLabelMargin = s_newPasswordLabelAfterField;
             }
 
-            lblCurrentPassword.Visibility = currentPasswordVisibility;
             lblNewPassword.Margin = newPasswordLabelMargin;
         }
 
-        private void OnUpdateClick(object sender, RoutedEventArgs e)
+        private void HandleErrorDialogRequested(object sender, ErrorDialogKind kind)
         {
-            // Matching the confirmation is the only check the client resolves on its own, because it sends nothing to the server.
-            // The strength rules and the current password itself are verified on the server, as CU-06 requires.
-            bool isPasswordConfirmed = pwdNewPassword.Password == pwdConfirmPassword.Password;
-            if (isPasswordConfirmed)
-            {
-                lblErrorMessage.Visibility = Visibility.Collapsed;
-                ShowNextScreen();
-            }
-            else
-            {
-                lblErrorMessage.Text = Localization.GetText(PasswordMismatchKey);
-                lblErrorMessage.Visibility = Visibility.Visible;
-            }
+            ShowModal(new GuiErrorDialog(kind));
         }
 
-        private void ShowNextScreen()
+        // A recovered password ends every session of the account, so the player signs in again with it (CU-08 step 14).
+        private void HandlePasswordUpdated(object sender, EventArgs e)
         {
-            // A recovered password ends every session of the account, so the player signs in again with it (CU-08 step 14).
-            if (!_isChangeFromProfile)
+            if (_viewModel.IsChangeFromProfile)
             {
-                NavigateTo(new GuiLogIn());
+                Close();
             }
             else
             {
-                Close();
+                NavigateTo(new GuiLogIn());
             }
         }
     }

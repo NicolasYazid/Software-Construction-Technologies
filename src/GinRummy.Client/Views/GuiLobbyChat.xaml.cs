@@ -1,326 +1,315 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
+using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Threading;
 
+using GinRummy.Client.ChatMessageServiceReference;
 using GinRummy.Client.Controls;
 using GinRummy.Client.Models;
+using GinRummy.Client.PlayerModerationServiceReference;
 using GinRummy.Client.Services;
+using GinRummy.Client.ViewModels;
 
 namespace GinRummy.Client.Views
 {
-    /// <summary>
-    /// Lobby of a registered player (P11). Hosts the chat of CU-17, the search for a match of
-    /// CU-22 and the challenges of CU-23, CU-24 and CU-25, and holds the panel of players from
-    /// which CU-10, CU-11, CU-12, CU-16 and CU-27 start.
-    /// </summary>
     public partial class GuiLobbyChat : GuiWindowBase
     {
-        private const int TimerIntervalSeconds = 1;
-        private const string TimeRemainingKey = "Sanctions_LblTimeRemaining";
-
-        private readonly ObservableCollection<ChatEntryDto> _chatEntries;
-        private readonly DispatcherTimer _countdownTimer;
-        private readonly LobbySnapshotDto _lobby;
-        private TimeSpan _remainingBanTime;
-        private LobbyPlayerDto _friendToRemove;
+        private readonly LobbyChatViewModel _viewModel;
+        private readonly LobbyChallengeViewModel _challengeViewModel;
+        private readonly PlayerProfile _ownProfile;
+        private readonly PlayerProfileViewModel _ownProfileViewModel;
+        private readonly FriendshipConnection _friendshipConnection;
+        private readonly LobbyFriendshipViewModel _friendshipViewModel;
+        private readonly LobbyFriendChatViewModel _friendChatViewModel;
+        private readonly PlayerModerationViewModel _playerModerationViewModel;
+        private readonly MessageReportCaller _messageReportCaller;
+        private LobbyPlayerViewModel _friendToRemove;
+        private PlayerMessage _messageToReport;
 
         public GuiLobbyChat()
         {
             InitializeComponent();
-            SampleDataService dataService = new SampleDataService();
-            _lobby = dataService.GetLobby();
-            _chatEntries = new ObservableCollection<ChatEntryDto>(_lobby.ChatEntries);
-            _countdownTimer = new DispatcherTimer();
-            _countdownTimer.Interval = TimeSpan.FromSeconds(TimerIntervalSeconds);
-            _countdownTimer.Tick += OnCountdownTick;
-            DataContext = _lobby;
-            lstMessages.ItemsSource = _chatEntries;
-            lblEmptyNoPlayers.Visibility = VisibilityCommon.FromCondition(_lobby.LookingToPlay.Count == 0);
-            lblEmptyState.Visibility = VisibilityCommon.FromCondition(HasNoFriends(_lobby));
-            Loaded += OnScreenLoaded;
-            Closed += OnScreenClosed;
+            _viewModel = ((App)Application.Current).CreateLobbyChatViewModel();
+            _viewModel.PresenceUnavailable += HandlePresenceUnavailable;
+            _viewModel.ChatEntries.CollectionChanged += HandleChatEntriesChanged;
+            DataContext = _viewModel;
+            _challengeViewModel = ((App)Application.Current).CreateLobbyChallengeViewModel();
+            _challengeViewModel.RoundStarted += HandleRoundStarted;
+            _challengeViewModel.SessionExpired += HandleSessionExpired;
+            pnlChallenges.DataContext = _challengeViewModel;
+            _friendshipConnection = ((App)Application.Current).CreateFriendshipConnection();
+            _friendshipViewModel = ((App)Application.Current).CreateLobbyFriendshipViewModel(_friendshipConnection);
+            pnlFriendshipNotice.DataContext = _friendshipViewModel;
+            _friendshipViewModel.FriendshipCreated += HandleFriendshipCreated;
+            _friendshipViewModel.FriendRequestDeclined += HandleFriendRequestDeclined;
+            _friendshipViewModel.FriendRemoved += HandleFriendRemoved;
+            _friendshipViewModel.SessionExpired += HandleSessionExpired;
+            _friendChatViewModel = _viewModel.FriendChat;
+            _friendChatViewModel.OpenConversationChanged += HandleOpenConversationChanged;
+            pnlFriendChat.DataContext = _friendChatViewModel;
+            _playerModerationViewModel = ((App)Application.Current).CreatePlayerModerationViewModel();
+            _playerModerationViewModel.SanctionReceived += HandleSanctionReceived;
+            _playerModerationViewModel.AccountBanned += HandleAccountBanned;
+            pnlWarningNotice.DataContext = _playerModerationViewModel;
+            _messageReportCaller = _playerModerationViewModel.MessageReportCaller;
+            pnlReportNotice.DataContext = _messageReportCaller;
+
+            _ownProfile = _viewModel.GetOwnProfile();
+            _ownProfileViewModel = ((App)Application.Current).CreatePlayerProfileViewModel(_ownProfile);
+            imgMyProfilePicture.DataContext = _ownProfileViewModel;
+            Loaded += HandleScreenLoaded;
+            Closed += HandleScreenClosed;
         }
 
-        // Blocks the chat of a player whose sanction restricts it (CU-17 EX-08).
-        public void ShowChatBlocked(string reasonName, TimeSpan remainingTime)
-        {
-            lblReasonBan.Text = reasonName;
-            _remainingBanTime = remainingTime;
-            lblErrorMessage.Visibility = Visibility.Visible;
-            txtMessage.IsEnabled = false;
-            btnSend.IsEnabled = false;
-            _countdownTimer.Start();
-            RefreshFormattedText();
-        }
-
-        protected override void RefreshFormattedText()
-        {
-            if (lblTimeRemaining != null)
-            {
-                lblTimeRemaining.Text = Localization.Format(
-                    TimeRemainingKey,
-                    DurationCommon.ToClock(_remainingBanTime, Localization.CurrentCulture));
-            }
-        }
-
-        private void OnScreenLoaded(object sender, RoutedEventArgs e)
+        private void HandleScreenLoaded(object sender, RoutedEventArgs e)
         {
             ScrollToLatestEntry();
+            _viewModel.StartPresence();
+            _viewModel.StartChat();
+            _challengeViewModel.Start();
+            _friendshipViewModel.Start();
+            _playerModerationViewModel.Start();
+            _ownProfileViewModel.LoadProfile(((App)Application.Current).SignedInPlayer.AccessToken);
         }
 
-        private void OnCountdownTick(object sender, EventArgs e)
+        private void HandleChatEntriesChanged(object sender, NotifyCollectionChangedEventArgs e)
         {
-            if (_remainingBanTime > TimeSpan.Zero)
+            if (e.Action == NotifyCollectionChangedAction.Add)
             {
-                _remainingBanTime = _remainingBanTime.Subtract(TimeSpan.FromSeconds(TimerIntervalSeconds));
-            }
-
-            RefreshFormattedText();
-        }
-
-        private void OnSendClick(object sender, RoutedEventArgs e)
-        {
-            SendMessage();
-        }
-
-        private void OnMessageKeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Enter)
-            {
-                SendMessage();
+                ScrollToLatestEntry();
             }
         }
 
-        private void OnFindMatchClick(object sender, RoutedEventArgs e)
+        private void HandlePresenceUnavailable(object sender, EventArgs e)
         {
-            // The search stays in the state of CU-22 FA-03, the one the prototype draws, until the server pairs the players.
-            lblSearchingMatch.Visibility = Visibility.Visible;
-            btnFindMatch.IsEnabled = false;
+            ShowModal(new GuiErrorDialog(ErrorDialogKind.ServiceUnavailable));
         }
 
-        private void OnCancelSearchClick(object sender, RoutedEventArgs e)
+        private void HandleChallengeClick(object sender, RoutedEventArgs e)
         {
-            lblSearchingMatch.Visibility = Visibility.Collapsed;
-            btnFindMatch.IsEnabled = true;
-        }
-
-        private void OnChallengeClick(object sender, RoutedEventArgs e)
-        {
-            LobbyPlayerDto player = GetMenuPlayer(sender);
+            LobbyPlayerViewModel player = GetMenuPlayer(sender);
             if (player != null)
             {
-                ChallengeNoticeDto notice = new ChallengeNoticeDto();
-                notice.Kind = ChallengeNoticeKind.Sent;
-                notice.PlayerName = player.Username;
-                notice.SentAt = DateTime.Now;
-                AddChatEntry(notice);
+                _challengeViewModel.Challenge(player);
             }
         }
 
-        private void OnPlayerProfileClick(object sender, RoutedEventArgs e)
+        private void HandleRoundStarted(object sender, GameTableViewModel table)
         {
-            LobbyPlayerDto player = GetMenuPlayer(sender);
+            GuiGameTable gameTable = new GuiGameTable(table, _viewModel.MatchChat, _playerModerationViewModel);
+            gameTable.Closed += HandleGameTableClosed;
+            OpenOver(gameTable);
+        }
+
+        private void HandleGameTableClosed(object sender, EventArgs e)
+        {
+            ((Window)sender).Closed -= HandleGameTableClosed;
+            _viewModel.MatchChat.ClearMessages();
+            _challengeViewModel.LeaveMatch();
+        }
+
+        private void HandleSessionExpired(object sender, EventArgs e)
+        {
+            GuiErrorDialog errorDialog = new GuiErrorDialog(ErrorDialogKind.SessionExpired);
+            errorDialog.Closed += HandleSessionExpiredDialogClosed;
+            ShowModal(errorDialog);
+        }
+
+        private void HandleSessionExpiredDialogClosed(object sender, EventArgs e)
+        {
+            Close();
+            ((App)Application.Current).ForgetSignedInPlayer();
+        }
+
+        private void HandleSanctionReceived(object sender, PlayerModerationEvent playerModerationEvent)
+        {
+            _viewModel.ApplySanction(playerModerationEvent);
+        }
+
+        private void HandleAccountBanned(object sender, AccountRestriction restriction)
+        {
+            ReturnToMenuWith(AccountRestrictionScreenCommon.CreateScreen(restriction));
+            ((App)Application.Current).ForgetSignedInPlayer();
+        }
+
+        private void HandleFriendRequestClick(object sender, RoutedEventArgs e)
+        {
+            LobbyPlayerViewModel player = GetMenuPlayer(sender);
             if (player != null)
             {
-                SampleDataService dataService = new SampleDataService();
-                PlayerProfileDto profile = dataService.GetPlayerProfile(player);
-                ShowProfile(profile);
-
-                // Changes made in the profile are copied back to the row it was opened from so the panel and the profile never disagree.
-                player.HasPendingRequest = profile.HasPendingRequest;
-                if (player.IsFriend && !profile.IsFriend)
-                {
-                    RemoveFriend(player.Username);
-                }
+                _friendshipViewModel.SendFriendRequest(player);
             }
         }
 
-        private void OnFriendRequestClick(object sender, RoutedEventArgs e)
+        private void HandleFriendshipCreated(object sender, int publicTag)
         {
-            // The option turns into the pending request mark so a second request cannot be sent while the first one waits (CU-12 step 8).
-            LobbyPlayerDto player = GetMenuPlayer(sender);
+            _viewModel.AddFriend(publicTag);
+        }
+
+        private void HandleFriendRequestDeclined(object sender, int publicTag)
+        {
+            _viewModel.ClearPendingRequest(publicTag);
+        }
+
+        private void HandleFriendRemoved(object sender, int publicTag)
+        {
+            _viewModel.RemoveFriend(publicTag);
+        }
+
+        private void HandlePlayerProfileClick(object sender, RoutedEventArgs e)
+        {
+            LobbyPlayerViewModel player = GetMenuPlayer(sender);
             if (player != null)
             {
-                player.HasPendingRequest = true;
+                PlayerProfile profile = _viewModel.GetPlayerProfile(player);
+                GuiPlayerProfile playerProfile = new GuiPlayerProfile(profile);
+                playerProfile.Closed += (closedSender, closedArgs) => _viewModel.ApplyProfileChanges(player, profile);
+                ShowModal(playerProfile);
             }
         }
 
-        private void OnRemoveFriendClick(object sender, RoutedEventArgs e)
+        private void HandleRemoveFriendClick(object sender, RoutedEventArgs e)
         {
             _friendToRemove = GetMenuPlayer(sender);
             GuiConfirmDialog confirmDialog = new GuiConfirmDialog(ConfirmDialogKind.RemoveFriend);
-            confirmDialog.Closed += OnRemoveFriendConfirmClosed;
+            confirmDialog.Closed += HandleRemoveFriendConfirmClosed;
             ShowModal(confirmDialog);
         }
 
-        private void OnRemoveFriendConfirmClosed(object sender, EventArgs e)
+        private void HandleRemoveFriendConfirmClosed(object sender, EventArgs e)
         {
             if ((_friendToRemove != null) && ((GuiConfirmDialog)sender).IsConfirmed)
             {
-                RemoveFriend(_friendToRemove.Username);
+                _friendshipViewModel.RemoveFriend(_friendToRemove);
             }
 
             _friendToRemove = null;
         }
 
-        private void OnMessageMenuOpening(object sender, ContextMenuEventArgs e)
+        private void HandleSendMessageClick(object sender, RoutedEventArgs e)
         {
-            // Only the messages of other players can be reported, so the notices and the own messages open no menu.
-            ChatMessageDto message = ((FrameworkElement)sender).DataContext as ChatMessageDto;
-            e.Handled = (message == null) || (message.AuthorName == _lobby.PlayerName);
+            LobbyPlayerViewModel friend = GetMenuPlayer(sender);
+            if (friend != null)
+            {
+                _friendChatViewModel.Open(friend);
+            }
         }
 
-        private void OnCancelChallengeClick(object sender, RoutedEventArgs e)
+        private void HandleMessageMenuOpening(object sender, ContextMenuEventArgs e)
         {
-            RemoveChatEntry(sender);
+            PlayerMessage message = ((FrameworkElement)sender).DataContext as PlayerMessage;
+            e.Handled = !_messageReportCaller.CanReport(message) ? true : false;
         }
 
-        private void OnAcceptChallengeClick(object sender, RoutedEventArgs e)
+        private void HandleReportMessageClick(object sender, RoutedEventArgs e)
         {
-            // Accepting starts the match, and the table opens over the lobby until the match ends (CU-23).
-            RemoveChatEntry(sender);
-            OpenOver(new GuiGameTable());
+            _messageToReport = ((FrameworkElement)sender).DataContext as PlayerMessage;
+            GuiConfirmDialog confirmDialog = new GuiConfirmDialog(ConfirmDialogKind.ReportMessage);
+            confirmDialog.Closed += HandleReportMessageConfirmClosed;
+            ShowModal(confirmDialog);
         }
 
-        private void OnDeclineChallengeClick(object sender, RoutedEventArgs e)
+        private void HandleReportMessageConfirmClosed(object sender, EventArgs e)
         {
-            RemoveChatEntry(sender);
+            if ((_messageToReport != null) && ((GuiConfirmDialog)sender).IsConfirmed)
+            {
+                _messageReportCaller.ReportMessage(_messageToReport);
+            }
+
+            _messageToReport = null;
         }
 
-        private void OnNotificationsClick(object sender, RoutedEventArgs e)
+        private void HandleNotificationsClick(object sender, RoutedEventArgs e)
         {
-            GuiNotifications notifications = new GuiNotifications();
+            GuiNotifications notifications = new GuiNotifications(_friendshipConnection);
             ShowModal(notifications);
         }
 
-        private void OnSettingsClick(object sender, RoutedEventArgs e)
+        private void HandleSettingsClick(object sender, RoutedEventArgs e)
         {
-            GuiProfilePanel profilePanel = new GuiProfilePanel();
+            GuiProfilePanel profilePanel = new GuiProfilePanel(_ownProfile);
             ShowModal(profilePanel);
         }
 
-        private void OnMyProfileClick(object sender, RoutedEventArgs e)
+        private void HandleMyProfileClick(object sender, RoutedEventArgs e)
         {
             ShowOwnProfile();
         }
 
-        private void OnProfileClick(object sender, RoutedEventArgs e)
+        private void HandleProfileClick(object sender, RoutedEventArgs e)
         {
             ShowOwnProfile();
         }
 
-        private void OnRankingsClick(object sender, RoutedEventArgs e)
+        private void HandleRankingsClick(object sender, RoutedEventArgs e)
         {
             GuiRankings rankings = new GuiRankings();
             ShowModal(rankings);
         }
 
-        private void OnHowToPlayClick(object sender, RoutedEventArgs e)
+        private void HandleHowToPlayClick(object sender, RoutedEventArgs e)
         {
             GuiHouseRules houseRules = new GuiHouseRules();
             ShowModal(houseRules);
         }
 
-        private void OnScreenClosed(object sender, EventArgs e)
+        private void HandleScreenClosed(object sender, EventArgs e)
         {
-            _countdownTimer.Stop();
-            _countdownTimer.Tick -= OnCountdownTick;
-            Loaded -= OnScreenLoaded;
-            Closed -= OnScreenClosed;
-        }
-
-        private void SendMessage()
-        {
-            string content = txtMessage.Text.Trim();
-
-            // An empty message is not sent and shows no error (CU-17 FA-03).
-            // Until the server relays messages to the lobby, the screen shows its own message so the chat flow can be walked through.
-            if (content.Length > 0)
-            {
-                ChatMessageDto message = new ChatMessageDto();
-                message.AuthorName = _lobby.PlayerName;
-                message.Content = content;
-                message.SentAt = DateTime.Now;
-                AddChatEntry(message);
-                txtMessage.Clear();
-            }
-        }
-
-        private void AddChatEntry(ChatEntryDto entry)
-        {
-            _chatEntries.Add(entry);
-            ScrollToLatestEntry();
-        }
-
-        private void RemoveChatEntry(object sender)
-        {
-            ChatEntryDto entry = ((FrameworkElement)sender).DataContext as ChatEntryDto;
-            _chatEntries.Remove(entry);
+            _viewModel.StopCountdown();
+            _viewModel.StopPresence();
+            _viewModel.StopChat();
+            _challengeViewModel.Stop();
+            _friendshipViewModel.Stop();
+            _playerModerationViewModel.Stop();
+            _playerModerationViewModel.SanctionReceived -= HandleSanctionReceived;
+            _playerModerationViewModel.AccountBanned -= HandleAccountBanned;
+            _friendshipViewModel.FriendshipCreated -= HandleFriendshipCreated;
+            _friendshipViewModel.FriendRequestDeclined -= HandleFriendRequestDeclined;
+            _friendshipViewModel.FriendRemoved -= HandleFriendRemoved;
+            _friendChatViewModel.OpenConversationChanged -= HandleOpenConversationChanged;
+            _friendshipViewModel.SessionExpired -= HandleSessionExpired;
+            _challengeViewModel.RoundStarted -= HandleRoundStarted;
+            _challengeViewModel.SessionExpired -= HandleSessionExpired;
+            _viewModel.PresenceUnavailable -= HandlePresenceUnavailable;
+            _viewModel.ChatEntries.CollectionChanged -= HandleChatEntriesChanged;
+            Loaded -= HandleScreenLoaded;
+            Closed -= HandleScreenClosed;
         }
 
         private void ShowOwnProfile()
         {
-            // The own profile reuses the profile screen of any other player, opened from the header (CU-27 FA-02).
-            SampleDataService dataService = new SampleDataService();
-            ShowProfile(dataService.GetOwnProfile());
-        }
-
-        private void ShowProfile(PlayerProfileDto profile)
-        {
-            GuiPlayerProfile playerProfile = new GuiPlayerProfile(profile);
+            GuiPlayerProfile playerProfile = new GuiPlayerProfile(_ownProfile);
+            playerProfile.Closed += HandleOwnProfileClosed;
             ShowModal(playerProfile);
         }
 
-        private void RemoveFriend(string username)
+        private void HandleOwnProfileClosed(object sender, EventArgs e)
         {
-            // The friend leaves the friends tab, as CU-16 Post-2 and Post-3 require.
-            // Every other row that lists the player offers a friend request again instead of the removal.
-            RemoveByName(_lobby.FriendsOnline, username);
-            RemoveByName(_lobby.FriendsUnavailable, username);
-            IEnumerable<LobbyPlayerDto> otherRows = _lobby.LookingToPlay
-                .Concat(_lobby.Online)
-                .Concat(_lobby.Unavailable)
-                .Where(candidate => candidate.Username == username);
-            foreach (LobbyPlayerDto player in otherRows)
-            {
-                player.IsFriend = false;
-            }
+            _ownProfileViewModel.RefreshProfile();
+        }
 
-            lblEmptyState.Visibility = VisibilityCommon.FromCondition(HasNoFriends(_lobby));
+        private void HandleOpenConversationChanged(object sender, EventArgs e)
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(ScrollFriendMessagesToEnd));
+        }
+
+        private void ScrollFriendMessagesToEnd()
+        {
+            OverlayInsetCommon.ScrollToEnd(lstFriendMessages);
         }
 
         private void ScrollToLatestEntry()
         {
-            if (_chatEntries.Count > 0)
+            if (_viewModel.ChatEntries.Count > 0)
             {
                 OverlayInsetCommon.ScrollToEnd(lstMessages);
             }
         }
 
-        private static LobbyPlayerDto GetMenuPlayer(object sender)
+        private static LobbyPlayerViewModel GetMenuPlayer(object sender)
         {
-            return ((FrameworkElement)sender).DataContext as LobbyPlayerDto;
-        }
-
-        private static void RemoveByName(IList<LobbyPlayerDto> players, string username)
-        {
-            LobbyPlayerDto player = players.FirstOrDefault(candidate => candidate.Username == username);
-            if (player != null)
-            {
-                players.Remove(player);
-            }
-        }
-
-        private static bool HasNoFriends(LobbySnapshotDto lobby)
-        {
-            return (lobby.FriendsOnline.Count == 0)
-                && (lobby.FriendsInMatch.Count == 0)
-                && (lobby.FriendsUnavailable.Count == 0);
+            return ((FrameworkElement)sender).DataContext as LobbyPlayerViewModel;
         }
     }
 }

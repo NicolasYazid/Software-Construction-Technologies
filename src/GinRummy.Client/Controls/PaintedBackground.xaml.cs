@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using System.Windows;
@@ -10,26 +10,24 @@ namespace GinRummy.Client.Controls
 {
     // The field is deliberately computed at a very low resolution and stretched with nearest neighbour.
     // The result is therefore made of visible square blocks, which ties it to the pixel typefaces of the client.
-    // It also keeps each frame cheap, because the surface has far fewer pixels than the area the control covers.
+    // Each frame therefore computes only the pixels of that small surface and not those of the area the control covers.
     // The three colours are properties, so the hosting screen owns the palette and the control owns only the movement.
     public partial class PaintedBackground : UserControl
     {
-        private const int BytesPerPixel = 4;
+        internal const int BytesPerPixel = 4;
         private const int BlueOffset = 0;
         private const int GreenOffset = 1;
         private const int RedOffset = 2;
         private const int AlphaOffset = 3;
         private const int ByteMask = 0xFF;
-        private const int GreenShift = 8;
-        private const int RedShift = 16;
-        private const int AlphaShift = 24;
 
         private const int DefaultShortSide = 150;
         private const double FramesPerSecond = 24.0;
         private const double FrameInterval = 1.0 / FramesPerSecond;
         private const double DefaultPatternScale = 1.0;
+        private const double PatternScaleTolerance = 0.0001;
         private const int MinimumSideInPixels = 2;
-        private const double BitmapDotsPerInch = 96.0;
+        internal const double BitmapDotsPerInch = 96.0;
         private const double DefaultAspectRatio = 1.0;
 
         private const int FoldCount = 5;
@@ -64,13 +62,13 @@ namespace GinRummy.Client.Controls
         private const double Unit = 1.0;
         private const double Zero = 0.0;
 
-        private static readonly Color FallbackDeepColour = Color.FromRgb(6, 24, 15);
-        private static readonly Color FallbackMidColour = Color.FromRgb(30, 103, 70);
-        private static readonly Color FallbackGlowColour = Color.FromRgb(106, 210, 154);
+        private static readonly Color s_defaultDeepColour = Color.FromRgb(6, 24, 15);
+        private static readonly Color s_defaultMidColour = Color.FromRgb(30, 103, 70);
+        private static readonly Color s_defaultGlowColour = Color.FromRgb(106, 210, 154);
 
         public static readonly DependencyProperty PatternScaleProperty =
             DependencyProperty.Register(
-                "PatternScale",
+                nameof(PatternScale),
                 typeof(double),
                 typeof(PaintedBackground),
                 new PropertyMetadata(DefaultPatternScale));
@@ -79,31 +77,31 @@ namespace GinRummy.Client.Controls
         // A panel and a whole screen need different values for the blocks to measure the same on both.
         public static readonly DependencyProperty BlockResolutionProperty =
             DependencyProperty.Register(
-                "BlockResolution",
+                nameof(BlockResolution),
                 typeof(int),
                 typeof(PaintedBackground),
-                new PropertyMetadata(DefaultShortSide, OnBlockResolutionChanged));
+                new PropertyMetadata(DefaultShortSide, HandleBlockResolutionChanged));
 
         public static readonly DependencyProperty DeepColourProperty =
             DependencyProperty.Register(
-                "DeepColour",
+                nameof(DeepColour),
                 typeof(Color),
                 typeof(PaintedBackground),
-                new PropertyMetadata(FallbackDeepColour));
+                new PropertyMetadata(s_defaultDeepColour));
 
         public static readonly DependencyProperty MidColourProperty =
             DependencyProperty.Register(
-                "MidColour",
+                nameof(MidColour),
                 typeof(Color),
                 typeof(PaintedBackground),
-                new PropertyMetadata(FallbackMidColour));
+                new PropertyMetadata(s_defaultMidColour));
 
         public static readonly DependencyProperty GlowColourProperty =
             DependencyProperty.Register(
-                "GlowColour",
+                nameof(GlowColour),
                 typeof(Color),
                 typeof(PaintedBackground),
-                new PropertyMetadata(FallbackGlowColour));
+                new PropertyMetadata(s_defaultGlowColour));
 
         private readonly Stopwatch _clock;
 
@@ -122,9 +120,9 @@ namespace GinRummy.Client.Controls
         {
             InitializeComponent();
             _clock = new Stopwatch();
-            SizeChanged += OnControlSizeChanged;
-            IsVisibleChanged += OnControlVisibilityChanged;
-            Unloaded += OnControlUnloaded;
+            SizeChanged += HandleControlSizeChanged;
+            IsVisibleChanged += HandleControlVisibilityChanged;
+            Unloaded += HandleControlUnloaded;
         }
 
         public double PatternScale
@@ -160,11 +158,7 @@ namespace GinRummy.Client.Controls
         // A window covered by another one is still visible for WPF, so the hosting screen pauses the paint itself.
         public bool IsPaused
         {
-            get
-            {
-                return _isPaused;
-            }
-
+            get { return _isPaused; }
             set
             {
                 _isPaused = value;
@@ -188,7 +182,7 @@ namespace GinRummy.Client.Controls
             }
         }
 
-        private static void OnBlockResolutionChanged(
+        private static void HandleBlockResolutionChanged(
             DependencyObject source,
             DependencyPropertyChangedEventArgs arguments)
         {
@@ -199,12 +193,12 @@ namespace GinRummy.Client.Controls
             }
         }
 
-        private void OnControlSizeChanged(object sender, SizeChangedEventArgs e)
+        private void HandleControlSizeChanged(object sender, SizeChangedEventArgs e)
         {
             CreateSurface(e.NewSize);
         }
 
-        private void OnControlVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
+        private void HandleControlVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
             if (IsVisible && !_isPaused)
             {
@@ -216,12 +210,12 @@ namespace GinRummy.Client.Controls
             }
         }
 
-        private void OnControlUnloaded(object sender, RoutedEventArgs e)
+        private void HandleControlUnloaded(object sender, RoutedEventArgs e)
         {
             StopAnimation();
         }
 
-        private void OnRendering(object sender, EventArgs e)
+        private void HandleRendering(object sender, EventArgs e)
         {
             PresentFinishedFrame();
             RequestNextFrame();
@@ -232,7 +226,7 @@ namespace GinRummy.Client.Controls
             _clock.Start();
             if (!_isSubscribedToRendering)
             {
-                CompositionTarget.Rendering += OnRendering;
+                CompositionTarget.Rendering += HandleRendering;
                 _isSubscribedToRendering = true;
             }
         }
@@ -241,7 +235,7 @@ namespace GinRummy.Client.Controls
         {
             if (_isSubscribedToRendering)
             {
-                CompositionTarget.Rendering -= OnRendering;
+                CompositionTarget.Rendering -= HandleRendering;
                 _isSubscribedToRendering = false;
             }
 
@@ -331,8 +325,7 @@ namespace GinRummy.Client.Controls
                 return;
             }
 
-            // The paint moves slowly, so two dozen frames a second look as smooth as the rate of the screen.
-            // That rate leaves most of the processor to the rest of the client.
+            // The paint moves slowly, so it is redrawn at most a dozen times a second and not on every frame of the screen.
             double elapsedSeconds = _clock.Elapsed.TotalSeconds;
             if (elapsedSeconds - _lastFrameSeconds < FrameInterval)
             {
@@ -340,7 +333,7 @@ namespace GinRummy.Client.Controls
             }
 
             _lastFrameSeconds = elapsedSeconds;
-            if ((_geometry == null) || !_geometry.PatternScale.Equals(PatternScale))
+            if ((_geometry == null) || (Math.Abs(_geometry.PatternScale - PatternScale) > PatternScaleTolerance))
             {
                 _geometry = BuildGeometry(_pixelWidth, _pixelHeight, PatternScale);
             }
@@ -490,9 +483,9 @@ namespace GinRummy.Client.Controls
         private static void WritePixel(byte[] buffer, int offset, int packedColour)
         {
             buffer[offset + BlueOffset] = (byte)(packedColour & ByteMask);
-            buffer[offset + GreenOffset] = (byte)((packedColour >> GreenShift) & ByteMask);
-            buffer[offset + RedOffset] = (byte)((packedColour >> RedShift) & ByteMask);
-            buffer[offset + AlphaOffset] = (byte)((packedColour >> AlphaShift) & ByteMask);
+            buffer[offset + GreenOffset] = (byte)((packedColour >> PaintPalette.GreenShift) & ByteMask);
+            buffer[offset + RedOffset] = (byte)((packedColour >> PaintPalette.RedShift) & ByteMask);
+            buffer[offset + AlphaOffset] = (byte)((packedColour >> PaintPalette.AlphaShift) & ByteMask);
         }
 
         private static double Clamp(double value, double lowest, double highest)

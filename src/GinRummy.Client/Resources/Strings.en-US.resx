@@ -117,9 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AccountBanned_LblMessage" xml:space="preserve">
-    <value>Your account has been permanently banned for serious or repeated violations.</value>
-  </data>
   <data name="AccountBanned_LblTitle" xml:space="preserve">
     <value>Account banned</value>
   </data>
@@ -131,15 +128,6 @@
   </data>
   <data name="AccountCreated_LblTitle" xml:space="preserve">
     <value>Account created</value>
-  </data>
-  <data name="AccountSuspended_LblMessage" xml:space="preserve">
-    <value>Your account is temporarily suspended due to verified reports.</value>
-  </data>
-  <data name="AccountSuspended_LblTimeRemaining" xml:space="preserve">
-    <value>Time remaining: {0}</value>
-  </data>
-  <data name="AccountSuspended_LblTitle" xml:space="preserve">
-    <value>Account suspended</value>
   </data>
   <data name="Card_A11yFormat" xml:space="preserve">
     <value>{0} of {1}</value>
@@ -180,11 +168,11 @@
   <data name="ConfirmDialog_LblTitleRemoveFriend" xml:space="preserve">
     <value>REMOVE FRIEND</value>
   </data>
+  <data name="ConfirmDialog_LblTitleReportMessage" xml:space="preserve">
+    <value>Report message</value>
+  </data>
   <data name="ConfirmDialog_LblTitleSocialLinkRemove" xml:space="preserve">
     <value>REMOVE LINK</value>
-  </data>
-  <data name="ConfirmDialog_LblTitleSocialLinkReplace" xml:space="preserve">
-    <value>REPLACE LINK</value>
   </data>
   <data name="ConfirmDialog_LblTitleTwoStepDisable" xml:space="preserve">
     <value>TURN OFF TWO-STEP VERIFICATION</value>
@@ -195,17 +183,20 @@
   <data name="EditProfile_BtnChangePhoto" xml:space="preserve">
     <value>Change photo</value>
   </data>
+  <data name="EditProfile_BtnExit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
   <data name="EditProfile_BtnRemovePhoto" xml:space="preserve">
     <value>Remove photo</value>
   </data>
   <data name="EditProfile_BtnSocialLinkRemoveConfirm" xml:space="preserve">
     <value>Remove</value>
   </data>
-  <data name="EditProfile_BtnSocialLinkReplaceConfirm" xml:space="preserve">
-    <value>Replace</value>
-  </data>
   <data name="EditProfile_BtnUnlink" xml:space="preserve">
     <value>Remove</value>
+  </data>
+  <data name="EditProfile_ChangesSaved" xml:space="preserve">
+    <value>Changes saved</value>
   </data>
   <data name="EditProfile_FieldSocialLink" xml:space="preserve">
     <value>Your social network address</value>
@@ -237,13 +228,6 @@
   <data name="EditProfile_SocialLinkRemoveConfirm" xml:space="preserve">
     <value>Do you want to remove this link from your profile?</value>
   </data>
-  <data name="EditProfile_SocialLinkReplaceConfirm" xml:space="preserve">
-    <value>You already have a link for that network
-Do you want to replace it?</value>
-  </data>
-  <data name="EditProfile_UsernameChanged" xml:space="preserve">
-    <value>Your name was updated</value>
-  </data>
   <data name="ErrorDialog_BtnRetry" xml:space="preserve">
     <value>Retry</value>
   </data>
@@ -265,6 +249,9 @@ Do you want to replace it?</value>
   <data name="ErrorDialog_LblTitlePlayerBusy" xml:space="preserve">
     <value>YOU ARE ALREADY IN A MATCH</value>
   </data>
+  <data name="ErrorDialog_LblTitleMatchFinished" xml:space="preserve">
+    <value>MATCH OVER</value>
+  </data>
   <data name="ErrorDialog_LblTitleServiceUnavailable" xml:space="preserve">
     <value>SERVICE UNAVAILABLE</value>
   </data>
@@ -276,6 +263,12 @@ Do you want to replace it?</value>
   </data>
   <data name="ErrorDialog_LblTitleUnexpected" xml:space="preserve">
     <value>SOMETHING WENT WRONG</value>
+  </data>
+  <data name="Error_AuthCodeAlreadyUsed" xml:space="preserve">
+    <value>That code was already used</value>
+  </data>
+  <data name="Error_AuthCodeExpired" xml:space="preserve">
+    <value>The code expired, request a new one</value>
   </data>
   <data name="Error_AuthCodeInvalid" xml:space="preserve">
     <value>The code is not correct</value>
@@ -295,6 +288,9 @@ Do you want to replace it?</value>
   <data name="Error_AuthResendLimitReached" xml:space="preserve">
     <value>Wait a moment before requesting another code</value>
   </data>
+  <data name="Error_AuthSamePassword" xml:space="preserve">
+    <value>The new password must be different from the current one</value>
+  </data>
   <data name="Error_AuthSessionExpired" xml:space="preserve">
     <value>Your session is no longer valid, please log in again</value>
   </data>
@@ -306,6 +302,9 @@ Do you want to replace it?</value>
   </data>
   <data name="Error_GamePlayerBusy" xml:space="preserve">
     <value>You are already in a match</value>
+  </data>
+  <data name="Error_GameMatchFinished" xml:space="preserve">
+    <value>You did not reconnect in time. If your opponent was still connected, they won the match by forfeit.</value>
   </data>
   <data name="Error_ModAccountSuspended" xml:space="preserve">
     <value>Your account is suspended</value>
@@ -331,6 +330,9 @@ Please try again in a few minutes.</value>
   </data>
   <data name="Error_ValFieldLength" xml:space="preserve">
     <value>The text is too long. Maximum {0} characters.</value>
+  </data>
+  <data name="Error_ValInvalidCodeFormat" xml:space="preserve">
+    <value>The code must have six valid digits</value>
   </data>
   <data name="Error_ValInvalidEmailFormat" xml:space="preserve">
     <value>Enter a valid email address</value>
@@ -374,6 +376,9 @@ Search for a player by their public tag to send them a request.</value>
   </data>
   <data name="GameTable_BtnNextHand" xml:space="preserve">
     <value>NEXT HAND</value>
+  </data>
+  <data name="GameTable_BtnSeeMatchResult" xml:space="preserve">
+    <value>SEE RESULT</value>
   </data>
   <data name="GameTable_BtnPass" xml:space="preserve">
     <value>Pass</value>
@@ -419,8 +424,17 @@ Search for a player by their public tag to send them a request.</value>
 
 You: {0}   -   Opponent: {1}</value>
   </data>
+  <data name="GameTable_LblGinAnnounce" xml:space="preserve">
+    <value>{0} KNOCKED WITH NO UNMATCHED CARDS, SO {2} CANNOT LAY OFF</value>
+  </data>
+  <data name="GameTable_LblGinBonus" xml:space="preserve">
+    <value>Plus the gin bonus</value>
+  </data>
+  <data name="GameTable_LblGinTitle" xml:space="preserve">
+    <value>Gin</value>
+  </data>
   <data name="GameTable_LblHandHint" xml:space="preserve">
-    <value>Tap a card to select it and drag to reorder</value>
+    <value>Tap a card to select it, drag it to reorder or drop it on the discard pile to discard it</value>
   </data>
   <data name="GameTable_LblHandRoleDefended" xml:space="preserve">
     <value>YOU • DEFENDED</value>
@@ -445,6 +459,12 @@ You: {0}   -   Opponent: {1}</value>
   </data>
   <data name="GameTable_LblMeldRun" xml:space="preserve">
     <value>RUN</value>
+  </data>
+  <data name="GameTable_LblMeldThree" xml:space="preserve">
+    <value>THREE OF A KIND</value>
+  </data>
+  <data name="GameTable_LblMeldFour" xml:space="preserve">
+    <value>FOUR OF A KIND</value>
   </data>
   <data name="GameTable_LblMeldSet" xml:space="preserve">
     <value>SET</value>
@@ -479,6 +499,15 @@ You: {0}   -   Opponent: {1}</value>
   <data name="GameTable_LblTarget" xml:space="preserve">
     <value>Target</value>
   </data>
+  <data name="GameTable_LblUndercutAnnounce" xml:space="preserve">
+    <value>{0} KNOCKED WITH {1} AND {2} ENDED WITH THE SAME OR LESS DEADWOOD</value>
+  </data>
+  <data name="GameTable_LblUndercutBonus" xml:space="preserve">
+    <value>Plus the undercut bonus</value>
+  </data>
+  <data name="GameTable_LblUndercutTitle" xml:space="preserve">
+    <value>Undercut</value>
+  </data>
   <data name="GameTable_LblUnmatched" xml:space="preserve">
     <value>UNMATCHED</value>
   </data>
@@ -487,6 +516,12 @@ You: {0}   -   Opponent: {1}</value>
   </data>
   <data name="GameTable_LblVictoryReasonTarget" xml:space="preserve">
     <value>You reached the target score!</value>
+  </data>
+  <data name="GameTable_LblVoidAnnounce" xml:space="preserve">
+    <value>NOBODY KNOCKED BEFORE THE STOCK RAN OUT, SO NOBODY SCORES</value>
+  </data>
+  <data name="GameTable_LblVoidTitle" xml:space="preserve">
+    <value>Void hand</value>
   </data>
   <data name="GameTable_LblWaiting" xml:space="preserve">
     <value>Waiting for your move</value>
@@ -529,6 +564,9 @@ You: {0}   -   Opponent: {1}</value>
   </data>
   <data name="GuestLobby_FriendsDisabled" xml:space="preserve">
     <value>Create an account to have friends</value>
+  </data>
+  <data name="GuestLobby_RankingsDisabled" xml:space="preserve">
+    <value>Join the match! Create an account to enter the leaderboards and challenge your friends.</value>
   </data>
   <data name="HouseRules_LblCardHead" xml:space="preserve">
     <value>House rules</value>
@@ -653,17 +691,14 @@ You: {0}   -   Opponent: {1}</value>
   <data name="LobbyChat_BtnCancelChallenge" xml:space="preserve">
     <value>Cancel challenge</value>
   </data>
-  <data name="LobbyChat_BtnCancelSearch" xml:space="preserve">
-    <value>Cancel search</value>
-  </data>
-  <data name="LobbyChat_BtnFindMatch" xml:space="preserve">
-    <value>Find match</value>
-  </data>
   <data name="LobbyChat_BtnProfile" xml:space="preserve">
     <value>Profile</value>
   </data>
   <data name="LobbyChat_BtnRankings" xml:space="preserve">
     <value>Leaderboard</value>
+  </data>
+  <data name="LobbyChat_BtnReportConfirm" xml:space="preserve">
+    <value>Report</value>
   </data>
   <data name="LobbyChat_ChallengeDeclined" xml:space="preserve">
     <value>Your challenge was declined</value>
@@ -671,20 +706,14 @@ You: {0}   -   Opponent: {1}</value>
   <data name="LobbyChat_ChallengeSent" xml:space="preserve">
     <value>You have challenged this player</value>
   </data>
-  <data name="LobbyChat_EmptyNoPlayers" xml:space="preserve">
-    <value>No players looking to play.</value>
-  </data>
   <data name="LobbyChat_LblChallengeReceived" xml:space="preserve">
     <value>{0} challenged you to a match</value>
   </data>
   <data name="LobbyChat_LblChatRules" xml:space="preserve">
-    <value>Be respectful: no racism, sexism, impersonation or threats. Violations can lead to sanctions.</value>
+    <value>Be respectful: no racism, sexism, insults or threats. Violations can lead to sanctions.</value>
   </data>
   <data name="LobbyChat_LblChatRulesTitle" xml:space="preserve">
     <value>Chat rules</value>
-  </data>
-  <data name="LobbyChat_LblSearchingMatch" xml:space="preserve">
-    <value>LOOKING FOR A MATCH</value>
   </data>
   <data name="LobbyChat_LblVersus" xml:space="preserve">
     <value>vs</value>
@@ -698,17 +727,50 @@ You: {0}   -   Opponent: {1}</value>
   <data name="LobbyChat_MniFriendRequest" xml:space="preserve">
     <value>Friend request</value>
   </data>
+  <data name="LobbyChat_MniFriendRequestSent" xml:space="preserve">
+    <value>Request sent</value>
+  </data>
+  <data name="LobbyChat_FriendRequestToYourself" xml:space="preserve">
+    <value>You cannot send a request to yourself</value>
+  </data>
+  <data name="LobbyChat_FriendRequestAlreadyFriends" xml:space="preserve">
+    <value>That player is already your friend</value>
+  </data>
+  <data name="LobbyChat_FriendRequestAlreadySent" xml:space="preserve">
+    <value>You already sent a request to that player</value>
+  </data>
+  <data name="LobbyChat_IncomingRequestExists" xml:space="preserve">
+    <value>That player already sent you a request</value>
+  </data>
+  <data name="LobbyChat_FriendRequestTooManyPending" xml:space="preserve">
+    <value>This player already has too many pending requests</value>
+  </data>
+  <data name="LobbyChat_FriendRequestOwnFriendLimit" xml:space="preserve">
+    <value>You already reached the friend limit</value>
+  </data>
+  <data name="LobbyChat_FriendRequestPlayerFriendLimit" xml:space="preserve">
+    <value>This player already reached the friend limit</value>
+  </data>
+  <data name="LobbyChat_FriendRequestTooManyPerMinute" xml:space="preserve">
+    <value>You sent too many requests, wait a moment</value>
+  </data>
+  <data name="LobbyChat_FriendRequestWaitingTime" xml:space="preserve">
+    <value>Wait a moment before sending this player another request</value>
+  </data>
   <data name="LobbyChat_MniProfile" xml:space="preserve">
     <value>Profile</value>
   </data>
   <data name="LobbyChat_MniRemoveFriend" xml:space="preserve">
     <value>Remove friend</value>
   </data>
+  <data name="LobbyChat_MniSendMessage" xml:space="preserve">
+    <value>Send message</value>
+  </data>
   <data name="LobbyChat_MniReport" xml:space="preserve">
     <value>Report</value>
   </data>
-  <data name="LobbyChat_NoOpponentAvailable" xml:space="preserve">
-    <value>No opponents available yet. We keep looking.</value>
+  <data name="LobbyChat_ReportConfirm" xml:space="preserve">
+    <value>Are you sure you want to report this player's message?</value>
   </data>
   <data name="LobbyChat_TabEveryone" xml:space="preserve">
     <value>Everyone</value>
@@ -724,9 +786,6 @@ You: {0}   -   Opponent: {1}</value>
   </data>
   <data name="LobbyChat_TxtMessagePlaceholder" xml:space="preserve">
     <value>Write a message</value>
-  </data>
-  <data name="LobbyStatus_LookingToPlay" xml:space="preserve">
-    <value>LOOKING TO PLAY  {0}</value>
   </data>
   <data name="LogIn_LblEmail" xml:space="preserve">
     <value>Email address</value>
@@ -758,11 +817,26 @@ You: {0}   -   Opponent: {1}</value>
   <data name="MainMenu_LblLanguage" xml:space="preserve">
     <value>Language</value>
   </data>
-  <data name="MainMenu_LblSettings" xml:space="preserve">
-    <value>Settings</value>
-  </data>
   <data name="MainMenu_LblTagline" xml:space="preserve">
     <value>Your move. Your win.</value>
+  </data>
+  <data name="Moderation_BanMessage" xml:space="preserve">
+    <value>Your account has been permanently banned due to repeated violations of the rules of conduct.</value>
+  </data>
+  <data name="Moderation_BanReason" xml:space="preserve">
+    <value>Violation of the conduct rules.</value>
+  </data>
+  <data name="Moderation_SanctionMessageAllChats" xml:space="preserve">
+    <value>Your chats will be blocked for 5 minutes due to bad behavior.</value>
+  </data>
+  <data name="Moderation_SanctionMessageLobbyAndMatch" xml:space="preserve">
+    <value>Your chat in the lobby and in matches will be blocked for 5 minutes due to bad behavior.</value>
+  </data>
+  <data name="Moderation_SanctionReason" xml:space="preserve">
+    <value>Offensive language</value>
+  </data>
+  <data name="Moderation_WarningNotice" xml:space="preserve">
+    <value>Notice: You have received a warning for posting the following message on {0:d} at {0:t}: "{1}". Please remember that you can be reported by other players; be more careful next time.</value>
   </data>
   <data name="NewPassword_BtnUpdate" xml:space="preserve">
     <value>Update password</value>
@@ -794,14 +868,20 @@ You: {0}   -   Opponent: {1}</value>
   <data name="Notifications_NoPendingRequests" xml:space="preserve">
     <value>You have no pending requests</value>
   </data>
+  <data name="Notifications_OwnFriendLimit" xml:space="preserve">
+    <value>You already have the maximum of 30 friends</value>
+  </data>
+  <data name="Notifications_RequestAccepted" xml:space="preserve">
+    <value>You are now friends</value>
+  </data>
+  <data name="Notifications_RequesterFriendLimit" xml:space="preserve">
+    <value>That player already has the maximum of 30 friends</value>
+  </data>
   <data name="Notifications_TabFriendRequests" xml:space="preserve">
     <value>Requests</value>
   </data>
   <data name="Notifications_TabSanctions" xml:space="preserve">
     <value>Sanctions</value>
-  </data>
-  <data name="PlayerProfile_BtnAddFriend" xml:space="preserve">
-    <value>Send friend request</value>
   </data>
   <data name="PlayerProfile_BtnClose" xml:space="preserve">
     <value>Close profile</value>
@@ -836,17 +916,11 @@ You: {0}   -   Opponent: {1}</value>
   <data name="ProfilePanel_BtnChangePassword" xml:space="preserve">
     <value>Change password</value>
   </data>
-  <data name="ProfilePanel_BtnLink" xml:space="preserve">
-    <value>Link</value>
-  </data>
   <data name="ProfilePanel_BtnTwoStepDisableConfirm" xml:space="preserve">
     <value>Turn off</value>
   </data>
   <data name="ProfilePanel_EmailChanged" xml:space="preserve">
     <value>Your email was updated</value>
-  </data>
-  <data name="ProfilePanel_LblAudio" xml:space="preserve">
-    <value>Audio and sound</value>
   </data>
   <data name="ProfilePanel_LblChangeEmailTitle" xml:space="preserve">
     <value>Change email</value>
@@ -863,12 +937,6 @@ You: {0}   -   Opponent: {1}</value>
   <data name="ProfilePanel_LblLanguage" xml:space="preserve">
     <value>Language</value>
   </data>
-  <data name="ProfilePanel_LblLinkedAccounts" xml:space="preserve">
-    <value>Linked accounts</value>
-  </data>
-  <data name="ProfilePanel_LblMasterVolume" xml:space="preserve">
-    <value>Master volume</value>
-  </data>
   <data name="ProfilePanel_LblNewEmail" xml:space="preserve">
     <value>New address</value>
   </data>
@@ -884,6 +952,12 @@ You: {0}   -   Opponent: {1}</value>
   <data name="ProfilePanel_LblTwoStepHint" xml:space="preserve">
     <value>Asks for a code when you log in.</value>
   </data>
+  <data name="ProfilePanel_PasswordChanged" xml:space="preserve">
+    <value>Your password was updated</value>
+  </data>
+  <data name="ProfilePanel_SameEmail" xml:space="preserve">
+    <value>That is already the email of your account</value>
+  </data>
   <data name="ProfilePanel_LogOutForfeitWarning" xml:space="preserve">
     <value>If you log out you forfeit the match and it counts as a loss</value>
   </data>
@@ -892,6 +966,9 @@ You: {0}   -   Opponent: {1}</value>
   </data>
   <data name="ProfilePanel_TwoStepDisabled" xml:space="preserve">
     <value>Two-step verification is turned off</value>
+  </data>
+  <data name="ProfilePanel_TwoStepEnabled" xml:space="preserve">
+    <value>Two-step verification is turned on</value>
   </data>
   <data name="ProfilePanel_TxtNewEmailPlaceholder" xml:space="preserve">
     <value>you@email.com</value>
@@ -919,6 +996,9 @@ You: {0}   -   Opponent: {1}</value>
   </data>
   <data name="Rankings_LossesShortFormat" xml:space="preserve">
     <value>{0}L</value>
+  </data>
+  <data name="Rankings_NoFriends" xml:space="preserve">
+    <value>Competition is better together! Add friends to compare your scores.</value>
   </data>
   <data name="Rankings_NoMatches" xml:space="preserve">
     <value>No player matches the search</value>
@@ -1040,11 +1120,14 @@ You: {0}   -   Opponent: {1}</value>
   <data name="Shared_BtnSave" xml:space="preserve">
     <value>Save</value>
   </data>
-  <data name="Shared_ChkKeepSignedIn" xml:space="preserve">
-    <value>Keep me signed in</value>
+  <data name="Shared_CodeNotSent" xml:space="preserve">
+    <value>We could not send you the code. Please try again in a few minutes.</value>
   </data>
   <data name="Shared_LblOr" xml:space="preserve">
     <value>or</value>
+  </data>
+  <data name="Shared_ReportSent" xml:space="preserve">
+    <value>Report sent.</value>
   </data>
   <data name="Shared_TabFriends" xml:space="preserve">
     <value>Friends</value>
@@ -1160,16 +1243,67 @@ You: {0}   -   Opponent: {1}</value>
   <data name="VerifyEmail_TxtCodePlaceholder" xml:space="preserve">
     <value>6-digit code</value>
   </data>
-  <data name="SignUp_DemoCodeGenerated" xml:space="preserve">
-    <value>Your verification code is: {0}</value>
+  <data name="Error_SocialPlayerNotFound" xml:space="preserve">
+    <value>We couldn't find any player with that tag</value>
   </data>
-  <data name="Error_AuthEmailNotFound" xml:space="preserve">
-    <value>No account exists with that email.</value>
+  <data name="Search_OwnTagNotice" xml:space="preserve">
+    <value>That is your own tag</value>
   </data>
-  <data name="Error_AuthWrongPassword" xml:space="preserve">
-    <value>The password is incorrect.</value>
+  <data name="Error_ValInvalidUrl" xml:space="preserve">
+    <value>That address is not valid</value>
   </data>
-  <data name="LogIn_DemoSignInSuccess" xml:space="preserve">
-    <value>Sign-in successful. Welcome, {0}!</value>
+  <data name="LobbyChat_ChallengeUnavailable" xml:space="preserve">
+    <value>The player is not available for a challenge</value>
+  </data>
+  <data name="GameTable_BtnDrawFromStock" xml:space="preserve">
+    <value>Draw from stock</value>
+  </data>
+  <data name="GameTable_BtnDrawFromDiscardPile" xml:space="preserve">
+    <value>Take from discard pile</value>
+  </data>
+  <data name="GameTable_BtnDiscard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="GameTable_BtnKnock" xml:space="preserve">
+    <value>Knock</value>
+  </data>
+  <data name="GameTable_BtnSortHand" xml:space="preserve">
+    <value>Sort</value>
+  </data>
+  <data name="GameTable_LblOpponentTurn" xml:space="preserve">
+    <value>{0}'s turn</value>
+  </data>
+  <data name="GameTable_LblInvalidMove" xml:space="preserve">
+    <value>That move is not allowed</value>
+  </data>
+  <data name="GameTable_LblRoundVoid" xml:space="preserve">
+    <value>STOCK RAN OUT: NOBODY WINS THE HAND</value>
+  </data>
+  <data name="GameTable_LblDeadwoodOf" xml:space="preserve">
+    <value>{0}'s deadwood</value>
+  </data>
+  <data name="GameTable_LblHandRoleDefender" xml:space="preserve">
+    <value>{0} • DEFENDED</value>
+  </data>
+  <data name="GameTable_LogTookDiscardFormat" xml:space="preserve">
+    <value>Took {0} from the discard pile</value>
+  </data>
+  <data name="Error_GameCannotChallengeSelf" xml:space="preserve">
+    <value>You cannot challenge yourself</value>
+  </data>
+  <data name="Error_GameOpponentBusy" xml:space="preserve">
+    <value>That player is already in a match</value>
+  </data>
+  <data name="Error_GameChallengeExpired" xml:space="preserve">
+    <value>That challenge is no longer available</value>
+  </data>
+  <data name="Error_DataConcurrentChallenge" xml:space="preserve">
+    <value>That player challenged you at the same time</value>
+  </data>
+  <data name="LobbyChat_PlayerNotAvailable" xml:space="preserve">
+    <value>That player is not available</value>
+  </data>
+  <data name="LobbyChat_ChallengeCancelled" xml:space="preserve">
+    <value>You cancelled your challenge</value>
   </data>
 </root>

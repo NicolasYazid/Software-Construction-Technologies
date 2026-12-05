@@ -17,11 +17,11 @@ namespace GinRummy.Client.Views
         protected GuiModalBase()
         {
             _localization = LocalizationProvider.Instance;
-            _localization.PropertyChanged += OnLocalizationChanged;
+            _localization.PropertyChanged += HandleLocalizationChanged;
             HasCloseButton = true;
             HorizontalAlignment = HorizontalAlignment.Center;
             VerticalAlignment = VerticalAlignment.Center;
-            Loaded += OnModalLoaded;
+            Loaded += HandleModalLoaded;
         }
 
         public event EventHandler Closed;
@@ -48,8 +48,8 @@ namespace GinRummy.Client.Views
             }
 
             _isClosed = true;
-            _localization.PropertyChanged -= OnLocalizationChanged;
-            Loaded -= OnModalLoaded;
+            _localization.PropertyChanged -= HandleLocalizationChanged;
+            Loaded -= HandleModalLoaded;
             if (_host != null)
             {
                 _host.RemoveModal(this);
@@ -87,13 +87,27 @@ namespace GinRummy.Client.Views
             _host.EnterLobby(lobby);
         }
 
-        private void OnLocalizationChanged(object sender, PropertyChangedEventArgs e)
+        // Closing the lobby ends the presence subscription, so the other players see the player leave.
+        // The token is forgotten too, so nobody else can use the account on this computer (CU-03).
+        protected void LeaveLobby()
+        {
+            GuiWindowBase lobby = _host;
+            Close();
+            if (lobby != null)
+            {
+                lobby.Close();
+            }
+
+            ((App)Application.Current).ForgetSignedInPlayer();
+        }
+
+        private void HandleLocalizationChanged(object sender, PropertyChangedEventArgs e)
         {
             RefreshFormattedText();
         }
 
         // The focus moves to the first field so that a modal keeps the keyboard behavior of the windows it replaced.
-        private void OnModalLoaded(object sender, RoutedEventArgs e)
+        private void HandleModalLoaded(object sender, RoutedEventArgs e)
         {
             MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
         }

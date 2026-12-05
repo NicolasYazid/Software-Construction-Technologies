@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ReferenceGroup xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ID="677fecfd-b641-4f23-8e75-20071978ab3a" xmlns="urn:schemas-microsoft-com:xml-wcfservicemap">
+  <ClientOptions>
+    <GenerateAsynchronousMethods>false</GenerateAsynchronousMethods>
+    <GenerateTaskBasedAsynchronousMethod>true</GenerateTaskBasedAsynchronousMethod>
+    <EnableDataBinding>true</EnableDataBinding>
+    <ExcludedTypes />
+    <ImportXmlTypes>false</ImportXmlTypes>
+    <GenerateInternalTypes>false</GenerateInternalTypes>
+    <GenerateMessageContracts>false</GenerateMessageContracts>
+    <NamespaceMappings />
+    <CollectionMappings />
+    <GenerateSerializableTypes>true</GenerateSerializableTypes>
+    <Serializer>Auto</Serializer>
+    <UseSerializerForFaults>true</UseSerializerForFaults>
+    <ReferenceAllAssemblies>true</ReferenceAllAssemblies>
+    <ReferencedAssemblies />
+    <ReferencedDataContractTypes />
+    <ServiceContractMappings />
+  </ClientOptions>
+  <MetadataSources>
+    <MetadataSource Address="net.tcp://localhost:8001/LogInService/mex" Protocol="mex" SourceId="1" />
+  </MetadataSources>
+  <Metadata>
+    <MetadataFile FileName="service1.wsdl" MetadataType="Wsdl" ID="a9512463-b687-4567-896c-13c1f69c87cf" SourceId="1" SourceUrl="net.tcp://localhost:8001/LogInService/mex" />
+    <MetadataFile FileName="service2.xsd" MetadataType="Schema" ID="bbbcab99-1235-402d-a95d-37bea2030807" SourceId="1" SourceUrl="net.tcp://localhost:8001/LogInService/mex" />
+    <MetadataFile FileName="service21.xsd" MetadataType="Schema" ID="e1a27757-ff7d-47fe-ab8e-51a80535b68d" SourceId="1" SourceUrl="net.tcp://localhost:8001/LogInService/mex" />
+    <MetadataFile FileName="GinRummy.Contracts.DataContracts.Authentication.xsd" MetadataType="Schema" ID="7787dfc2-3571-4df7-85c3-04d85599cb0c" SourceId="1" SourceUrl="net.tcp://localhost:8001/LogInService/mex" />
+    <MetadataFile FileName="GinRummy.Contracts.Faults.Shared.xsd" MetadataType="Schema" ID="dcd9f682-fc9f-4180-a847-08fd9ec9c414" SourceId="1" SourceUrl="net.tcp://localhost:8001/LogInService/mex" />
+  </Metadata>
+  <Extensions>
+    <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />
+    <ExtensionFile FileName="configuration.svcinfo" Name="configuration.svcinfo" />
+  </Extensions>
+</ReferenceGroup>

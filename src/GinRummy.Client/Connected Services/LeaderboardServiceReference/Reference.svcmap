@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ReferenceGroup xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ID="9b7b1ebb-7684-42a8-95a0-12afece8c4eb" xmlns="urn:schemas-microsoft-com:xml-wcfservicemap">
+  <ClientOptions>
+    <GenerateAsynchronousMethods>false</GenerateAsynchronousMethods>
+    <GenerateTaskBasedAsynchronousMethod>true</GenerateTaskBasedAsynchronousMethod>
+    <EnableDataBinding>true</EnableDataBinding>
+    <ExcludedTypes />
+    <ImportXmlTypes>false</ImportXmlTypes>
+    <GenerateInternalTypes>false</GenerateInternalTypes>
+    <GenerateMessageContracts>false</GenerateMessageContracts>
+    <NamespaceMappings />
+    <CollectionMappings>
+      <CollectionMapping TypeName="System.Collections.Generic.List`1" Category="List" />
+    </CollectionMappings>
+    <GenerateSerializableTypes>true</GenerateSerializableTypes>
+    <Serializer>Auto</Serializer>
+    <UseSerializerForFaults>true</UseSerializerForFaults>
+    <ReferenceAllAssemblies>true</ReferenceAllAssemblies>
+    <ReferencedAssemblies />
+    <ReferencedDataContractTypes />
+    <ServiceContractMappings />
+  </ClientOptions>
+  <MetadataSources>
+    <MetadataSource Address="net.tcp://localhost:8001/LeaderboardService/mex" Protocol="mex" SourceId="1" />
+  </MetadataSources>
+  <Metadata>
+    <MetadataFile FileName="service.wsdl" MetadataType="Wsdl" ID="4482dcd2-744b-47ab-ac69-0578c42e7883" SourceId="1" SourceUrl="net.tcp://localhost:8001/LeaderboardService/mex" />
+    <MetadataFile FileName="service.xsd" MetadataType="Schema" ID="6b08d3f3-0eae-435c-a33f-9a46aefcf24c" SourceId="1" SourceUrl="net.tcp://localhost:8001/LeaderboardService/mex" />
+    <MetadataFile FileName="service1.xsd" MetadataType="Schema" ID="f3166878-a504-443c-a8e9-509d96fc8453" SourceId="1" SourceUrl="net.tcp://localhost:8001/LeaderboardService/mex" />
+    <MetadataFile FileName="GinRummy.Contracts.DataContracts.PlayerCareer.xsd" MetadataType="Schema" ID="76b37876-511f-4124-b516-649b911b36d5" SourceId="1" SourceUrl="net.tcp://localhost:8001/LeaderboardService/mex" />
+    <MetadataFile FileName="GinRummy.Contracts.Faults.Shared.xsd" MetadataType="Schema" ID="d8a9c553-5fc6-4855-b616-57b74451ad87" SourceId="1" SourceUrl="net.tcp://localhost:8001/LeaderboardService/mex" />
+  </Metadata>
+  <Extensions>
+    <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />
+    <ExtensionFile FileName="configuration.svcinfo" Name="configuration.svcinfo" />
+  </Extensions>
+</ReferenceGroup>

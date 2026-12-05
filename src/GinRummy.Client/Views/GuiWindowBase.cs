@@ -12,8 +12,7 @@ using GinRummy.Client.Localization;
 
 namespace GinRummy.Client.Views
 {
-    // Modals open inside the window over a dimming shade instead of in windows of their own.
-    // The lobby takes the place of the main menu, while the match opens over the lobby.
+    // Modals open inside the window over a dimming shade, so the game keeps one window and no dialog gets lost behind it.
     public class GuiWindowBase : Window
     {
         private const string BackdropBrushKey = "BrsModalBackdrop";
@@ -34,10 +33,10 @@ namespace GinRummy.Client.Views
         protected GuiWindowBase()
         {
             _localization = LocalizationProvider.Instance;
-            _localization.PropertyChanged += OnLocalizationChanged;
+            _localization.PropertyChanged += HandleLocalizationChanged;
             _modals = new List<GuiModalBase>();
-            Closed += OnWindowClosed;
-            PreviewKeyDown += OnWindowPreviewKeyDown;
+            Closed += HandleWindowClosed;
+            PreviewKeyDown += HandleWindowPreviewKeyDown;
         }
 
         protected LocalizationProvider Localization
@@ -132,7 +131,7 @@ namespace GinRummy.Client.Views
             Close();
         }
 
-        // The main menu is looked up as the application main window instead of being passed from screen to screen.
+        // The main menu is the main window of the application, so a screen returns to it without receiving it from the one that opened it.
         private static void ShowMainMenu()
         {
             GuiWindowBase mainMenu = Application.Current.MainWindow as GuiWindowBase;
@@ -204,13 +203,13 @@ namespace GinRummy.Client.Views
             }
         }
 
-        private void OnLocalizationChanged(object sender, PropertyChangedEventArgs e)
+        private void HandleLocalizationChanged(object sender, PropertyChangedEventArgs e)
         {
             RefreshFormattedText();
         }
 
         // Escape closes the top modal to keep the behavior modals had when they were windows of their own.
-        private void OnWindowPreviewKeyDown(object sender, KeyEventArgs e)
+        private void HandleWindowPreviewKeyDown(object sender, KeyEventArgs e)
         {
             if ((e.Key == Key.Escape) && (_modals.Count > 0))
             {
@@ -219,15 +218,14 @@ namespace GinRummy.Client.Views
             }
         }
 
-        private void OnWindowClosed(object sender, EventArgs e)
+        private void HandleWindowClosed(object sender, EventArgs e)
         {
             _isClosed = true;
             CloseAllModals();
-            _localization.PropertyChanged -= OnLocalizationChanged;
-            PreviewKeyDown -= OnWindowPreviewKeyDown;
-            Closed -= OnWindowClosed;
+            _localization.PropertyChanged -= HandleLocalizationChanged;
+            PreviewKeyDown -= HandleWindowPreviewKeyDown;
+            Closed -= HandleWindowClosed;
 
-            // A lobby the player closes, instead of handing it over to another screen, gives its place back to the main menu.
             if (_isInPlaceOfMenu && !_isHandingOver)
             {
                 ShowMainMenu();

@@ -1,103 +1,72 @@
 ﻿using System;
 using System.Windows;
-using System.Windows.Threading;
+
+using GinRummy.Client.LogInServiceReference;
+using GinRummy.Client.Models;
+using GinRummy.Client.ViewModels;
 
 namespace GinRummy.Client.Views
 {
     /// <summary>
-    /// Two-step verification screen (P06). Serves CU-02 FA-04, CU-04 and CU-06, each with its
-    /// own instruction key, because one key cannot hold three different values.
+    /// Two-step verification screen (P06). Serves CU-02 FA-04, CU-04 and CU-06.
     /// </summary>
     public partial class GuiTwoStep : GuiModalBase
     {
-        private const int CodeLifetimeSeconds = 300;
-        private const int TimerIntervalSeconds = 1;
-        private const string DurationFormat = @"mm\:ss";
+        private readonly TwoStepViewModel _viewModel;
+        private readonly TwoStepLogInViewModel _logInViewModel;
 
-        private readonly DispatcherTimer _countdownTimer;
-        private readonly TwoStepPurpose _purpose;
-        private TimeSpan _codeRemainingTime;
-
-        public GuiTwoStep()
-            : this(TwoStepPurpose.LogIn)
-        {
-        }
-
-        public GuiTwoStep(TwoStepPurpose purpose)
+        // Each purpose reaches its own service, so the screen receives the view model of the purpose it serves.
+        // Only the sign-in leaves the screen somewhere else, so only its events are followed apart.
+        public GuiTwoStep(TwoStepViewModel viewModel)
         {
             InitializeComponent();
-            _purpose = purpose;
-            _codeRemainingTime = TimeSpan.FromSeconds(CodeLifetimeSeconds);
-            _countdownTimer = new DispatcherTimer();
-            _countdownTimer.Interval = TimeSpan.FromSeconds(TimerIntervalSeconds);
-            _countdownTimer.Tick += OnCountdownTick;
-            _countdownTimer.Start();
-            Closed += OnScreenClosed;
-            RefreshFormattedText();
-        }
-
-        protected override void RefreshFormattedText()
-        {
-            if (lblInstructions != null)
+            _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
+            _viewModel.CodeVerified += HandleCodeVerified;
+            _viewModel.ErrorDialogRequested += HandleErrorDialogRequested;
+            _logInViewModel = viewModel as TwoStepLogInViewModel;
+            if (_logInViewModel != null)
             {
-                lblInstructions.Text = Localization.GetText(ResolveInstructionsKey());
-                lblCodeExpiresIn.Text = Localization.Format(
-                    "TwoStep_LblCodeExpiresIn",
-                    _codeRemainingTime.ToString(DurationFormat, Localization.CurrentCulture));
-            }
-        }
-
-        private string ResolveInstructionsKey()
-        {
-            string key = "TwoStep_LblInstructions";
-            if (_purpose == TwoStepPurpose.EnableTwoStep)
-            {
-                key = "TwoStep_LblInstructionsEnable";
-            }
-            else if (_purpose == TwoStepPurpose.ChangePassword)
-            {
-                key = "TwoStep_LblInstructionsPassword";
+                _logInViewModel.SignedIn += HandleSignedIn;
+                _logInViewModel.AccountRestricted += HandleAccountRestricted;
             }
 
-            return key;
+            DataContext = _viewModel;
+            Closed += HandleScreenClosed;
         }
 
-        private void OnCountdownTick(object sender, EventArgs e)
+        private void HandleCodeVerified(object sender, EventArgs e)
         {
-            if (_codeRemainingTime > TimeSpan.Zero)
+            Close();
+        }
+
+        private void HandleSignedIn(object sender, LogInOutcome signedInPlayer)
+        {
+            ((App)Application.Current).StoreSignedInPlayer(signedInPlayer);
+            EnterLobby(new GuiLobbyChat());
+        }
+
+        private void HandleAccountRestricted(object sender, AccountRestriction restriction)
+        {
+            NavigateTo(AccountRestrictionScreenCommon.CreateScreen(restriction));
+        }
+
+        private void HandleErrorDialogRequested(object sender, ErrorDialogKind kind)
+        {
+            ShowModal(new GuiErrorDialog(kind));
+        }
+
+        private void HandleScreenClosed(object sender, EventArgs e)
+        {
+            _viewModel.CodeCountdown.Stop();
+            _viewModel.CodeVerified -= HandleCodeVerified;
+            _viewModel.ErrorDialogRequested -= HandleErrorDialogRequested;
+            if (_logInViewModel != null)
             {
-                _codeRemainingTime = _codeRemainingTime.Subtract(
-                    TimeSpan.FromSeconds(TimerIntervalSeconds));
+                _logInViewModel.SignedIn -= HandleSignedIn;
+                _logInViewModel.AccountRestricted -= HandleAccountRestricted;
             }
 
-            RefreshFormattedText();
-        }
-
-        private void OnVerifyClick(object sender, RoutedEventArgs e)
-        {
-            // Checking the code belongs to the server, so this screen only advances the navigation of the prototype.
-            // A sign-in ends in the lobby (CU-02 step 11), while the other flows return to the screen that asked for the code.
-            if (_purpose == TwoStepPurpose.LogIn)
-            {
-                EnterLobby(new GuiLobbyChat());
-            }
-            else
-            {
-                Close();
-            }
-        }
-
-        private void OnResendCodeClick(object sender, RoutedEventArgs e)
-        {
-            _codeRemainingTime = TimeSpan.FromSeconds(CodeLifetimeSeconds);
-            RefreshFormattedText();
-        }
-
-        private void OnScreenClosed(object sender, EventArgs e)
-        {
-            _countdownTimer.Stop();
-            _countdownTimer.Tick -= OnCountdownTick;
-            Closed -= OnScreenClosed;
+            Closed -= HandleScreenClosed;
         }
     }
 }

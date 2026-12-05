@@ -110,10 +110,6 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\GuiAccountSuspended.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
     <Page Include="Views\GuiTermsOfService.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -188,7 +184,67 @@
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="Connected Services\RankingsServiceReference\Reference.cs">
+    <Compile Include="Connected Services\ChatMessageServiceReference\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="Connected Services\DirectDuelServiceReference\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="Connected Services\FriendshipServiceReference\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="Connected Services\GameServiceReference\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="Connected Services\LeaderboardServiceReference\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="Connected Services\LogInServiceReference\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="Connected Services\AccountSettingsServiceReference\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="Connected Services\PendingFriendRequestServiceReference\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="Connected Services\FriendRequestResponseServiceReference\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="Connected Services\PlayerModerationServiceReference\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="Connected Services\PlayerProfileServiceReference\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="Connected Services\PlayerPresenceServiceReference\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
+    <Compile Include="Connected Services\SignUpServiceReference\Reference.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
       <DependentUpon>Reference.svcmap</DependentUpon>
@@ -201,6 +257,14 @@
     </Compile>
     <Compile Include="Controls\PaintMix.cs" />
     <Compile Include="Controls\CardBackCommon.cs" />
+    <Compile Include="Controls\CardEventArgs.cs" />
+    <Compile Include="Controls\CardHand.cs" />
+    <Compile Include="Controls\CardMotion.cs" />
+    <Compile Include="Controls\CardMovedEventArgs.cs" />
+    <Compile Include="Controls\CardTilt.cs" />
+    <Compile Include="Controls\HandFan.cs" />
+    <Compile Include="Controls\HoverBulge.cs" />
+    <Compile Include="Effects\CardTiltEffect.cs" />
     <Compile Include="Controls\PaintGeometry.cs" />
     <Compile Include="Controls\PaintPalette.cs" />
     <Compile Include="Controls\PaintFrameRequest.cs" />
@@ -210,11 +274,22 @@
     <Compile Include="Controls\OverlayInsetCommon.cs" />
     <Compile Include="Controls\PixelShapeCommon.cs" />
     <Compile Include="Controls\WaveCommon.cs" />
+    <Compile Include="Models\AccountRestriction.cs" />
+    <Compile Include="Models\LogInCredentials.cs" />
     <Compile Include="Mvvm\RelayCommand.cs" />
     <Compile Include="Mvvm\ViewModelBase.cs" />
-    <Compile Include="Network\RankingServiceClientContract.cs" />
-    <Compile Include="Network\RankingsServiceProxy.cs" />
+    <Compile Include="ViewModels\LogInResultCommon.cs" />
+    <Compile Include="ViewModels\LogInViewModel.cs" />
     <Compile Include="ViewModels\RankingsViewModel.cs" />
+    <Compile Include="ViewModels\CountdownViewModel.cs" />
+    <Compile Include="Converters\ResourceTextConverter.cs" />
+    <Compile Include="ViewModels\TwoStepLogInViewModel.cs" />
+    <Compile Include="ViewModels\AccountSettingsCaller.cs" />
+    <Compile Include="ViewModels\EmailChangeVerifyEmailViewModel.cs" />
+    <Compile Include="ViewModels\PasswordChangeViewModel.cs" />
+    <Compile Include="ViewModels\TwoStepActivationViewModel.cs" />
+    <Compile Include="ViewModels\TwoStepPasswordChangeViewModel.cs" />
+    <Compile Include="Views\AccountRestrictionScreenCommon.cs" />
     <Compile Include="Views\GuiMainMenu.xaml.cs">
       <DependentUpon>GuiMainMenu.xaml</DependentUpon>
     </Compile>
@@ -238,9 +313,6 @@
     </Compile>
     <Compile Include="Views\GuiNewPassword.xaml.cs">
       <DependentUpon>GuiNewPassword.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\GuiAccountSuspended.xaml.cs">
-      <DependentUpon>GuiAccountSuspended.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\GuiTermsOfService.xaml.cs">
       <DependentUpon>GuiTermsOfService.xaml</DependentUpon>
@@ -295,63 +367,282 @@
     <Compile Include="Converters\UpperCaseConverter.cs" />
     <Compile Include="Views\GuiModalBase.cs" />
     <Compile Include="Views\GuiWindowBase.cs" />
-    <Compile Include="Views\VerificationPurpose.cs" />
-    <Compile Include="Views\TwoStepPurpose.cs" />
-    <Compile Include="Views\DurationCommon.cs" />
-    <Compile Include="Views\ErrorDialogKind.cs" />
-    <Compile Include="Views\ConfirmDialogKind.cs" />
-    <Compile Include="Models\ChatEntryDto.cs" />
-    <Compile Include="Models\ChatMessageDto.cs" />
-    <Compile Include="Models\ChallengeNoticeKind.cs" />
-    <Compile Include="Models\ChallengeNoticeDto.cs" />
-    <Compile Include="Models\LobbyPlayerDto.cs" />
-    <Compile Include="Models\MatchPairDto.cs" />
-    <Compile Include="Models\LobbySnapshotDto.cs" />
-    <Compile Include="Models\FriendRequestDto.cs" />
-    <Compile Include="Models\SanctionDto.cs" />
+    <Compile Include="Models\VerificationPurpose.cs" />
+    <Compile Include="Models\TwoStepPurpose.cs" />
+    <Compile Include="Converters\DurationCommon.cs" />
+    <Compile Include="Models\ErrorDialogKind.cs" />
+    <Compile Include="Models\ConfirmDialogKind.cs" />
+    <Compile Include="ViewModels\ErrorDialogViewModel.cs" />
+    <Compile Include="ViewModels\ConfirmDialogViewModel.cs" />
+    <Compile Include="ViewModels\AccountBannedViewModel.cs" />
+    <Compile Include="ViewModels\ReconnectingViewModel.cs" />
+    <Compile Include="ViewModels\HouseRulesViewModel.cs" />
+    <Compile Include="ViewModels\RecoverPasswordViewModel.cs" />
+    <Compile Include="ViewModels\TwoStepViewModel.cs" />
+    <Compile Include="ViewModels\VerifyEmailViewModel.cs" />
+    <Compile Include="ViewModels\NewPasswordViewModel.cs" />
+    <Compile Include="ViewModels\SignUpResultCommon.cs" />
+    <Compile Include="ViewModels\SignUpVerifyEmailViewModel.cs" />
+    <Compile Include="ViewModels\SignUpViewModel.cs" />
+    <Compile Include="Controls\PasswordBindingCommon.cs" />
+    <Compile Include="Controls\AvatarPictureCommon.cs" />
+    <Compile Include="ViewModels\LobbyPlayerViewModel.cs" />
+    <Compile Include="ViewModels\PlayerPictureViewModel.cs" />
+    <Compile Include="ViewModels\MessageReportCaller.cs" />
+    <Compile Include="ViewModels\PlayerModerationViewModel.cs" />
+    <Compile Include="Models\MatchPair.cs" />
+    <Compile Include="ViewModels\SanctionViewModel.cs" />
+    <Compile Include="ViewModels\NotificationsViewModel.cs" />
+    <Compile Include="ViewModels\PendingFriendRequestViewModel.cs" />
+    <Compile Include="ViewModels\SanctionsViewModel.cs" />
+    <Compile Include="ViewModels\PlayerProfileViewModel.cs" />
+    <Compile Include="ViewModels\ProfilePanelViewModel.cs" />
+    <Compile Include="ViewModels\EditProfileViewModel.cs" />
+    <Compile Include="ViewModels\LobbyChatViewModel.cs" />
+    <Compile Include="ViewModels\GameTableViewModel.cs" />
+    <Compile Include="ViewModels\LobbyChallengeViewModel.cs" />
+    <Compile Include="ViewModels\LobbyFriendChatViewModel.cs" />
+    <Compile Include="ViewModels\MatchChatViewModel.cs" />
+    <Compile Include="ViewModels\LobbyFriendshipViewModel.cs" />
+    <Compile Include="Services\ChatMessageConnection.cs" />
+    <Compile Include="Services\DirectDuelConnection.cs" />
+    <Compile Include="Services\FriendRequestResponseConnection.cs" />
+    <Compile Include="Services\FriendshipConnection.cs" />
+    <Compile Include="Services\PlayerModerationConnection.cs" />
+    <Compile Include="Services\PendingFriendRequestsConnection.cs" />
+    <Compile Include="Services\GameConnection.cs" />
+    <Compile Include="Services\PlayerPresenceMonitor.cs" />
+    <Compile Include="Services\ProfilePictureCache.cs" />
+    <Compile Include="Services\ISampleDataService.cs" />
     <Compile Include="Services\SampleDataService.cs" />
     <Compile Include="Converters\LocalizedFormatConverter.cs" />
-    <Compile Include="Views\VisibilityCommon.cs" />
-    <Compile Include="Models\SocialLinkDto.cs" />
-    <Compile Include="Models\LinkedAccountDto.cs" />
-    <Compile Include="Models\AccountSettingsDto.cs" />
-    <Compile Include="Models\PlayerProfileDto.cs" />
-    <Compile Include="Models\RankingEntryDto.cs" />
-    <Compile Include="Models\LeaderboardDto.cs" />
-    <Compile Include="Models\GameRulesDto.cs" />
+    <Compile Include="Models\SocialLink.cs" />
+    <Compile Include="Models\PlayerProfile.cs" />
+    <Compile Include="Models\GameRules.cs" />
     <Compile Include="Converters\CultureNumberConverter.cs" />
     <Compile Include="Models\CardRank.cs" />
     <Compile Include="Models\CardSuit.cs" />
-    <Compile Include="Models\CardDto.cs" />
+    <Compile Include="Models\Card.cs" />
+    <Compile Include="Models\HandOrder.cs" />
     <Compile Include="Models\MeldKind.cs" />
-    <Compile Include="Models\MeldDto.cs" />
+    <Compile Include="Models\Meld.cs" />
     <Compile Include="Models\MatchLogKind.cs" />
-    <Compile Include="Models\MatchLogEntryDto.cs" />
-    <Compile Include="Models\GameTableSnapshotDto.cs" />
-    <Compile Include="Models\HandResultDto.cs" />
+    <Compile Include="Models\MatchLogEntry.cs" />
+    <Compile Include="Models\PictureSizeCommon.cs" />
+    <Compile Include="Models\PlayerProfileChange.cs" />
+    <Compile Include="Models\HandResult.cs" />
     <Compile Include="Models\MatchEndReason.cs" />
-    <Compile Include="Models\MatchResultDto.cs" />
+    <Compile Include="Models\MatchResult.cs" />
     <Compile Include="Converters\CardRankConverter.cs" />
     <Compile Include="Converters\CardNameConverter.cs" />
     <Compile Include="Converters\MatchLogConverter.cs" />
-    <Compile Include="Views\PasswordRevealCommon.cs" />
+    <Compile Include="Converters\PictureSourceConverter.cs" />
+    <Compile Include="Controls\PasswordRevealCommon.cs" />
     <Compile Include="Properties\AssemblyInfo.cs">
       <SubType>Code</SubType>
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Connected Services\RankingsServiceReference\RankingsService.wsdl" />
-    <None Include="Connected Services\RankingsServiceReference\RankingsService.xsd">
+    <None Include="Connected Services\AccountSettingsServiceReference\GinRummy.Contracts.DataContracts.AccountProtection.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\RankingsServiceReference\RankingsService1.xsd">
+    <None Include="Connected Services\AccountSettingsServiceReference\GinRummy.Contracts.Faults.Shared.xsd">
       <SubType>Designer</SubType>
     </None>
-    <None Include="Connected Services\RankingsServiceReference\RankingsService2.xsd">
+    <None Include="Connected Services\AccountSettingsServiceReference\service1.wsdl" />
+    <None Include="Connected Services\AccountSettingsServiceReference\service2.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\AccountSettingsServiceReference\service21.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\ChatMessageServiceReference\GinRummy.Client.ChatMessageServiceReference.ChatAccessOutcome.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\ChatMessageServiceReference\GinRummy.Contracts.DataContracts.SocialCommunication.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\ChatMessageServiceReference\GinRummy.Contracts.Faults.Shared.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\ChatMessageServiceReference\service.wsdl" />
+    <None Include="Connected Services\ChatMessageServiceReference\service.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\ChatMessageServiceReference\service1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\DirectDuelServiceReference\GinRummy.Contracts.DataContracts.DirectDuel.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\DirectDuelServiceReference\GinRummy.Contracts.Faults.Shared.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\DirectDuelServiceReference\service.wsdl" />
+    <None Include="Connected Services\DirectDuelServiceReference\service.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\DirectDuelServiceReference\service1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\FriendshipServiceReference\GinRummy.Client.FriendshipServiceReference.FriendRequestOutcome.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\FriendshipServiceReference\GinRummy.Contracts.DataContracts.Friendship.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\FriendshipServiceReference\GinRummy.Contracts.Faults.Shared.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\FriendshipServiceReference\service.wsdl" />
+    <None Include="Connected Services\FriendshipServiceReference\service.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\FriendshipServiceReference\service1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\GameServiceReference\GinRummy.Contracts.DataContracts.Gameplay.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\GameServiceReference\GinRummy.Contracts.Faults.Shared.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\GameServiceReference\service.wsdl" />
+    <None Include="Connected Services\GameServiceReference\service.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\GameServiceReference\service1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\LeaderboardServiceReference\GinRummy.Client.LeaderboardServiceReference.PlayerRanking.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\LeaderboardServiceReference\GinRummy.Contracts.DataContracts.PlayerCareer.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\LeaderboardServiceReference\GinRummy.Contracts.Faults.Shared.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\LeaderboardServiceReference\service.wsdl" />
+    <None Include="Connected Services\LeaderboardServiceReference\service.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\LeaderboardServiceReference\service1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\LogInServiceReference\GinRummy.Client.LogInServiceReference.LogInOutcome.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\AccountSettingsServiceReference\GinRummy.Client.AccountSettingsServiceReference.AccountSettingsDetails.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\LogInServiceReference\GinRummy.Contracts.DataContracts.Authentication.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\LogInServiceReference\GinRummy.Contracts.Faults.Shared.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\LogInServiceReference\service1.wsdl" />
+    <None Include="Connected Services\LogInServiceReference\service2.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\LogInServiceReference\service21.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PendingFriendRequestServiceReference\GinRummy.Client.PendingFriendRequestServiceReference.FriendRequest.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\PendingFriendRequestServiceReference\GinRummy.Contracts.DataContracts.Friendship.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PendingFriendRequestServiceReference\GinRummy.Contracts.Faults.Shared.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PendingFriendRequestServiceReference\service.wsdl" />
+    <None Include="Connected Services\PendingFriendRequestServiceReference\service.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PendingFriendRequestServiceReference\service1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\FriendRequestResponseServiceReference\GinRummy.Client.FriendRequestResponseServiceReference.FriendRequestResponseOutcome.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\FriendRequestResponseServiceReference\GinRummy.Contracts.DataContracts.Friendship.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\FriendRequestResponseServiceReference\GinRummy.Contracts.Faults.Shared.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\FriendRequestResponseServiceReference\service.wsdl" />
+    <None Include="Connected Services\FriendRequestResponseServiceReference\service.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\FriendRequestResponseServiceReference\service1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerModerationServiceReference\GinRummy.Contracts.DataContracts.PlayerModeration.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerModerationServiceReference\GinRummy.Contracts.Faults.Shared.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerModerationServiceReference\service.wsdl" />
+    <None Include="Connected Services\PlayerModerationServiceReference\service.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerModerationServiceReference\service1.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerPresenceServiceReference\GinRummy.Contracts.DataContracts.PlayerPresence.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerPresenceServiceReference\GinRummy.Contracts.Faults.Shared.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerPresenceServiceReference\service1.wsdl" />
+    <None Include="Connected Services\PlayerPresenceServiceReference\service2.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerPresenceServiceReference\service21.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerProfileServiceReference\GinRummy.Client.PlayerProfileServiceReference.PlayerProfileDetails.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\PlayerProfileServiceReference\GinRummy.Client.PlayerProfileServiceReference.SocialLinkDetails.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\PlayerProfileServiceReference\GinRummy.Contracts.DataContracts.PlayerCustomization.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerProfileServiceReference\GinRummy.Contracts.Faults.Shared.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerProfileServiceReference\service1.wsdl" />
+    <None Include="Connected Services\PlayerProfileServiceReference\service2.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\PlayerProfileServiceReference\service21.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\SignUpServiceReference\GinRummy.Client.SignUpServiceReference.SignUpOutcome.datasource">
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </None>
+    <None Include="Connected Services\SignUpServiceReference\GinRummy.Contracts.DataContracts.Authentication.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\SignUpServiceReference\GinRummy.Contracts.Faults.Shared.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\SignUpServiceReference\service.wsdl" />
+    <None Include="Connected Services\SignUpServiceReference\service.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Connected Services\SignUpServiceReference\service1.xsd">
       <SubType>Designer</SubType>
     </None>
     <None Include="packages.config" />
-    <None Include="Properties\DataSources\GinRummy.Contracts.PlayerRankingDto.datasource" />
     <Resource Include="Fonts\Cairopixel-Medium.ttf" />
     <Resource Include="Fonts\HigherPixels-Regular.ttf" />
     <Resource Include="Fonts\RetroByte-Medium.ttf" />
@@ -364,32 +655,183 @@
     <EmbeddedResource Include="Resources\Strings.en-US.resx" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\GinRummy.Contracts\GinRummy.Contracts.csproj">
-      <Project>{68290b7b-bb27-4987-a15f-1810e6a24196}</Project>
-      <Name>GinRummy.Contracts</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
     <WCFMetadata Include="Connected Services\" />
   </ItemGroup>
   <ItemGroup>
-    <WCFMetadataStorage Include="Connected Services\RankingsServiceReference\" />
+    <WCFMetadataStorage Include="Connected Services\ChatMessageServiceReference\" />
+    <WCFMetadataStorage Include="Connected Services\DirectDuelServiceReference\" />
+    <WCFMetadataStorage Include="Connected Services\FriendshipServiceReference\" />
+    <WCFMetadataStorage Include="Connected Services\GameServiceReference\" />
+    <WCFMetadataStorage Include="Connected Services\LeaderboardServiceReference\" />
+    <WCFMetadataStorage Include="Connected Services\LogInServiceReference\" />
+    <WCFMetadataStorage Include="Connected Services\AccountSettingsServiceReference\" />
+    <WCFMetadataStorage Include="Connected Services\PendingFriendRequestServiceReference\" />
+    <WCFMetadataStorage Include="Connected Services\FriendRequestResponseServiceReference\" />
+    <WCFMetadataStorage Include="Connected Services\PlayerModerationServiceReference\" />
+    <WCFMetadataStorage Include="Connected Services\PlayerProfileServiceReference\" />
+    <WCFMetadataStorage Include="Connected Services\PlayerPresenceServiceReference\" />
+    <WCFMetadataStorage Include="Connected Services\SignUpServiceReference\" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Connected Services\RankingsServiceReference\RankingsService.disco" />
+    <None Include="Connected Services\LogInServiceReference\configuration91.svcinfo" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Connected Services\RankingsServiceReference\configuration91.svcinfo" />
+    <None Include="Connected Services\AccountSettingsServiceReference\configuration91.svcinfo" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Connected Services\RankingsServiceReference\configuration.svcinfo" />
+    <None Include="Connected Services\AccountSettingsServiceReference\configuration.svcinfo" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Connected Services\RankingsServiceReference\Reference.svcmap">
+    <None Include="Connected Services\AccountSettingsServiceReference\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\PlayerProfileServiceReference\configuration91.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\PlayerProfileServiceReference\configuration.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\PlayerProfileServiceReference\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\LogInServiceReference\configuration.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\LogInServiceReference\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\PlayerPresenceServiceReference\configuration91.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\PlayerPresenceServiceReference\configuration.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\PlayerPresenceServiceReference\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\SignUpServiceReference\configuration91.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\SignUpServiceReference\configuration.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\SignUpServiceReference\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\ChatMessageServiceReference\configuration91.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\ChatMessageServiceReference\configuration.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\ChatMessageServiceReference\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\DirectDuelServiceReference\configuration91.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\DirectDuelServiceReference\configuration.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\DirectDuelServiceReference\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\GameServiceReference\configuration91.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\GameServiceReference\configuration.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\GameServiceReference\Reference.svcmap">
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.cs</LastGenOutput>
     </None>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="$(MSBuildBinPath)\Microsoft.WinFX.targets" Condition="false" />
+  <ItemGroup>
+    <None Include="Effects\CardTilt.fx" />
+    <Resource Include="Effects\CardTilt.ps" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\FriendshipServiceReference\configuration91.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\FriendshipServiceReference\configuration.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\FriendshipServiceReference\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\PendingFriendRequestServiceReference\configuration91.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\PendingFriendRequestServiceReference\configuration.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\PendingFriendRequestServiceReference\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\FriendRequestResponseServiceReference\configuration91.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\FriendRequestResponseServiceReference\configuration.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\FriendRequestResponseServiceReference\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\LeaderboardServiceReference\configuration91.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\LeaderboardServiceReference\configuration.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\LeaderboardServiceReference\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\PlayerModerationServiceReference\configuration91.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\PlayerModerationServiceReference\configuration.svcinfo" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connected Services\PlayerModerationServiceReference\Reference.svcmap">
+      <Generator>WCF Proxy Generator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
 </Project>

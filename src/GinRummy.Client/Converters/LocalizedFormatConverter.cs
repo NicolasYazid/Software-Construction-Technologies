@@ -4,7 +4,6 @@ using System.Windows;
 using System.Windows.Data;
 
 using GinRummy.Client.Localization;
-using GinRummy.Client.Views;
 
 namespace GinRummy.Client.Converters
 {
@@ -12,6 +11,8 @@ namespace GinRummy.Client.Converters
     // The format string is bound to the localization provider so that the message is rebuilt when the culture changes.
     public sealed class LocalizedFormatConverter : IMultiValueConverter
     {
+        public bool IsUpperCase { get; set; }
+
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
             string result = string.Empty;
@@ -29,6 +30,10 @@ namespace GinRummy.Client.Converters
                 }
 
                 result = string.Format(activeCulture, format, arguments);
+                if (IsUpperCase)
+                {
+                    result = result.ToUpper(activeCulture);
+                }
             }
 
             return result;
@@ -49,6 +54,11 @@ namespace GinRummy.Client.Converters
             else if (argument is TimeSpan duration)
             {
                 formatted = DurationCommon.ToClock(duration, culture);
+            }
+            else if ((argument is DateTime moment) && (moment.Kind == DateTimeKind.Utc))
+            {
+                // The server sends every time in UTC, so it is turned into the local time of the player only when it is shown.
+                formatted = moment.ToLocalTime().ToString(argumentFormat, culture);
             }
             else if (!string.IsNullOrEmpty(argumentFormat) && (argument is IFormattable formattable))
             {

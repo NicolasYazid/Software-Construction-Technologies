@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ReferenceGroup xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ID="3440b101-b76c-4740-b08c-1ffc70cb3508" xmlns="urn:schemas-microsoft-com:xml-wcfservicemap">
+  <ClientOptions>
+    <GenerateAsynchronousMethods>false</GenerateAsynchronousMethods>
+    <GenerateTaskBasedAsynchronousMethod>true</GenerateTaskBasedAsynchronousMethod>
+    <EnableDataBinding>true</EnableDataBinding>
+    <ExcludedTypes />
+    <ImportXmlTypes>false</ImportXmlTypes>
+    <GenerateInternalTypes>false</GenerateInternalTypes>
+    <GenerateMessageContracts>false</GenerateMessageContracts>
+    <NamespaceMappings />
+    <CollectionMappings>
+      <CollectionMapping TypeName="System.Collections.Generic.List`1" Category="List" />
+    </CollectionMappings>
+    <GenerateSerializableTypes>true</GenerateSerializableTypes>
+    <Serializer>Auto</Serializer>
+    <UseSerializerForFaults>true</UseSerializerForFaults>
+    <ReferenceAllAssemblies>true</ReferenceAllAssemblies>
+    <ReferencedAssemblies />
+    <ReferencedDataContractTypes />
+    <ServiceContractMappings />
+  </ClientOptions>
+  <MetadataSources>
+    <MetadataSource Address="net.tcp://localhost:8001/PlayerProfileService/mex" Protocol="mex" SourceId="1" />
+  </MetadataSources>
+  <Metadata>
+    <MetadataFile FileName="service1.wsdl" MetadataType="Wsdl" ID="32c75a2c-73f9-46df-b552-ac18a4bf6af1" SourceId="1" SourceUrl="net.tcp://localhost:8001/PlayerProfileService/mex" />
+    <MetadataFile FileName="service2.xsd" MetadataType="Schema" ID="b9fa831b-e2bd-4bd8-a3fa-32b85f51172c" SourceId="1" SourceUrl="net.tcp://localhost:8001/PlayerProfileService/mex" />
+    <MetadataFile FileName="service21.xsd" MetadataType="Schema" ID="669adb8a-2c4e-4213-8890-c0c9fd0c6983" SourceId="1" SourceUrl="net.tcp://localhost:8001/PlayerProfileService/mex" />
+    <MetadataFile FileName="GinRummy.Contracts.DataContracts.PlayerCustomization.xsd" MetadataType="Schema" ID="8f0966a2-28e6-40c5-bcdb-1c79bb2e4189" SourceId="1" SourceUrl="net.tcp://localhost:8001/PlayerProfileService/mex" />
+    <MetadataFile FileName="GinRummy.Contracts.Faults.Shared.xsd" MetadataType="Schema" ID="e17a7005-8eca-41c3-ad3e-997fe1160895" SourceId="1" SourceUrl="net.tcp://localhost:8001/PlayerProfileService/mex" />
+  </Metadata>
+  <Extensions>
+    <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />
+    <ExtensionFile FileName="configuration.svcinfo" Name="configuration.svcinfo" />
+  </Extensions>
+</ReferenceGroup>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ReferenceGroup xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ID="0d88145f-549b-4ed6-83b8-a248c38e59e2" xmlns="urn:schemas-microsoft-com:xml-wcfservicemap">
+  <ClientOptions>
+    <GenerateAsynchronousMethods>false</GenerateAsynchronousMethods>
+    <GenerateTaskBasedAsynchronousMethod>true</GenerateTaskBasedAsynchronousMethod>
+    <EnableDataBinding>true</EnableDataBinding>
+    <ExcludedTypes />
+    <ImportXmlTypes>false</ImportXmlTypes>
+    <GenerateInternalTypes>false</GenerateInternalTypes>
+    <GenerateMessageContracts>false</GenerateMessageContracts>
+    <NamespaceMappings />
+    <CollectionMappings />
+    <GenerateSerializableTypes>true</GenerateSerializableTypes>
+    <Serializer>Auto</Serializer>
+    <UseSerializerForFaults>true</UseSerializerForFaults>
+    <ReferenceAllAssemblies>true</ReferenceAllAssemblies>
+    <ReferencedAssemblies />
+    <ReferencedDataContractTypes />
+    <ServiceContractMappings />
+  </ClientOptions>
+  <MetadataSources>
+    <MetadataSource Address="net.tcp://localhost:8001/PlayerModerationService/mex" Protocol="mex" SourceId="1" />
+  </MetadataSources>
+  <Metadata>
+    <MetadataFile FileName="service.wsdl" MetadataType="Wsdl" ID="38b6c30f-0171-425b-89ab-01694a9c650d" SourceId="1" SourceUrl="net.tcp://localhost:8001/PlayerModerationService/mex" />
+    <MetadataFile FileName="service.xsd" MetadataType="Schema" ID="9fb58a55-bc10-4733-b076-039587303f75" SourceId="1" SourceUrl="net.tcp://localhost:8001/PlayerModerationService/mex" />
+    <MetadataFile FileName="service1.xsd" MetadataType="Schema" ID="c2ebf59c-d230-43f9-84c9-9d950e4a6381" SourceId="1" SourceUrl="net.tcp://localhost:8001/PlayerModerationService/mex" />
+    <MetadataFile FileName="GinRummy.Contracts.Faults.Shared.xsd" MetadataType="Schema" ID="8e9b70a5-dc27-4a3b-83d0-e106dddf8efb" SourceId="1" SourceUrl="net.tcp://localhost:8001/PlayerModerationService/mex" />
+    <MetadataFile FileName="GinRummy.Contracts.DataContracts.PlayerModeration.xsd" MetadataType="Schema" ID="20e1b7d3-1137-457c-9105-8ef0c6ca3444" SourceId="1" SourceUrl="net.tcp://localhost:8001/PlayerModerationService/mex" />
+  </Metadata>
+  <Extensions>
+    <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />
+    <ExtensionFile FileName="configuration.svcinfo" Name="configuration.svcinfo" />
+  </Extensions>
+</ReferenceGroup>
