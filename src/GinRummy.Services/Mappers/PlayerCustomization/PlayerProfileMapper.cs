@@ -2,7 +2,7 @@
 
 using GinRummy.Application.UseCases.PlayerCustomization;
 using GinRummy.Contracts.DataContracts.PlayerCustomization;
-using GinRummy.Domain.Entities.PlayerCareer;
+using GinRummy.Domain.Entities.PlayerCareer.Ranks;
 using GinRummy.Domain.Entities.PlayerCustomization;
 
 namespace GinRummy.Services.Mappers.PlayerCustomization

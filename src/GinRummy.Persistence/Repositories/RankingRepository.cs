@@ -2,7 +2,8 @@
 using System.Collections.Generic;
 using System.Linq;
 
-using GinRummy.Domain.Entities.PlayerCareer;
+using GinRummy.Domain.Entities.PlayerCareer.Ranks;
+using GinRummy.Domain.Entities.PlayerCareer.Statistics;
 using GinRummy.Domain.Ports.PlayerCareer;
 using GinRummy.Persistence.Persistence;
 
@@ -44,9 +45,9 @@ namespace GinRummy.Persistence.Repositories
         /// Gets every player's stats ordered from the highest score to the lowest.
         /// </summary>
         /// <returns>The ranked stats.</returns>
-        public IList<PlayerStats> GetStatsRankedByScore()
+        public IList<PlayerStatistics> GetStatsRankedByScore()
         {
-            IList<PlayerStats> rankedStats;
+            IList<PlayerStatistics> rankedStats;
             if (_sharedContext != null)
             {
                 rankedStats = ReadStatsRankedByScore(_sharedContext);
@@ -107,14 +108,14 @@ namespace GinRummy.Persistence.Repositories
             return ranks;
         }
 
-        public IList<PlayerStats> GetStatsOfPlayers(IList<int> playerAccountIds)
+        public IList<PlayerStatistics> GetStatsOfPlayers(IList<int> playerAccountIds)
         {
             if (playerAccountIds == null)
             {
                 throw new ArgumentNullException(nameof(playerAccountIds));
             }
 
-            IList<PlayerStats> playersStats;
+            IList<PlayerStatistics> playersStats;
             if (_sharedContext != null)
             {
                 playersStats = ReadStatsOfPlayers(_sharedContext, playerAccountIds);
@@ -176,9 +177,9 @@ namespace GinRummy.Persistence.Repositories
             return publicTags;
         }
 
-        private static IList<PlayerStats> ReadStatsRankedByScore(GinRummyContext context)
+        private static IList<PlayerStatistics> ReadStatsRankedByScore(GinRummyContext context)
         {
-            IList<PlayerStats> rankedStats = context.PlayerStats
+            IList<PlayerStatistics> rankedStats = context.PlayerStats
                 .OrderByDescending(stats => stats.Score)
                 .ToList();
 
@@ -197,10 +198,10 @@ namespace GinRummy.Persistence.Repositories
             return usernames;
         }
 
-        private static IList<PlayerStats> ReadStatsOfPlayers(GinRummyContext context, IList<int> playerAccountIds)
+        private static IList<PlayerStatistics> ReadStatsOfPlayers(GinRummyContext context, IList<int> playerAccountIds)
         {
             List<int> searchedPlayerAccountIds = new List<int>(playerAccountIds);
-            IList<PlayerStats> playersStats = context.PlayerStats
+            IList<PlayerStatistics> playersStats = context.PlayerStats
                 .Where(stats => searchedPlayerAccountIds.Contains(stats.PlayerAccountId))
                 .ToList();
 

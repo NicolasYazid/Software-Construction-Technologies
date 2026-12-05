@@ -6,10 +6,10 @@ using GinRummy.Application.Ports.PlayerCareer;
 using GinRummy.Contracts.DataContracts.PlayerCareer;
 using GinRummy.Contracts.Services.PlayerCareer;
 using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
-using GinRummy.Domain.Entities.PlayerCareer;
+using GinRummy.Domain.Entities.PlayerCareer.Leaderboards;
 using GinRummy.Services.Mappers.PlayerCareer;
 using ContractLeaderboardType = GinRummy.Contracts.DataContracts.PlayerCareer.LeaderboardType;
-using DomainLeaderboardKind = GinRummy.Domain.Entities.PlayerCareer.LeaderboardKind;
+using DomainLeaderboardKind = GinRummy.Domain.Entities.PlayerCareer.Leaderboards.LeaderboardKind;
 
 namespace GinRummy.Services.Services.PlayerCareer
 {

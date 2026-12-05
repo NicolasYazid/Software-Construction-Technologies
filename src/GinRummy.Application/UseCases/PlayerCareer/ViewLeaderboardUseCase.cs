@@ -4,7 +4,9 @@ using System.Linq;
 
 using GinRummy.Application.Ports.PlayerCareer;
 using GinRummy.Domain.Entities.Friendships;
-using GinRummy.Domain.Entities.PlayerCareer;
+using GinRummy.Domain.Entities.PlayerCareer.Leaderboards;
+using GinRummy.Domain.Entities.PlayerCareer.Ranks;
+using GinRummy.Domain.Entities.PlayerCareer.Statistics;
 using GinRummy.Domain.Ports.PlayerCareer;
 using GinRummy.Domain.Shared;
 
@@ -27,7 +29,7 @@ namespace GinRummy.Application.UseCases.PlayerCareer
 
         public IReadOnlyList<LeaderboardPlayerPosition> GetLeaderboard(int playerId, LeaderboardKind leaderboardKind)
         {
-            IList<PlayerStats> stats;
+            IList<PlayerStatistics> stats;
             IDictionary<int, string> usernames;
             if (leaderboardKind == LeaderboardKind.Friends)
             {
@@ -65,15 +67,15 @@ namespace GinRummy.Application.UseCases.PlayerCareer
         }
 
         private IReadOnlyList<LeaderboardPlayerPosition> BuildLeaderboard(
-            IList<PlayerStats> stats,
+            IList<PlayerStatistics> stats,
             IDictionary<int, string> usernames,
             IDictionary<int, int> publicTags,
             IList<Rank> ranks)
         {
             List<LeaderboardPlayerPosition> leaderboard = new List<LeaderboardPlayerPosition>();
-            IList<PlayerStats> orderedStats = LeaderboardRules.OrderByLeaderboardRules(stats, usernames);
+            IList<PlayerStatistics> orderedStats = LeaderboardRules.OrderByLeaderboardRules(stats, usernames);
             int place = FirstPlace;
-            foreach (PlayerStats playerStats in orderedStats)
+            foreach (PlayerStatistics playerStats in orderedStats)
             {
                 Rank rank = _rankResolver.ResolveRank(playerStats.Score, ranks);
                 string username = usernames[playerStats.PlayerAccountId];

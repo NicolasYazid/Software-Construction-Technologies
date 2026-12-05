@@ -3,7 +3,7 @@
 using GinRummy.Domain.Entities.Accounts.AccessTokens;
 using GinRummy.Domain.Entities.Accounts.Guests;
 using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
-using GinRummy.Domain.Entities.PlayerCareer;
+using GinRummy.Domain.Entities.PlayerCareer.Ranks;
 
 namespace GinRummy.Application.UseCases.PlayerPresence
 {

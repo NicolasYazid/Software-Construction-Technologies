@@ -9,7 +9,7 @@ using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Entities.Gameplay.MatchHistories;
 using GinRummy.Domain.Entities.Gameplay.MatchSessions;
 using GinRummy.Domain.Entities.Gameplay.Rounds;
-using GinRummy.Domain.Entities.PlayerCareer;
+using GinRummy.Domain.Entities.PlayerCareer.Statistics;
 using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.Gameplay
@@ -97,8 +97,8 @@ namespace GinRummy.Application.UseCases.Gameplay
         // The history and the stats point to accounts on both sides, so a match against a guest counts for neither of them.
         private static void RecordCareers(IUnitOfWork unitOfWork, int winnerId, int loserId, DateTime endedAt)
         {
-            MatchOutcome victory = new MatchOutcome(true, PlayerStats.PointsPerMatch, endedAt);
-            MatchOutcome defeat = new MatchOutcome(false, PlayerStats.PointsPerMatch, endedAt);
+            MatchOutcome victory = new MatchOutcome(true, PlayerStatistics.PointsPerMatch, endedAt);
+            MatchOutcome defeat = new MatchOutcome(false, PlayerStatistics.PointsPerMatch, endedAt);
             unitOfWork.MatchRepository.AddHistory(new MatchHistory(winnerId, loserId, victory));
             unitOfWork.MatchRepository.AddHistory(new MatchHistory(loserId, winnerId, defeat));
             unitOfWork.PlayerAccountRepository.FindStats(winnerId).RecordWin();

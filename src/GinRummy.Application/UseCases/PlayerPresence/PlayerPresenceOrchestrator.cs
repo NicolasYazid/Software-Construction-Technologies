@@ -8,7 +8,8 @@ using GinRummy.Domain.Entities.Accounts.AccessTokens;
 using GinRummy.Domain.Entities.Accounts.Guests;
 using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Entities.Friendships;
-using GinRummy.Domain.Entities.PlayerCareer;
+using GinRummy.Domain.Entities.PlayerCareer.Ranks;
+using GinRummy.Domain.Entities.PlayerCareer.Statistics;
 using GinRummy.Domain.Entities.PlayerPresence;
 using GinRummy.Domain.Shared;
 
@@ -84,7 +85,7 @@ namespace GinRummy.Application.UseCases.PlayerPresence
         public void ReportCurrentPresenceStateOfPlayers(AccessTokenOwner subscriber, IList<OnlinePlayer> onlinePlayers)
         {
             IList<PlayerAccount> registeredPlayerAccounts;
-            IList<PlayerStats> allStats;
+            IList<PlayerStatistics> allStats;
             IList<Rank> ranks;
             IList<RankedPlayer> onlineGuests;
             IList<int> friendPlayerAccountIds;
@@ -160,13 +161,13 @@ namespace GinRummy.Application.UseCases.PlayerPresence
             return rankedGuest;
         }
 
-        private IList<RankedPlayer> RankPlayers(IList<PlayerAccount> playerAccounts, IList<PlayerStats> allStats, IList<Rank> ranks)
+        private IList<RankedPlayer> RankPlayers(IList<PlayerAccount> playerAccounts, IList<PlayerStatistics> allStats, IList<Rank> ranks)
         {
-            Dictionary<int, PlayerStats> statsByPlayerAccountId = allStats.ToDictionary(stats => stats.PlayerAccountId);
+            Dictionary<int, PlayerStatistics> statsByPlayerAccountId = allStats.ToDictionary(stats => stats.PlayerAccountId);
             IList<RankedPlayer> rankedPlayers = new List<RankedPlayer>();
             foreach (PlayerAccount playerAccount in playerAccounts)
             {
-                PlayerStats stats;
+                PlayerStatistics stats;
                 statsByPlayerAccountId.TryGetValue(playerAccount.PlayerAccountId, out stats);
                 rankedPlayers.Add(RankPlayer(playerAccount, stats, ranks));
             }
@@ -174,7 +175,7 @@ namespace GinRummy.Application.UseCases.PlayerPresence
             return rankedPlayers;
         }
 
-        private RankedPlayer RankPlayer(PlayerAccount playerAccount, PlayerStats stats, IList<Rank> ranks)
+        private RankedPlayer RankPlayer(PlayerAccount playerAccount, PlayerStatistics stats, IList<Rank> ranks)
         {
             int score = 0;
             if (stats != null)

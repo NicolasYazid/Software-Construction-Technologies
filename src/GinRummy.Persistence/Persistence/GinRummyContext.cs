@@ -8,7 +8,8 @@ using GinRummy.Domain.Entities.DirectDuel;
 using GinRummy.Domain.Entities.Friendships;
 using GinRummy.Domain.Entities.Gameplay.MatchHistories;
 using GinRummy.Domain.Entities.Gameplay.MatchSessions;
-using GinRummy.Domain.Entities.PlayerCareer;
+using GinRummy.Domain.Entities.PlayerCareer.Ranks;
+using GinRummy.Domain.Entities.PlayerCareer.Statistics;
 using GinRummy.Domain.Entities.PlayerCustomization;
 using GinRummy.Domain.Entities.PlayerModeration.ProhibitedWords;
 using GinRummy.Domain.Entities.PlayerModeration.Reports;
@@ -77,9 +78,9 @@ namespace GinRummy.Persistence.Persistence
         /// <summary>
         /// Gets the PlayerStats set.
         /// </summary>
-        public DbSet<PlayerStats> PlayerStats
+        public DbSet<PlayerStatistics> PlayerStats
         {
-            get { return Set<PlayerStats>(); }
+            get { return Set<PlayerStatistics>(); }
         }
 
         /// <summary>

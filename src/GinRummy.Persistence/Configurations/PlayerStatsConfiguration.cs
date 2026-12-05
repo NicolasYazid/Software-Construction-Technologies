@@ -1,11 +1,11 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.Data.Entity.ModelConfiguration;
 
-using GinRummy.Domain.Entities.PlayerCareer;
+using GinRummy.Domain.Entities.PlayerCareer.Statistics;
 
 namespace GinRummy.Persistence.Configurations
 {
-    internal class PlayerStatsConfiguration : EntityTypeConfiguration<PlayerStats>
+    internal class PlayerStatsConfiguration : EntityTypeConfiguration<PlayerStatistics>
     {
         public PlayerStatsConfiguration()
         {

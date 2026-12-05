@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-using GinRummy.Domain.Entities.PlayerCareer;
+using GinRummy.Domain.Entities.PlayerCareer.Leaderboards;
 
 namespace GinRummy.Application.Ports.PlayerCareer
 {

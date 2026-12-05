@@ -2,9 +2,10 @@
 using System.Collections.Generic;
 
 using GinRummy.Contracts.DataContracts.PlayerCareer;
-using GinRummy.Domain.Entities.PlayerCareer;
+using GinRummy.Domain.Entities.PlayerCareer.Leaderboards;
+using GinRummy.Domain.Entities.PlayerCareer.Ranks;
 using ContractLeaderboardType = GinRummy.Contracts.DataContracts.PlayerCareer.LeaderboardType;
-using DomainLeaderboardKind = GinRummy.Domain.Entities.PlayerCareer.LeaderboardKind;
+using DomainLeaderboardKind = GinRummy.Domain.Entities.PlayerCareer.Leaderboards.LeaderboardKind;
 
 namespace GinRummy.Services.Mappers.PlayerCareer
 {

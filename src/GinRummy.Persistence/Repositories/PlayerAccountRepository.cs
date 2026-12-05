@@ -7,7 +7,7 @@ using System.Linq;
 
 using GinRummy.Domain;
 using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
-using GinRummy.Domain.Entities.PlayerCareer;
+using GinRummy.Domain.Entities.PlayerCareer.Statistics;
 using GinRummy.Domain.Entities.PlayerCustomization;
 using GinRummy.Domain.Ports.Accounts.PlayerAccounts;
 using GinRummy.Persistence.Persistence;
@@ -167,7 +167,7 @@ namespace GinRummy.Persistence.Repositories
         /// Adds the statistics of a new account and persists them immediately.
         /// </summary>
         /// <param name="newStats">Statistics to create.</param>
-        public void AddStats(PlayerStats newStats)
+        public void AddStats(PlayerStatistics newStats)
         {
             if (_sharedContext != null)
             {
@@ -259,9 +259,9 @@ namespace GinRummy.Persistence.Repositories
         /// </summary>
         /// <param name="playerAccountId">Identifier of the player that owns the statistics.</param>
         /// <returns>The matching statistics, or null.</returns>
-        public PlayerStats FindStats(int playerAccountId)
+        public PlayerStatistics FindStats(int playerAccountId)
         {
-            PlayerStats foundStats;
+            PlayerStatistics foundStats;
             if (_sharedContext != null)
             {
                 foundStats = FindStatsIn(_sharedContext, playerAccountId);
@@ -341,9 +341,9 @@ namespace GinRummy.Persistence.Repositories
             return foundAccount;
         }
 
-        private static PlayerStats FindStatsIn(GinRummyContext context, int playerAccountId)
+        private static PlayerStatistics FindStatsIn(GinRummyContext context, int playerAccountId)
         {
-            PlayerStats foundStats = context.PlayerStats
+            PlayerStatistics foundStats = context.PlayerStats
                 .FirstOrDefault(stats => stats.PlayerAccountId == playerAccountId);
 
             return foundStats;
