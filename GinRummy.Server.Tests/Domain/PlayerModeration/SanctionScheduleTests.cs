@@ -1,6 +1,6 @@
 ﻿using System;
 
-using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.PlayerModeration.Sanctions;
 using GinRummy.Domain.Entities.SocialCommunication;
 using NUnit.Framework;
 
@@ -37,7 +37,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         {
             SanctionSchedule sanctionSchedule = SanctionSchedule.ScheduleAfter(s_createdAt, null);
 
-            Assert.AreEqual(s_createdAt.Add(ModerationRules.SanctionDuration), sanctionSchedule.EndsAt);
+            Assert.AreEqual(s_createdAt.Add(SanctionRules.SanctionDuration), sanctionSchedule.EndsAt);
         }
 
         [Test]

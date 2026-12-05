@@ -1,6 +1,6 @@
 ﻿using System;
 
-using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.PlayerModeration.Sanctions;
 using GinRummy.Domain.Entities.SocialCommunication;
 using NUnit.Framework;
 
@@ -28,7 +28,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         {
             Sanction sanction = CreateSanction(MessageChannel.Lobby);
 
-            Assert.AreEqual(ModerationRules.SanctionReasonKey, sanction.ReasonKey);
+            Assert.AreEqual(SanctionRules.SanctionReasonKey, sanction.ReasonKey);
         }
 
         [Test]
@@ -36,7 +36,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         {
             Sanction sanction = CreateSanction(MessageChannel.Friend);
 
-            Assert.AreEqual(ModerationRules.SanctionMessageAllChatsKey, sanction.MessageKey);
+            Assert.AreEqual(SanctionRules.SanctionMessageAllChatsKey, sanction.MessageKey);
         }
 
         [Test]
@@ -44,7 +44,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         {
             Sanction sanction = CreateSanction(MessageChannel.Match);
 
-            Assert.AreEqual(ModerationRules.SanctionMessageLobbyAndMatchKey, sanction.MessageKey);
+            Assert.AreEqual(SanctionRules.SanctionMessageLobbyAndMatchKey, sanction.MessageKey);
         }
 
         [Test]

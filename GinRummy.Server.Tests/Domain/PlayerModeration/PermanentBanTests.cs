@@ -1,6 +1,6 @@
 ﻿using System;
 
-using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.PlayerModeration.Sanctions;
 using GinRummy.Domain.Entities.SocialCommunication;
 using NUnit.Framework;
 
@@ -27,7 +27,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         {
             PermanentBan permanentBan = new PermanentBan(CreateSanction(), s_createdAt);
 
-            Assert.AreEqual(ModerationRules.BanReasonKey, permanentBan.ReasonKey);
+            Assert.AreEqual(SanctionRules.BanReasonKey, permanentBan.ReasonKey);
         }
 
         [Test]
@@ -35,7 +35,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         {
             PermanentBan permanentBan = new PermanentBan(CreateSanction(), s_createdAt);
 
-            Assert.AreEqual(ModerationRules.BanMessageKey, permanentBan.MessageKey);
+            Assert.AreEqual(SanctionRules.BanMessageKey, permanentBan.MessageKey);
         }
 
         [Test]

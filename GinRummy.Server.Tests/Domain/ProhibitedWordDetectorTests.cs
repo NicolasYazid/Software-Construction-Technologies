@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.PlayerModeration.ProhibitedWords;
 using NUnit.Framework;
 
 namespace GinRummy.Server.Tests.Domain

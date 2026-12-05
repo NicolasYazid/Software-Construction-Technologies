@@ -1,7 +1,7 @@
 ﻿using System;
 
 using GinRummy.Application.UseCases.PlayerModeration;
-using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.PlayerModeration.Reports;
 using GinRummy.Server.Tests.Application.Friendships;
 using NUnit.Framework;
 
@@ -37,7 +37,7 @@ namespace GinRummy.Server.Tests.Application.PlayerModeration
         [Test]
         public void Test_CanSendAnotherReport_OneReportLessThanLimit_ReturnsTrue()
         {
-            RegisterSentReports(ReporterId, ModerationRules.MaxReportsPerPeriod - 1);
+            RegisterSentReports(ReporterId, ReportRules.MaxReportsPerPeriod - 1);
 
             bool canSendAnotherReport = _reportTimeLimits.CanSendAnotherReport(ReporterId);
 
@@ -47,7 +47,7 @@ namespace GinRummy.Server.Tests.Application.PlayerModeration
         [Test]
         public void Test_CanSendAnotherReport_LimitReachedWithinOneMinute_ReturnsFalse()
         {
-            RegisterSentReports(ReporterId, ModerationRules.MaxReportsPerPeriod);
+            RegisterSentReports(ReporterId, ReportRules.MaxReportsPerPeriod);
 
             bool canSendAnotherReport = _reportTimeLimits.CanSendAnotherReport(ReporterId);
 
@@ -57,8 +57,8 @@ namespace GinRummy.Server.Tests.Application.PlayerModeration
         [Test]
         public void Test_CanSendAnotherReport_LimitReachedOneSecondBeforeMinutePasses_ReturnsFalse()
         {
-            RegisterSentReports(ReporterId, ModerationRules.MaxReportsPerPeriod);
-            _fakeClock.MoveForward(ModerationRules.ReportCountingPeriod.Subtract(s_oneSecond));
+            RegisterSentReports(ReporterId, ReportRules.MaxReportsPerPeriod);
+            _fakeClock.MoveForward(ReportRules.ReportCountingPeriod.Subtract(s_oneSecond));
 
             bool canSendAnotherReport = _reportTimeLimits.CanSendAnotherReport(ReporterId);
 
@@ -68,8 +68,8 @@ namespace GinRummy.Server.Tests.Application.PlayerModeration
         [Test]
         public void Test_CanSendAnotherReport_LimitReachedAndOneMinutePassed_ReturnsTrue()
         {
-            RegisterSentReports(ReporterId, ModerationRules.MaxReportsPerPeriod);
-            _fakeClock.MoveForward(ModerationRules.ReportCountingPeriod);
+            RegisterSentReports(ReporterId, ReportRules.MaxReportsPerPeriod);
+            _fakeClock.MoveForward(ReportRules.ReportCountingPeriod);
 
             bool canSendAnotherReport = _reportTimeLimits.CanSendAnotherReport(ReporterId);
 
@@ -79,7 +79,7 @@ namespace GinRummy.Server.Tests.Application.PlayerModeration
         [Test]
         public void Test_CanSendAnotherReport_LimitReachedByAnotherReporter_ReturnsTrue()
         {
-            RegisterSentReports(OtherReporterId, ModerationRules.MaxReportsPerPeriod);
+            RegisterSentReports(OtherReporterId, ReportRules.MaxReportsPerPeriod);
 
             bool canSendAnotherReport = _reportTimeLimits.CanSendAnotherReport(ReporterId);
 

@@ -1,6 +1,6 @@
 ﻿using System;
 
-using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.PlayerModeration.Reports;
 using GinRummy.Domain.Entities.SocialCommunication;
 using NUnit.Framework;
 

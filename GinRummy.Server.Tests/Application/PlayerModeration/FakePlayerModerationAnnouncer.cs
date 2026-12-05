@@ -1,7 +1,8 @@
 ﻿using System.Collections.Generic;
 
 using GinRummy.Application.Ports.PlayerModeration;
-using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.PlayerModeration.Reports;
+using GinRummy.Domain.Entities.PlayerModeration.Sanctions;
 
 namespace GinRummy.Server.Tests.Application.PlayerModeration
 {

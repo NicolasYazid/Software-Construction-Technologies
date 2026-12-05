@@ -1,7 +1,7 @@
 ﻿using System;
 
 using GinRummy.Application.UseCases.SocialCommunication;
-using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.PlayerModeration.Sanctions;
 using GinRummy.Domain.Entities.SocialCommunication;
 using NUnit.Framework;
 

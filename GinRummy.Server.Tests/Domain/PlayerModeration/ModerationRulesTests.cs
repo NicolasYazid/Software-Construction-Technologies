@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 
-using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.PlayerModeration.ProhibitedWords;
+using GinRummy.Domain.Entities.PlayerModeration.Reports;
+using GinRummy.Domain.Entities.PlayerModeration.Sanctions;
 using GinRummy.Domain.Entities.SocialCommunication;
 using NUnit.Framework;
 
@@ -26,7 +28,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         [Test]
         public void Test_CheckReportedMessage_OwnMessage_ReturnsOwnMessage()
         {
-            ReportMessageResult reportMessageResult = ModerationRules.CheckReportedMessage(ReporterId, ReporterId, true);
+            ReportMessageResult reportMessageResult = ReportRules.CheckReportedMessage(ReporterId, ReporterId, true);
 
             Assert.AreEqual(ReportMessageResult.OwnMessage, reportMessageResult);
         }
@@ -34,7 +36,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         [Test]
         public void Test_CheckReportedMessage_MessageNotVisibleToReporter_ReturnsMessageNotVisible()
         {
-            ReportMessageResult reportMessageResult = ModerationRules.CheckReportedMessage(ReporterId, AuthorId, false);
+            ReportMessageResult reportMessageResult = ReportRules.CheckReportedMessage(ReporterId, AuthorId, false);
 
             Assert.AreEqual(ReportMessageResult.MessageNotVisible, reportMessageResult);
         }
@@ -42,7 +44,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         [Test]
         public void Test_CheckReportedMessage_VisibleMessageOfAnotherPlayer_ReturnsAccepted()
         {
-            ReportMessageResult reportMessageResult = ModerationRules.CheckReportedMessage(ReporterId, AuthorId, true);
+            ReportMessageResult reportMessageResult = ReportRules.CheckReportedMessage(ReporterId, AuthorId, true);
 
             Assert.AreEqual(ReportMessageResult.Accepted, reportMessageResult);
         }
@@ -52,7 +54,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         {
             List<ProhibitedWord> prohibitedWords = new List<ProhibitedWord>();
 
-            ReportMessageResult reportMessageResult = ModerationRules.CheckReportedContent(ReportedContent, prohibitedWords);
+            ReportMessageResult reportMessageResult = ReportRules.CheckReportedContent(ReportedContent, prohibitedWords);
 
             Assert.AreEqual(ReportMessageResult.NoProhibitedWord, reportMessageResult);
         }
@@ -60,13 +62,13 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         [Test]
         public void Test_CheckReportedContent_NullProhibitedWords_ThrowsArgumentNullException()
         {
-            Assert.Throws<ArgumentNullException>(() => ModerationRules.CheckReportedContent(ReportedContent, null));
+            Assert.Throws<ArgumentNullException>(() => ReportRules.CheckReportedContent(ReportedContent, null));
         }
 
         [Test]
         public void Test_IsSanctionDue_NoWarnings_ReturnsFalse()
         {
-            bool isSanctionDue = ModerationRules.IsSanctionDue(NoWarningsCount);
+            bool isSanctionDue = SanctionRules.IsSanctionDue(NoWarningsCount);
 
             Assert.IsFalse(isSanctionDue);
         }
@@ -74,7 +76,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         [Test]
         public void Test_IsSanctionDue_ThirdWarning_ReturnsTrue()
         {
-            bool isSanctionDue = ModerationRules.IsSanctionDue(ModerationRules.WarningsPerSanction);
+            bool isSanctionDue = SanctionRules.IsSanctionDue(SanctionRules.WarningsPerSanction);
 
             Assert.IsTrue(isSanctionDue);
         }
@@ -82,7 +84,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         [Test]
         public void Test_IsSanctionDue_FourthWarning_ReturnsFalse()
         {
-            bool isSanctionDue = ModerationRules.IsSanctionDue(FourthWarningsCount);
+            bool isSanctionDue = SanctionRules.IsSanctionDue(FourthWarningsCount);
 
             Assert.IsFalse(isSanctionDue);
         }
@@ -90,7 +92,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         [Test]
         public void Test_IsSanctionDue_SixthWarning_ReturnsTrue()
         {
-            bool isSanctionDue = ModerationRules.IsSanctionDue(SixthWarningsCount);
+            bool isSanctionDue = SanctionRules.IsSanctionDue(SixthWarningsCount);
 
             Assert.IsTrue(isSanctionDue);
         }
@@ -98,7 +100,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         [Test]
         public void Test_IsPermanentBanDue_FifthSanction_ReturnsTrue()
         {
-            bool isPermanentBanDue = ModerationRules.IsPermanentBanDue(ModerationRules.SanctionsPerPermanentBan);
+            bool isPermanentBanDue = SanctionRules.IsPermanentBanDue(SanctionRules.SanctionsPerPermanentBan);
 
             Assert.IsTrue(isPermanentBanDue);
         }
@@ -106,7 +108,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         [Test]
         public void Test_IsPermanentBanDue_FourthSanction_ReturnsFalse()
         {
-            bool isPermanentBanDue = ModerationRules.IsPermanentBanDue(FourthSanctionsCount);
+            bool isPermanentBanDue = SanctionRules.IsPermanentBanDue(FourthSanctionsCount);
 
             Assert.IsFalse(isPermanentBanDue);
         }
@@ -114,7 +116,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         [Test]
         public void Test_IsPermanentBanDue_SixthSanction_ReturnsFalse()
         {
-            bool isPermanentBanDue = ModerationRules.IsPermanentBanDue(SixthSanctionsCount);
+            bool isPermanentBanDue = SanctionRules.IsPermanentBanDue(SixthSanctionsCount);
 
             Assert.IsFalse(isPermanentBanDue);
         }
@@ -122,31 +124,31 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         [Test]
         public void Test_FindSanctionMessageKey_FriendOrigin_ReturnsAllChatsKey()
         {
-            string messageKey = ModerationRules.FindSanctionMessageKey(MessageChannel.Friend);
+            string messageKey = SanctionRules.FindSanctionMessageKey(MessageChannel.Friend);
 
-            Assert.AreEqual(ModerationRules.SanctionMessageAllChatsKey, messageKey);
+            Assert.AreEqual(SanctionRules.SanctionMessageAllChatsKey, messageKey);
         }
 
         [Test]
         public void Test_FindSanctionMessageKey_LobbyOrigin_ReturnsLobbyAndMatchKey()
         {
-            string messageKey = ModerationRules.FindSanctionMessageKey(MessageChannel.Lobby);
+            string messageKey = SanctionRules.FindSanctionMessageKey(MessageChannel.Lobby);
 
-            Assert.AreEqual(ModerationRules.SanctionMessageLobbyAndMatchKey, messageKey);
+            Assert.AreEqual(SanctionRules.SanctionMessageLobbyAndMatchKey, messageKey);
         }
 
         [Test]
         public void Test_FindSanctionMessageKey_MatchOrigin_ReturnsLobbyAndMatchKey()
         {
-            string messageKey = ModerationRules.FindSanctionMessageKey(MessageChannel.Match);
+            string messageKey = SanctionRules.FindSanctionMessageKey(MessageChannel.Match);
 
-            Assert.AreEqual(ModerationRules.SanctionMessageLobbyAndMatchKey, messageKey);
+            Assert.AreEqual(SanctionRules.SanctionMessageLobbyAndMatchKey, messageKey);
         }
 
         [Test]
         public void Test_IsChannelBlocked_FriendOriginAndFriendChannel_ReturnsTrue()
         {
-            bool isChannelBlocked = ModerationRules.IsChannelBlocked(CreateSanction(MessageChannel.Friend), MessageChannel.Friend);
+            bool isChannelBlocked = SanctionRules.IsChannelBlocked(CreateSanction(MessageChannel.Friend), MessageChannel.Friend);
 
             Assert.IsTrue(isChannelBlocked);
         }
@@ -154,7 +156,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         [Test]
         public void Test_IsChannelBlocked_FriendOriginAndLobbyChannel_ReturnsTrue()
         {
-            bool isChannelBlocked = ModerationRules.IsChannelBlocked(CreateSanction(MessageChannel.Friend), MessageChannel.Lobby);
+            bool isChannelBlocked = SanctionRules.IsChannelBlocked(CreateSanction(MessageChannel.Friend), MessageChannel.Lobby);
 
             Assert.IsTrue(isChannelBlocked);
         }
@@ -162,7 +164,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         [Test]
         public void Test_IsChannelBlocked_LobbyOriginAndFriendChannel_ReturnsFalse()
         {
-            bool isChannelBlocked = ModerationRules.IsChannelBlocked(CreateSanction(MessageChannel.Lobby), MessageChannel.Friend);
+            bool isChannelBlocked = SanctionRules.IsChannelBlocked(CreateSanction(MessageChannel.Lobby), MessageChannel.Friend);
 
             Assert.IsFalse(isChannelBlocked);
         }
@@ -170,7 +172,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         [Test]
         public void Test_IsChannelBlocked_LobbyOriginAndMatchChannel_ReturnsTrue()
         {
-            bool isChannelBlocked = ModerationRules.IsChannelBlocked(CreateSanction(MessageChannel.Lobby), MessageChannel.Match);
+            bool isChannelBlocked = SanctionRules.IsChannelBlocked(CreateSanction(MessageChannel.Lobby), MessageChannel.Match);
 
             Assert.IsTrue(isChannelBlocked);
         }
@@ -178,7 +180,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         [Test]
         public void Test_IsChannelBlocked_MatchOriginAndFriendChannel_ReturnsFalse()
         {
-            bool isChannelBlocked = ModerationRules.IsChannelBlocked(CreateSanction(MessageChannel.Match), MessageChannel.Friend);
+            bool isChannelBlocked = SanctionRules.IsChannelBlocked(CreateSanction(MessageChannel.Match), MessageChannel.Friend);
 
             Assert.IsFalse(isChannelBlocked);
         }
@@ -186,7 +188,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         [Test]
         public void Test_IsChannelBlocked_MatchOriginAndLobbyChannel_ReturnsTrue()
         {
-            bool isChannelBlocked = ModerationRules.IsChannelBlocked(CreateSanction(MessageChannel.Match), MessageChannel.Lobby);
+            bool isChannelBlocked = SanctionRules.IsChannelBlocked(CreateSanction(MessageChannel.Match), MessageChannel.Lobby);
 
             Assert.IsTrue(isChannelBlocked);
         }
@@ -194,7 +196,7 @@ namespace GinRummy.Server.Tests.Domain.PlayerModeration
         [Test]
         public void Test_IsChannelBlocked_NullSanction_ThrowsArgumentNullException()
         {
-            Assert.Throws<ArgumentNullException>(() => ModerationRules.IsChannelBlocked(null, MessageChannel.Lobby));
+            Assert.Throws<ArgumentNullException>(() => SanctionRules.IsChannelBlocked(null, MessageChannel.Lobby));
         }
 
         private static Sanction CreateSanction(MessageChannel origin)
