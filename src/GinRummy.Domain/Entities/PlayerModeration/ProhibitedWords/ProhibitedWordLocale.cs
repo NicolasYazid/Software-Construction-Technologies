@@ -1,4 +1,4 @@
-﻿namespace GinRummy.Domain.Entities.PlayerModeration
+﻿namespace GinRummy.Domain.Entities.PlayerModeration.ProhibitedWords
 {
     public class ProhibitedWordLocale
     {

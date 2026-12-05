@@ -1,4 +1,4 @@
-﻿namespace GinRummy.Domain.Entities.PlayerModeration
+﻿namespace GinRummy.Domain.Entities.PlayerModeration.Reports
 {
     public enum ReportMessageResult
     {

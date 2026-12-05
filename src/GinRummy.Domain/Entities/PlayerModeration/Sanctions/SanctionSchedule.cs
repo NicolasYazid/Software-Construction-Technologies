@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace GinRummy.Domain.Entities.PlayerModeration
+namespace GinRummy.Domain.Entities.PlayerModeration.Sanctions
 {
     public class SanctionSchedule
     {
@@ -8,7 +8,7 @@ namespace GinRummy.Domain.Entities.PlayerModeration
         {
             CreatedAt = createdAt;
             StartsAt = startsAt;
-            EndsAt = startsAt.Add(ModerationRules.SanctionDuration);
+            EndsAt = startsAt.Add(SanctionRules.SanctionDuration);
         }
 
         public DateTime CreatedAt { get; private set; }

@@ -2,7 +2,7 @@
 
 using GinRummy.Domain.Entities.SocialCommunication;
 
-namespace GinRummy.Domain.Entities.PlayerModeration
+namespace GinRummy.Domain.Entities.PlayerModeration.Sanctions
 {
     public class Sanction
     {
@@ -23,8 +23,8 @@ namespace GinRummy.Domain.Entities.PlayerModeration
 
             PlayerAccountId = warning.PlayerAccountId;
             WarningId = warning.WarningId;
-            ReasonKey = ModerationRules.SanctionReasonKey;
-            MessageKey = ModerationRules.FindSanctionMessageKey(origin);
+            ReasonKey = SanctionRules.SanctionReasonKey;
+            MessageKey = SanctionRules.FindSanctionMessageKey(origin);
             CreatedAt = sanctionSchedule.CreatedAt;
             StartsAt = sanctionSchedule.StartsAt;
             EndsAt = sanctionSchedule.EndsAt;

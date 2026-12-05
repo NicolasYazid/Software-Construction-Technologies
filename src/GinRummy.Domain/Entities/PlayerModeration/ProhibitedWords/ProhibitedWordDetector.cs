@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 
-namespace GinRummy.Domain.Entities.PlayerModeration
+namespace GinRummy.Domain.Entities.PlayerModeration.ProhibitedWords
 {
     public static class ProhibitedWordDetector
     {

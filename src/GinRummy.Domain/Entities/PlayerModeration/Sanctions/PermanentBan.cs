@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace GinRummy.Domain.Entities.PlayerModeration
+namespace GinRummy.Domain.Entities.PlayerModeration.Sanctions
 {
     public class PermanentBan
     {
@@ -16,8 +16,8 @@ namespace GinRummy.Domain.Entities.PlayerModeration
 
             PlayerAccountId = sanction.PlayerAccountId;
             SanctionId = sanction.SanctionId;
-            ReasonKey = ModerationRules.BanReasonKey;
-            MessageKey = ModerationRules.BanMessageKey;
+            ReasonKey = SanctionRules.BanReasonKey;
+            MessageKey = SanctionRules.BanMessageKey;
             CreatedAt = createdAt;
         }
 

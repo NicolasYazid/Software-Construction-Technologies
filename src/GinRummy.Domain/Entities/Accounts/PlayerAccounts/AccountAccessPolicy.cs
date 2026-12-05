@@ -7,7 +7,7 @@ using GinRummy.Domain.Entities.Accounts.AccountChanges;
 using GinRummy.Domain.Entities.Accounts.Credentials;
 using GinRummy.Domain.Entities.Accounts.Guests;
 using GinRummy.Domain.Entities.Accounts.LogIn;
-using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.PlayerModeration.Sanctions;
 using GinRummy.Domain.Ports.Accounts.AccessTokens;
 using GinRummy.Domain.Ports.Accounts.Credentials;
 using GinRummy.Domain.Shared;

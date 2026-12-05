@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace GinRummy.Domain.Entities.PlayerModeration
+namespace GinRummy.Domain.Entities.PlayerModeration.Sanctions
 {
     public class Warning
     {

@@ -2,7 +2,7 @@
 
 using GinRummy.Domain.Entities.SocialCommunication;
 
-namespace GinRummy.Domain.Entities.PlayerModeration
+namespace GinRummy.Domain.Entities.PlayerModeration.Reports
 {
     public class ReportedMessage
     {

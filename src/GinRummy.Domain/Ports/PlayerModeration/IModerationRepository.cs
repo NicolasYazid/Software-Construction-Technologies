@@ -1,6 +1,8 @@
 ﻿using System.Collections.Generic;
 
-using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.PlayerModeration.ProhibitedWords;
+using GinRummy.Domain.Entities.PlayerModeration.Reports;
+using GinRummy.Domain.Entities.PlayerModeration.Sanctions;
 
 namespace GinRummy.Domain.Ports.PlayerModeration
 {
