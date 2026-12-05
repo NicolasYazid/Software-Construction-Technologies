@@ -5,7 +5,7 @@ using System.Threading;
 
 using GinRummy.Contracts.DataContracts.PlayerPresence;
 using GinRummy.Contracts.Services.PlayerPresence;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.AccessTokens;
 using GinRummy.Domain.Entities.PlayerPresence;
 using Microsoft.Extensions.Logging;
 

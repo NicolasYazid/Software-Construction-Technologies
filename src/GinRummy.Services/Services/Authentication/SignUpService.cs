@@ -6,11 +6,11 @@ using GinRummy.Contracts.DataContracts.Authentication;
 using GinRummy.Contracts.Faults.Shared;
 using GinRummy.Contracts.Services.Authentication;
 using GinRummy.Domain;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.EmailVerification;
+using GinRummy.Domain.Entities.Accounts.SignUp;
 using GinRummy.Services.Mappers.Authentication;
 using GinRummy.Services.Services.Shared;
 using Microsoft.Extensions.Logging;
-
 using CodeVerificationStatus = GinRummy.Contracts.DataContracts.Authentication.CodeVerificationStatus;
 
 namespace GinRummy.Services.Services.Authentication

@@ -1,7 +1,9 @@
 ﻿using System.Data.Entity;
 
-using GinRummy.Domain.Entities.AccountProtection;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.Emails;
+using GinRummy.Domain.Entities.Accounts.Guests;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
+using GinRummy.Domain.Entities.Accounts.VerificationCodes;
 using GinRummy.Domain.Entities.DirectDuel;
 using GinRummy.Domain.Entities.Friendships;
 using GinRummy.Domain.Entities.Gameplay;

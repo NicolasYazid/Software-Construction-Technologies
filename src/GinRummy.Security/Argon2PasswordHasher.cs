@@ -3,8 +3,8 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 
-using GinRummy.Domain.Entities.Authentication;
-using GinRummy.Domain.Ports.Authentication;
+using GinRummy.Domain.Entities.Accounts.Credentials;
+using GinRummy.Domain.Ports.Accounts.Credentials;
 using Konscious.Security.Cryptography;
 
 namespace GinRummy.Security

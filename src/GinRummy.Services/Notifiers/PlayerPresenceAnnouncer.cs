@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using GinRummy.Application.Ports.PlayerPresence;
 using GinRummy.Application.UseCases.PlayerPresence;
 using GinRummy.Contracts.Services.PlayerPresence;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.AccessTokens;
 using GinRummy.Services.Mappers.PlayerPresence;
 using Microsoft.Extensions.Logging;
 

@@ -2,8 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 
-using GinRummy.Domain.Entities.AccountProtection;
-using GinRummy.Domain.Ports.AccountProtection;
+using GinRummy.Domain.Entities.Accounts.Emails;
+using GinRummy.Domain.Entities.Accounts.VerificationCodes;
+using GinRummy.Domain.Ports.Accounts.VerificationCodes;
 using GinRummy.Persistence.Persistence;
 
 namespace GinRummy.Persistence.Repositories

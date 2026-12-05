@@ -6,11 +6,11 @@ using GinRummy.Contracts.DataContracts.DirectDuel;
 using GinRummy.Contracts.Faults.Shared;
 using GinRummy.Contracts.Services.DirectDuel;
 using GinRummy.Domain;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.AccessTokens;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Entities.DirectDuel;
 using GinRummy.Services.Notifiers;
 using GinRummy.Services.Services.Shared;
-
 using DuelPlayer = GinRummy.Application.UseCases.DirectDuel.DuelPlayer;
 
 namespace GinRummy.Services.Services.DirectDuel

@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Linq;
 
-using GinRummy.Domain.Entities.Authentication;
-using GinRummy.Domain.Ports.Authentication;
+using GinRummy.Domain.Entities.Accounts.Guests;
+using GinRummy.Domain.Ports.Accounts.Guests;
 using GinRummy.Persistence.Persistence;
 
 namespace GinRummy.Persistence.Repositories

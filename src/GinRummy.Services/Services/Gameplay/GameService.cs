@@ -7,7 +7,7 @@ using GinRummy.Contracts.DataContracts.Gameplay;
 using GinRummy.Contracts.Faults.Shared;
 using GinRummy.Contracts.Services.Gameplay;
 using GinRummy.Domain;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Entities.Gameplay;
 using GinRummy.Services.Mappers.Gameplay;
 using GinRummy.Services.Notifiers;

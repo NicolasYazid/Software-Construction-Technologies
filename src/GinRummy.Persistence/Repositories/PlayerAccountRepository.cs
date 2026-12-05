@@ -6,10 +6,10 @@ using System.Data.SqlClient;
 using System.Linq;
 
 using GinRummy.Domain;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Entities.PlayerCareer;
 using GinRummy.Domain.Entities.PlayerCustomization;
-using GinRummy.Domain.Ports.Authentication;
+using GinRummy.Domain.Ports.Accounts.PlayerAccounts;
 using GinRummy.Persistence.Persistence;
 
 namespace GinRummy.Persistence.Repositories

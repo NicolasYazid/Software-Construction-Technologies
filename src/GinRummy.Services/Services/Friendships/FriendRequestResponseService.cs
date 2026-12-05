@@ -4,7 +4,7 @@ using System.ServiceModel;
 using GinRummy.Application.Ports.Friendships;
 using GinRummy.Contracts.DataContracts.Friendship;
 using GinRummy.Contracts.Services.Friendship;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Entities.Friendships;
 using GinRummy.Services.Mappers.Friendships;
 

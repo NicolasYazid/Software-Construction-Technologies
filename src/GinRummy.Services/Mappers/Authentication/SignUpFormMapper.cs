@@ -1,5 +1,5 @@
 ﻿using GinRummy.Contracts.DataContracts.Authentication;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.SignUp;
 
 namespace GinRummy.Services.Mappers.Authentication
 {

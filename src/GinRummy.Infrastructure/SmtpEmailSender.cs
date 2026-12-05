@@ -4,8 +4,8 @@ using System.Net.Mail;
 using System.Text;
 using System.Threading.Tasks;
 
-using GinRummy.Domain.Entities.AccountProtection;
-using GinRummy.Domain.Ports.AccountProtection;
+using GinRummy.Domain.Entities.Accounts.Emails;
+using GinRummy.Domain.Ports.Accounts.Emails;
 
 namespace GinRummy.Infrastructure
 {

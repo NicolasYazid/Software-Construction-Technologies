@@ -1,7 +1,7 @@
 ﻿using System;
 
 using GinRummy.Contracts.Services.Friendship;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Services.Notifiers;
 
 namespace GinRummy.Services.Services.Friendships

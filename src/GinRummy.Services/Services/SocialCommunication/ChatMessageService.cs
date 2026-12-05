@@ -5,7 +5,7 @@ using GinRummy.Application.Ports.SocialCommunication;
 using GinRummy.Application.UseCases.SocialCommunication;
 using GinRummy.Contracts.DataContracts.SocialCommunication;
 using GinRummy.Contracts.Services.SocialCommunication;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Services.Mappers.SocialCommunication;
 using GinRummy.Services.Notifiers;
 

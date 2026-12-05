@@ -1,8 +1,8 @@
 ﻿using System.Globalization;
 using System.Resources;
 
-using GinRummy.Domain.Entities.AccountProtection;
-using GinRummy.Domain.Ports.AccountProtection;
+using GinRummy.Domain.Entities.Accounts.VerificationCodes;
+using GinRummy.Domain.Ports.Accounts.Emails;
 
 namespace GinRummy.Infrastructure
 {

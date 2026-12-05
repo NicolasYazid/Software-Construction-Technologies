@@ -1,6 +1,6 @@
 ﻿using System.Data.Entity.ModelConfiguration;
 
-using GinRummy.Domain.Entities.AccountProtection;
+using GinRummy.Domain.Entities.Accounts.Emails;
 
 namespace GinRummy.Persistence.Configurations
 {

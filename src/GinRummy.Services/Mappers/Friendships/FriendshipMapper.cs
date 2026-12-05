@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 using GinRummy.Contracts.DataContracts.Friendship;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Entities.Friendships;
 using ContractFriendRequest = GinRummy.Contracts.DataContracts.Friendship.FriendRequest;
 using DomainFriendRequest = GinRummy.Domain.Entities.Friendships.FriendRequest;

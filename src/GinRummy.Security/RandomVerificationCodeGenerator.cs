@@ -2,8 +2,8 @@
 using System.Globalization;
 using System.Security.Cryptography;
 
-using GinRummy.Domain.Entities.AccountProtection;
-using GinRummy.Domain.Ports.AccountProtection;
+using GinRummy.Domain.Entities.Accounts.VerificationCodes;
+using GinRummy.Domain.Ports.Accounts.VerificationCodes;
 
 namespace GinRummy.Security
 {

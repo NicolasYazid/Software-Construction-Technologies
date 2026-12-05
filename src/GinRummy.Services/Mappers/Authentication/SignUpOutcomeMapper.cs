@@ -1,8 +1,8 @@
 ﻿using System;
 
 using GinRummy.Contracts.DataContracts.Authentication;
-using GinRummy.Domain.Entities.Authentication;
-
+using GinRummy.Domain.Entities.Accounts.EmailVerification;
+using GinRummy.Domain.Entities.Accounts.SignUp;
 using ContractCodeRequestStatus = GinRummy.Contracts.DataContracts.Authentication.CodeRequestStatus;
 using ContractCodeVerificationStatus = GinRummy.Contracts.DataContracts.Authentication.CodeVerificationStatus;
 using ContractSignUpStatus = GinRummy.Contracts.DataContracts.Authentication.SignUpStatus;

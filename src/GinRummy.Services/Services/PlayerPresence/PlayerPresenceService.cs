@@ -7,7 +7,7 @@ using GinRummy.Application.Ports.PlayerPresence;
 using GinRummy.Contracts.Faults.Shared;
 using GinRummy.Contracts.Services.PlayerPresence;
 using GinRummy.Domain;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.AccessTokens;
 using GinRummy.Domain.Entities.PlayerPresence;
 using GinRummy.Services.Notifiers;
 using Microsoft.Extensions.Logging;

@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 
-using GinRummy.Domain.Ports.AccountProtection;
+using GinRummy.Domain.Ports.Accounts.VerificationCodes;
 
 namespace GinRummy.Security
 {

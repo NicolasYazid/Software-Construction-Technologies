@@ -5,7 +5,7 @@ using System.ServiceModel;
 using GinRummy.Application.Ports.PlayerCareer;
 using GinRummy.Contracts.DataContracts.PlayerCareer;
 using GinRummy.Contracts.Services.PlayerCareer;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Entities.PlayerCareer;
 using GinRummy.Services.Mappers.PlayerCareer;
 using ContractLeaderboardType = GinRummy.Contracts.DataContracts.PlayerCareer.LeaderboardType;

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 using GinRummy.Application.UseCases.SocialCommunication;
 using GinRummy.Contracts.DataContracts.SocialCommunication;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Entities.SocialCommunication;
 
 namespace GinRummy.Services.Mappers.SocialCommunication

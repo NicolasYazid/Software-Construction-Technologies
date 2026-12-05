@@ -6,8 +6,8 @@ using System.Text;
 using System.Web.Script.Serialization;
 
 using GinRummy.Domain;
-using GinRummy.Domain.Entities.Authentication;
-using GinRummy.Domain.Ports.Authentication;
+using GinRummy.Domain.Entities.Accounts.AccessTokens;
+using GinRummy.Domain.Ports.Accounts.AccessTokens;
 
 namespace GinRummy.Security
 {
