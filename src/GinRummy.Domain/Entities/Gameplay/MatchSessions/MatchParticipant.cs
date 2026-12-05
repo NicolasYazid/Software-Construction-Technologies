@@ -2,8 +2,9 @@
 
 using GinRummy.Domain.Entities.Accounts.Guests;
 using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
+using GinRummy.Domain.Entities.Gameplay.Rounds;
 
-namespace GinRummy.Domain.Entities.Gameplay
+namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
 {
     public class MatchParticipant
     {

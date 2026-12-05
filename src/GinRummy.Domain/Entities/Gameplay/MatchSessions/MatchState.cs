@@ -1,4 +1,4 @@
-﻿namespace GinRummy.Domain.Entities.Gameplay
+﻿namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
 {
     public enum MatchState
     {

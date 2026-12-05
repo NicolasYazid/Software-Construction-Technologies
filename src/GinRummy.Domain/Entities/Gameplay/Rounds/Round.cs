@@ -2,7 +2,10 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace GinRummy.Domain.Entities.Gameplay
+using GinRummy.Domain.Entities.Gameplay.Cards;
+using GinRummy.Domain.Entities.Gameplay.Melds;
+
+namespace GinRummy.Domain.Entities.Gameplay.Rounds
 {
     public class Round
     {

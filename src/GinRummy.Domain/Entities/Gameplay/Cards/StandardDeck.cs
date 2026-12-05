@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace GinRummy.Domain.Entities.Gameplay
+namespace GinRummy.Domain.Entities.Gameplay.Cards
 {
     public static class StandardDeck
     {

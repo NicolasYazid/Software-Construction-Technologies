@@ -1,7 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace GinRummy.Domain.Entities.Gameplay
+using GinRummy.Domain.Entities.Gameplay.Cards;
+using GinRummy.Domain.Entities.Gameplay.Rounds;
+
+namespace GinRummy.Domain.Entities.Gameplay.Matches
 {
     public class Match
     {

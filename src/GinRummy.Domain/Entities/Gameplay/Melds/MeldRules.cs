@@ -1,7 +1,9 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 
-namespace GinRummy.Domain.Entities.Gameplay
+using GinRummy.Domain.Entities.Gameplay.Cards;
+
+namespace GinRummy.Domain.Entities.Gameplay.Melds
 {
     public static class MeldRules
     {

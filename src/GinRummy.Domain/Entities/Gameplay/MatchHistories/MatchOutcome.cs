@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace GinRummy.Domain.Entities.Gameplay
+namespace GinRummy.Domain.Entities.Gameplay.MatchHistories
 {
     public class MatchOutcome
     {

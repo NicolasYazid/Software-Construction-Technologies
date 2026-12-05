@@ -1,4 +1,4 @@
-﻿namespace GinRummy.Domain.Entities.Gameplay
+﻿namespace GinRummy.Domain.Entities.Gameplay.Cards
 {
     public enum CardSuit
     {

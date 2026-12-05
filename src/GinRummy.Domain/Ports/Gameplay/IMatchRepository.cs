@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 
-using GinRummy.Domain.Entities.Gameplay;
+using GinRummy.Domain.Entities.Gameplay.MatchHistories;
+using GinRummy.Domain.Entities.Gameplay.MatchSessions;
 
 namespace GinRummy.Domain.Ports.Gameplay
 {
