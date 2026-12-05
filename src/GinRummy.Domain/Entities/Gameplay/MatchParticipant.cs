@@ -1,6 +1,7 @@
 ﻿using System;
 
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.Guests;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 
 namespace GinRummy.Domain.Entities.Gameplay
 {
