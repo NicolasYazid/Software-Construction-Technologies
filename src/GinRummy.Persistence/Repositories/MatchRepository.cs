@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 
-using GinRummy.Domain.Entities.Gameplay;
+using GinRummy.Domain.Entities.Gameplay.MatchHistories;
+using GinRummy.Domain.Entities.Gameplay.MatchSessions;
 using GinRummy.Domain.Ports.Gameplay;
 using GinRummy.Persistence.Persistence;
 

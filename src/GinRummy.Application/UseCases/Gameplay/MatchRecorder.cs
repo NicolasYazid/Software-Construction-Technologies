@@ -6,7 +6,9 @@ using GinRummy.Application.Ports.Gameplay;
 using GinRummy.Application.UseCases.DirectDuel;
 using GinRummy.Application.UseCases.SocialCommunication;
 using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
-using GinRummy.Domain.Entities.Gameplay;
+using GinRummy.Domain.Entities.Gameplay.MatchHistories;
+using GinRummy.Domain.Entities.Gameplay.MatchSessions;
+using GinRummy.Domain.Entities.Gameplay.Rounds;
 using GinRummy.Domain.Entities.PlayerCareer;
 using GinRummy.Domain.Shared;
 

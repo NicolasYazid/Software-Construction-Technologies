@@ -26,7 +26,7 @@ using GinRummy.Contracts.Services.SocialCommunication;
 using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Entities.Accounts.SignUp;
 using GinRummy.Domain.Entities.Accounts.VerificationCodes;
-using GinRummy.Domain.Entities.Gameplay;
+using GinRummy.Domain.Entities.Gameplay.Cards;
 using GinRummy.Domain.Entities.PlayerCareer;
 using GinRummy.Domain.Ports.Accounts.AccessTokens;
 using GinRummy.Domain.Ports.Accounts.Emails;

@@ -3,7 +3,7 @@ using System.Linq;
 
 using GinRummy.Application.Ports.DirectDuel;
 using GinRummy.Domain.Entities.DirectDuel;
-using GinRummy.Domain.Entities.Gameplay;
+using GinRummy.Domain.Entities.Gameplay.MatchSessions;
 using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.DirectDuel

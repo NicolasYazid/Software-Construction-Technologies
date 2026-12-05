@@ -3,7 +3,7 @@
 using GinRummy.Application.Ports.SocialCommunication;
 using GinRummy.Domain;
 using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
-using GinRummy.Domain.Entities.Gameplay;
+using GinRummy.Domain.Entities.Gameplay.MatchSessions;
 using GinRummy.Domain.Entities.PlayerModeration;
 using GinRummy.Domain.Entities.SocialCommunication;
 using GinRummy.Domain.Shared;

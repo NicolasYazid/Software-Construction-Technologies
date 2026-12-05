@@ -4,7 +4,10 @@ using System.Linq;
 using System.Threading;
 
 using GinRummy.Application.UseCases.DirectDuel;
-using GinRummy.Domain.Entities.Gameplay;
+using GinRummy.Domain.Entities.Gameplay.Cards;
+using GinRummy.Domain.Entities.Gameplay.Matches;
+using GinRummy.Domain.Entities.Gameplay.Melds;
+using GinRummy.Domain.Entities.Gameplay.Rounds;
 
 namespace GinRummy.Application.UseCases.Gameplay
 {

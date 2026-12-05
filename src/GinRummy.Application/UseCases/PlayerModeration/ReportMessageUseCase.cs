@@ -5,7 +5,7 @@ using System.Linq;
 
 using GinRummy.Application.Ports.PlayerModeration;
 using GinRummy.Application.UseCases.SocialCommunication;
-using GinRummy.Domain.Entities.Gameplay;
+using GinRummy.Domain.Entities.Gameplay.MatchSessions;
 using GinRummy.Domain.Entities.PlayerModeration;
 using GinRummy.Domain.Entities.SocialCommunication;
 using GinRummy.Domain.Ports.PlayerModeration;

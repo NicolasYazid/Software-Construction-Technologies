@@ -5,13 +5,15 @@ using System.Linq;
 using GinRummy.Application.UseCases.DirectDuel;
 using GinRummy.Application.UseCases.Gameplay;
 using GinRummy.Contracts.DataContracts.Gameplay;
-using GinRummy.Domain.Entities.Gameplay;
+using GinRummy.Domain.Entities.Gameplay.Cards;
+using GinRummy.Domain.Entities.Gameplay.Melds;
+using GinRummy.Domain.Entities.Gameplay.Rounds;
 using ContractCardSuit = GinRummy.Contracts.DataContracts.Gameplay.CardSuit;
 using ContractRoundMoveKind = GinRummy.Contracts.DataContracts.Gameplay.RoundMoveKind;
 using ContractRoundOutcome = GinRummy.Contracts.DataContracts.Gameplay.RoundOutcome;
 using ContractRoundSummary = GinRummy.Contracts.DataContracts.Gameplay.RoundSummary;
-using DomainCardSuit = GinRummy.Domain.Entities.Gameplay.CardSuit;
-using DomainRoundSummary = GinRummy.Domain.Entities.Gameplay.RoundSummary;
+using DomainCardSuit = GinRummy.Domain.Entities.Gameplay.Cards.CardSuit;
+using DomainRoundSummary = GinRummy.Domain.Entities.Gameplay.Rounds.RoundSummary;
 
 namespace GinRummy.Services.Mappers.Gameplay
 {

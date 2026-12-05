@@ -1,4 +1,4 @@
-﻿using GinRummy.Domain.Entities.Gameplay;
+﻿using GinRummy.Domain.Entities.Gameplay.Cards;
 
 namespace GinRummy.Application.Ports.Gameplay
 {
