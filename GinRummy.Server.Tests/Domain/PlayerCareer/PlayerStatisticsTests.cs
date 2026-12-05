@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace GinRummy.Server.Tests.Domain.PlayerCareer
 {
     [TestFixture]
-    public class PlayerStatsTests
+    public class PlayerStatisticsTests
     {
         private const int PlayerAccountId = 1;
         private const int InitialScore = 1000;
@@ -13,35 +13,35 @@ namespace GinRummy.Server.Tests.Domain.PlayerCareer
         [Test]
         public void Test_RecordWin_NewPlayer_AddsThePointsOfAMatch()
         {
-            PlayerStatistics stats = new PlayerStatistics(PlayerAccountId);
+            PlayerStatistics playerStatistics = new PlayerStatistics(PlayerAccountId);
 
-            stats.RecordWin();
+            playerStatistics.RecordWin();
 
-            Assert.AreEqual(InitialScore + PlayerStatistics.PointsPerMatch, stats.Score);
+            Assert.AreEqual(InitialScore + PlayerStatistics.PointsPerMatch, playerStatistics.Score);
         }
 
         [Test]
         public void Test_RecordLoss_NewPlayer_SubtractsThePointsOfAMatch()
         {
-            PlayerStatistics stats = new PlayerStatistics(PlayerAccountId);
+            PlayerStatistics playerStatistics = new PlayerStatistics(PlayerAccountId);
 
-            stats.RecordLoss();
+            playerStatistics.RecordLoss();
 
-            Assert.AreEqual(InitialScore - PlayerStatistics.PointsPerMatch, stats.Score);
+            Assert.AreEqual(InitialScore - PlayerStatistics.PointsPerMatch, playerStatistics.Score);
         }
 
         [Test]
         public void Test_RecordLoss_ScoreAboutToRunOut_LeavesTheScoreAtZero()
         {
-            PlayerStatistics stats = new PlayerStatistics(PlayerAccountId);
+            PlayerStatistics playerStatistics = new PlayerStatistics(PlayerAccountId);
             for (int lossCount = 0; lossCount < InitialScore / PlayerStatistics.PointsPerMatch; lossCount++)
             {
-                stats.RecordLoss();
+                playerStatistics.RecordLoss();
             }
 
-            stats.RecordLoss();
+            playerStatistics.RecordLoss();
 
-            Assert.AreEqual(0, stats.Score);
+            Assert.AreEqual(0, playerStatistics.Score);
         }
     }
 }

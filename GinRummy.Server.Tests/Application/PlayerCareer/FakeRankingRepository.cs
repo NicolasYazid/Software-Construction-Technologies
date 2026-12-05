@@ -9,20 +9,23 @@ namespace GinRummy.Server.Tests.Application.PlayerCareer
 {
     public class FakeRankingRepository : IRankingRepository
     {
-        private readonly IList<PlayerStatistics> _stats;
+        private readonly IList<PlayerStatistics> _allPlayerStatistics;
         private readonly IDictionary<int, string> _usernames;
         private readonly IDictionary<int, int> _publicTags;
 
-        public FakeRankingRepository(IList<PlayerStatistics> stats, IDictionary<int, string> usernames, IDictionary<int, int> publicTags)
+        public FakeRankingRepository(
+            IList<PlayerStatistics> allPlayerStatistics,
+            IDictionary<int, string> usernames,
+            IDictionary<int, int> publicTags)
         {
-            _stats = stats;
+            _allPlayerStatistics = allPlayerStatistics;
             _usernames = usernames;
             _publicTags = publicTags;
         }
 
-        public IList<PlayerStatistics> GetStatsRankedByScore()
+        public IList<PlayerStatistics> GetStatisticsRankedByScore()
         {
-            return _stats;
+            return _allPlayerStatistics;
         }
 
         public IDictionary<int, string> GetUsernamesByPlayerAccountId()
@@ -35,9 +38,9 @@ namespace GinRummy.Server.Tests.Application.PlayerCareer
             return new List<Rank>();
         }
 
-        public IList<PlayerStatistics> GetStatsOfPlayers(IList<int> playerAccountIds)
+        public IList<PlayerStatistics> GetStatisticsOfPlayers(IList<int> playerAccountIds)
         {
-            return _stats.Where(stats => playerAccountIds.Contains(stats.PlayerAccountId)).ToList();
+            return _allPlayerStatistics.Where(playerStatistics => playerAccountIds.Contains(playerStatistics.PlayerAccountId)).ToList();
         }
 
         public IDictionary<int, string> GetUsernamesOfPlayers(IList<int> playerAccountIds)

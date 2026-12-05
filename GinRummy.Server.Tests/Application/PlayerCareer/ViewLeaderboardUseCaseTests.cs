@@ -24,10 +24,10 @@ namespace GinRummy.Server.Tests.Application.PlayerCareer
         [SetUp]
         public void SetUp()
         {
-            PlayerStatistics firstStats = new PlayerStatistics(FirstPlayerId);
-            PlayerStatistics secondStats = new PlayerStatistics(SecondPlayerId);
-            secondStats.RecordWin();
-            List<PlayerStatistics> stats = new List<PlayerStatistics> { firstStats, secondStats };
+            PlayerStatistics firstPlayerStatistics = new PlayerStatistics(FirstPlayerId);
+            PlayerStatistics secondPlayerStatistics = new PlayerStatistics(SecondPlayerId);
+            secondPlayerStatistics.RecordWin();
+            List<PlayerStatistics> allPlayerStatistics = new List<PlayerStatistics> { firstPlayerStatistics, secondPlayerStatistics };
             Dictionary<int, string> usernames = new Dictionary<int, string>
             {
                 { FirstPlayerId, FirstUsername },
@@ -38,7 +38,7 @@ namespace GinRummy.Server.Tests.Application.PlayerCareer
                 { FirstPlayerId, FirstPublicTag },
                 { SecondPlayerId, SecondPublicTag }
             };
-            FakeRankingRepository rankingRepository = new FakeRankingRepository(stats, usernames, publicTags);
+            FakeRankingRepository rankingRepository = new FakeRankingRepository(allPlayerStatistics, usernames, publicTags);
             _useCase = new ViewLeaderboardUseCase(rankingRepository, new RankResolver(), () => null);
         }
 
@@ -55,7 +55,7 @@ namespace GinRummy.Server.Tests.Application.PlayerCareer
 
             CollectionAssert.AreEquivalent(
                 expectedTags,
-                leaderboard.ToDictionary(position => position.Stats.PlayerAccountId, position => position.PublicTag));
+                leaderboard.ToDictionary(position => position.PlayerStatistics.PlayerAccountId, position => position.PublicTag));
         }
 
         [Test]

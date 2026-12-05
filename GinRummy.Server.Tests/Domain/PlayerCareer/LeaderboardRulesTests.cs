@@ -34,63 +34,63 @@ namespace GinRummy.Server.Tests.Domain.PlayerCareer
         [Test]
         public void Test_OrderByLeaderboardRules_SecondPlayerHasMoreWins_PutsSecondPlayerFirst()
         {
-            PlayerStatistics firstStats = new PlayerStatistics(FirstPlayerId);
-            PlayerStatistics secondStats = new PlayerStatistics(SecondPlayerId);
-            RecordWins(firstStats, 1);
-            RecordLosses(firstStats, LossesToEmptyScoreAfterOneWin);
-            RecordWins(secondStats, SecondPlayerWins);
-            RecordLosses(secondStats, LossesToEmptyScoreAfterTwoWins);
-            List<PlayerStatistics> stats = new List<PlayerStatistics> { firstStats, secondStats };
+            PlayerStatistics firstPlayerStatistics = new PlayerStatistics(FirstPlayerId);
+            PlayerStatistics secondPlayerStatistics = new PlayerStatistics(SecondPlayerId);
+            RecordWins(firstPlayerStatistics, 1);
+            RecordLosses(firstPlayerStatistics, LossesToEmptyScoreAfterOneWin);
+            RecordWins(secondPlayerStatistics, SecondPlayerWins);
+            RecordLosses(secondPlayerStatistics, LossesToEmptyScoreAfterTwoWins);
+            List<PlayerStatistics> allPlayerStatistics = new List<PlayerStatistics> { firstPlayerStatistics, secondPlayerStatistics };
 
-            IList<PlayerStatistics> orderedStats = LeaderboardRules.OrderByLeaderboardRules(stats, _usernames);
+            IList<PlayerStatistics> orderedPlayerStatistics = LeaderboardRules.OrderByLeaderboardRules(allPlayerStatistics, _usernames);
 
-            Assert.AreEqual(SecondPlayerId, orderedStats[0].PlayerAccountId);
+            Assert.AreEqual(SecondPlayerId, orderedPlayerStatistics[0].PlayerAccountId);
         }
 
         [Test]
         public void Test_OrderByLeaderboardRules_SameWinsAndSecondPlayerHasMoreScore_PutsSecondPlayerFirst()
         {
-            PlayerStatistics firstStats = new PlayerStatistics(FirstPlayerId);
-            PlayerStatistics secondStats = new PlayerStatistics(SecondPlayerId);
-            RecordWins(firstStats, 1);
-            RecordLosses(firstStats, LossesToEmptyScoreAfterOneWin);
-            RecordLosses(secondStats, LossesToEmptyScoreAfterOneWin);
-            RecordWins(secondStats, 1);
-            List<PlayerStatistics> stats = new List<PlayerStatistics> { firstStats, secondStats };
+            PlayerStatistics firstPlayerStatistics = new PlayerStatistics(FirstPlayerId);
+            PlayerStatistics secondPlayerStatistics = new PlayerStatistics(SecondPlayerId);
+            RecordWins(firstPlayerStatistics, 1);
+            RecordLosses(firstPlayerStatistics, LossesToEmptyScoreAfterOneWin);
+            RecordLosses(secondPlayerStatistics, LossesToEmptyScoreAfterOneWin);
+            RecordWins(secondPlayerStatistics, 1);
+            List<PlayerStatistics> allPlayerStatistics = new List<PlayerStatistics> { firstPlayerStatistics, secondPlayerStatistics };
 
-            IList<PlayerStatistics> orderedStats = LeaderboardRules.OrderByLeaderboardRules(stats, _usernames);
+            IList<PlayerStatistics> orderedPlayerStatistics = LeaderboardRules.OrderByLeaderboardRules(allPlayerStatistics, _usernames);
 
-            Assert.AreEqual(SecondPlayerId, orderedStats[0].PlayerAccountId);
+            Assert.AreEqual(SecondPlayerId, orderedPlayerStatistics[0].PlayerAccountId);
         }
 
         [Test]
         public void Test_OrderByLeaderboardRules_SameWinsAndScoreAndSecondPlayerHasFewerLosses_PutsSecondPlayerFirst()
         {
-            PlayerStatistics firstStats = new PlayerStatistics(FirstPlayerId);
-            PlayerStatistics secondStats = new PlayerStatistics(SecondPlayerId);
-            RecordLosses(firstStats, LossesToEmptyScoreAfterOneWin);
-            RecordLosses(secondStats, LossesToEmptyNewScore);
-            List<PlayerStatistics> stats = new List<PlayerStatistics> { firstStats, secondStats };
+            PlayerStatistics firstPlayerStatistics = new PlayerStatistics(FirstPlayerId);
+            PlayerStatistics secondPlayerStatistics = new PlayerStatistics(SecondPlayerId);
+            RecordLosses(firstPlayerStatistics, LossesToEmptyScoreAfterOneWin);
+            RecordLosses(secondPlayerStatistics, LossesToEmptyNewScore);
+            List<PlayerStatistics> allPlayerStatistics = new List<PlayerStatistics> { firstPlayerStatistics, secondPlayerStatistics };
 
-            IList<PlayerStatistics> orderedStats = LeaderboardRules.OrderByLeaderboardRules(stats, _usernames);
+            IList<PlayerStatistics> orderedPlayerStatistics = LeaderboardRules.OrderByLeaderboardRules(allPlayerStatistics, _usernames);
 
-            Assert.AreEqual(SecondPlayerId, orderedStats[0].PlayerAccountId);
+            Assert.AreEqual(SecondPlayerId, orderedPlayerStatistics[0].PlayerAccountId);
         }
 
         [Test]
-        public void Test_OrderByLeaderboardRules_SameStatsAndFirstUsernameComesFirst_PutsFirstPlayerFirst()
+        public void Test_OrderByLeaderboardRules_SameStatisticsAndFirstUsernameComesFirst_PutsFirstPlayerFirst()
         {
-            PlayerStatistics firstStats = new PlayerStatistics(FirstPlayerId);
-            PlayerStatistics secondStats = new PlayerStatistics(SecondPlayerId);
-            List<PlayerStatistics> stats = new List<PlayerStatistics> { secondStats, firstStats };
+            PlayerStatistics firstPlayerStatistics = new PlayerStatistics(FirstPlayerId);
+            PlayerStatistics secondPlayerStatistics = new PlayerStatistics(SecondPlayerId);
+            List<PlayerStatistics> allPlayerStatistics = new List<PlayerStatistics> { secondPlayerStatistics, firstPlayerStatistics };
 
-            IList<PlayerStatistics> orderedStats = LeaderboardRules.OrderByLeaderboardRules(stats, _usernames);
+            IList<PlayerStatistics> orderedPlayerStatistics = LeaderboardRules.OrderByLeaderboardRules(allPlayerStatistics, _usernames);
 
-            Assert.AreEqual(FirstPlayerId, orderedStats[0].PlayerAccountId);
+            Assert.AreEqual(FirstPlayerId, orderedPlayerStatistics[0].PlayerAccountId);
         }
 
         [Test]
-        public void Test_OrderByLeaderboardRules_NullStats_ThrowsArgumentNullException()
+        public void Test_OrderByLeaderboardRules_NullStatistics_ThrowsArgumentNullException()
         {
             Assert.Throws<ArgumentNullException>(() => LeaderboardRules.OrderByLeaderboardRules(null, _usernames));
         }
@@ -98,27 +98,27 @@ namespace GinRummy.Server.Tests.Domain.PlayerCareer
         [Test]
         public void Test_OrderByLeaderboardRules_NullUsernames_ThrowsArgumentNullException()
         {
-            List<PlayerStatistics> stats = new List<PlayerStatistics>
+            List<PlayerStatistics> allPlayerStatistics = new List<PlayerStatistics>
             {
                 new PlayerStatistics(FirstPlayerId)
             };
 
-            Assert.Throws<ArgumentNullException>(() => LeaderboardRules.OrderByLeaderboardRules(stats, null));
+            Assert.Throws<ArgumentNullException>(() => LeaderboardRules.OrderByLeaderboardRules(allPlayerStatistics, null));
         }
 
-        private static void RecordWins(PlayerStatistics stats, int winCount)
+        private static void RecordWins(PlayerStatistics playerStatistics, int winCount)
         {
             for (int recordedWins = 0; recordedWins < winCount; recordedWins++)
             {
-                stats.RecordWin();
+                playerStatistics.RecordWin();
             }
         }
 
-        private static void RecordLosses(PlayerStatistics stats, int lossCount)
+        private static void RecordLosses(PlayerStatistics playerStatistics, int lossCount)
         {
             for (int recordedLosses = 0; recordedLosses < lossCount; recordedLosses++)
             {
-                stats.RecordLoss();
+                playerStatistics.RecordLoss();
             }
         }
     }
