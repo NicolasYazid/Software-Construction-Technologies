@@ -3,7 +3,7 @@
 using GinRummy.Domain;
 using GinRummy.Domain.Entities.Accounts.Guests;
 using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
-using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.PlayerModeration.Sanctions;
 using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.DirectDuel

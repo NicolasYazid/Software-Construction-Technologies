@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Concurrent;
 
-using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.PlayerModeration.Reports;
 using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.PlayerModeration
@@ -22,7 +22,7 @@ namespace GinRummy.Application.UseCases.PlayerModeration
             ConcurrentQueue<DateTime> sentReportTimes = _sentReportTimesByReporter.GetOrAdd(reporterId, new ConcurrentQueue<DateTime>());
             RemoveTimesOutsideCountingPeriod(sentReportTimes);
 
-            return sentReportTimes.Count < ModerationRules.MaxReportsPerPeriod ? true : false;
+            return sentReportTimes.Count < ReportRules.MaxReportsPerPeriod ? true : false;
         }
 
         public DateTime RegisterSentReport(int reporterId)
@@ -35,7 +35,7 @@ namespace GinRummy.Application.UseCases.PlayerModeration
 
         private void RemoveTimesOutsideCountingPeriod(ConcurrentQueue<DateTime> sentReportTimes)
         {
-            DateTime countingPeriodStart = _reportTimesClock.UtcNow.Subtract(ModerationRules.ReportCountingPeriod);
+            DateTime countingPeriodStart = _reportTimesClock.UtcNow.Subtract(ReportRules.ReportCountingPeriod);
             DateTime oldestSentAt;
             while (sentReportTimes.TryPeek(out oldestSentAt) && (oldestSentAt <= countingPeriodStart))
             {

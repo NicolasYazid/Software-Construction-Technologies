@@ -1,4 +1,5 @@
-﻿using GinRummy.Domain.Entities.PlayerModeration;
+﻿using GinRummy.Domain.Entities.PlayerModeration.Reports;
+using GinRummy.Domain.Entities.PlayerModeration.Sanctions;
 
 namespace GinRummy.Application.Ports.PlayerModeration
 {

@@ -3,7 +3,8 @@
 using GinRummy.Application.Ports.PlayerModeration;
 using GinRummy.Contracts.DataContracts.PlayerModeration;
 using GinRummy.Contracts.Services.PlayerModeration;
-using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.PlayerModeration.Reports;
+using GinRummy.Domain.Entities.PlayerModeration.Sanctions;
 using GinRummy.Services.Mappers.PlayerModeration;
 
 namespace GinRummy.Services.Notifiers

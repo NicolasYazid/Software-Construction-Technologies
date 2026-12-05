@@ -1,7 +1,8 @@
 ﻿using System;
 
 using GinRummy.Contracts.DataContracts.PlayerModeration;
-using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.PlayerModeration.Reports;
+using GinRummy.Domain.Entities.PlayerModeration.Sanctions;
 using GinRummy.Domain.Entities.SocialCommunication;
 
 namespace GinRummy.Services.Mappers.PlayerModeration
@@ -37,7 +38,7 @@ namespace GinRummy.Services.Mappers.PlayerModeration
                 SanctionMessageKey = sanction.MessageKey,
                 SanctionStartsAt = sanction.StartsAt,
                 SanctionEndsAt = sanction.EndsAt,
-                IsFriendChatBlocked = ModerationRules.IsChannelBlocked(sanction, MessageChannel.Friend)
+                IsFriendChatBlocked = SanctionRules.IsChannelBlocked(sanction, MessageChannel.Friend)
             };
         }
 

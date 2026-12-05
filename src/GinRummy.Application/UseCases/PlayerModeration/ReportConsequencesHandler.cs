@@ -2,7 +2,8 @@
 
 using GinRummy.Application.Ports.Gameplay;
 using GinRummy.Application.Ports.PlayerModeration;
-using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.PlayerModeration.Reports;
+using GinRummy.Domain.Entities.PlayerModeration.Sanctions;
 
 namespace GinRummy.Application.UseCases.PlayerModeration
 {

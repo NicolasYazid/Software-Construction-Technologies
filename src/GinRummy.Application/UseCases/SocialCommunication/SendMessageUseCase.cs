@@ -4,7 +4,7 @@ using GinRummy.Application.Ports.SocialCommunication;
 using GinRummy.Domain;
 using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Entities.Gameplay.MatchSessions;
-using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.PlayerModeration.Sanctions;
 using GinRummy.Domain.Entities.SocialCommunication;
 using GinRummy.Domain.Shared;
 
@@ -39,7 +39,7 @@ namespace GinRummy.Application.UseCases.SocialCommunication
 
             ChatAccess access = ChatAccess.ForAllowed();
             Sanction sanction = FindActiveSanction(authorId);
-            bool isChannelBlocked = (sanction != null) && ModerationRules.IsChannelBlocked(sanction, request.Channel) ? true : false;
+            bool isChannelBlocked = (sanction != null) && SanctionRules.IsChannelBlocked(sanction, request.Channel) ? true : false;
             if (isChannelBlocked)
             {
                 access = ChatAccess.ForRestricted(sanction);

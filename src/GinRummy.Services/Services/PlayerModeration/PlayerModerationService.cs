@@ -3,7 +3,7 @@ using System.ServiceModel;
 
 using GinRummy.Application.Ports.PlayerModeration;
 using GinRummy.Contracts.Services.PlayerModeration;
-using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.PlayerModeration.Reports;
 using Microsoft.Extensions.Logging;
 
 namespace GinRummy.Services.Services.PlayerModeration

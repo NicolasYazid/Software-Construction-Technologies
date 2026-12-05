@@ -6,7 +6,9 @@ using System.Linq;
 using GinRummy.Application.Ports.PlayerModeration;
 using GinRummy.Application.UseCases.SocialCommunication;
 using GinRummy.Domain.Entities.Gameplay.MatchSessions;
-using GinRummy.Domain.Entities.PlayerModeration;
+using GinRummy.Domain.Entities.PlayerModeration.ProhibitedWords;
+using GinRummy.Domain.Entities.PlayerModeration.Reports;
+using GinRummy.Domain.Entities.PlayerModeration.Sanctions;
 using GinRummy.Domain.Entities.SocialCommunication;
 using GinRummy.Domain.Ports.PlayerModeration;
 using GinRummy.Domain.Shared;
@@ -108,11 +110,11 @@ namespace GinRummy.Application.UseCases.PlayerModeration
         {
             int authorId = sentChatMessage.AuthorPlayerAccount.PlayerAccountId;
             bool isVisibleToReporter = IsVisibleToReporter(unitOfWork, reporterId, sentChatMessage);
-            ReportMessageResult reportMessageResult = ModerationRules.CheckReportedMessage(reporterId, authorId, isVisibleToReporter);
+            ReportMessageResult reportMessageResult = ReportRules.CheckReportedMessage(reporterId, authorId, isVisibleToReporter);
             if (reportMessageResult == ReportMessageResult.Accepted)
             {
                 IList<ProhibitedWord> prohibitedWords = unitOfWork.ModerationRepository.GetProhibitedWords();
-                reportMessageResult = ModerationRules.CheckReportedContent(sentChatMessage.Content, prohibitedWords);
+                reportMessageResult = ReportRules.CheckReportedContent(sentChatMessage.Content, prohibitedWords);
             }
 
             return reportMessageResult;
@@ -164,7 +166,7 @@ namespace GinRummy.Application.UseCases.PlayerModeration
         {
             Sanction sanction = null;
             int warningsCount = moderationRepository.GetWarningsOf(warning.PlayerAccountId).Count;
-            if (ModerationRules.IsSanctionDue(warningsCount))
+            if (SanctionRules.IsSanctionDue(warningsCount))
             {
                 IList<Sanction> sanctions = moderationRepository.GetSanctionsOf(warning.PlayerAccountId);
                 SanctionSchedule sanctionSchedule = SanctionSchedule.ScheduleAfter(warning.IssuedAt, sanctions.FirstOrDefault());
@@ -181,7 +183,7 @@ namespace GinRummy.Application.UseCases.PlayerModeration
             if (sanction != null)
             {
                 int sanctionsCount = moderationRepository.GetSanctionsOf(sanction.PlayerAccountId).Count;
-                if (ModerationRules.IsPermanentBanDue(sanctionsCount))
+                if (SanctionRules.IsPermanentBanDue(sanctionsCount))
                 {
                     permanentBan = new PermanentBan(sanction, sanction.CreatedAt);
                     moderationRepository.AddPermanentBan(permanentBan);
