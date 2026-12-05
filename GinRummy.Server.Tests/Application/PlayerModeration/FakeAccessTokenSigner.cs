@@ -1,7 +1,7 @@
 ﻿using System;
 
-using GinRummy.Domain.Entities.Authentication;
-using GinRummy.Domain.Ports.Authentication;
+using GinRummy.Domain.Entities.Accounts.AccessTokens;
+using GinRummy.Domain.Ports.Accounts.AccessTokens;
 
 namespace GinRummy.Server.Tests.Application.PlayerModeration
 {

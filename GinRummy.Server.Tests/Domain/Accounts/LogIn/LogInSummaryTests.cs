@@ -1,9 +1,10 @@
 ﻿using System;
 
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.Credentials;
+using GinRummy.Domain.Entities.Accounts.LogIn;
 using NUnit.Framework;
 
-namespace GinRummy.Server.Tests.Domain.Authentication
+namespace GinRummy.Server.Tests.Domain.Accounts.LogIn
 {
     [TestFixture]
     public class LogInSummaryTests

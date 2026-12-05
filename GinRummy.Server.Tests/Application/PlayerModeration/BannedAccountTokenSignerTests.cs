@@ -2,7 +2,7 @@
 
 using GinRummy.Application.UseCases.PlayerModeration;
 using GinRummy.Domain;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.AccessTokens;
 using NUnit.Framework;
 
 namespace GinRummy.Server.Tests.Application.PlayerModeration

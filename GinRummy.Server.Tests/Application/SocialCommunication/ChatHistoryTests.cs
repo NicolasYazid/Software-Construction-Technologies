@@ -2,7 +2,8 @@
 using System.Collections.Generic;
 
 using GinRummy.Application.UseCases.SocialCommunication;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
+using GinRummy.Domain.Entities.Accounts.SignUp;
 using GinRummy.Server.Tests.Application.Friendships;
 using NUnit.Framework;
 
