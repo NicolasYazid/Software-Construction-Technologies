@@ -4,7 +4,9 @@ using System.Linq;
 
 using GinRummy.Application.Ports.PlayerPresence;
 using GinRummy.Domain;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.AccessTokens;
+using GinRummy.Domain.Entities.Accounts.Guests;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Entities.Friendships;
 using GinRummy.Domain.Entities.PlayerCareer;
 using GinRummy.Domain.Entities.PlayerPresence;

@@ -3,7 +3,7 @@ using System.Linq;
 
 using GinRummy.Application.Ports.PlayerCustomization;
 using GinRummy.Application.Ports.PlayerPresence;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Entities.PlayerCustomization;
 using GinRummy.Domain.Entities.PlayerPreferences;
 using GinRummy.Domain.Ports.PlayerCustomization;

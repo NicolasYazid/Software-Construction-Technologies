@@ -1,8 +1,10 @@
 ﻿using System;
 
 using GinRummy.Application.Ports.AccountProtection;
-using GinRummy.Domain.Entities.AccountProtection;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.AccountChanges;
+using GinRummy.Domain.Entities.Accounts.Emails;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
+using GinRummy.Domain.Entities.Accounts.VerificationCodes;
 using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.AccountProtection

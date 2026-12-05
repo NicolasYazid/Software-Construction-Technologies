@@ -3,8 +3,13 @@ using System.Globalization;
 
 using GinRummy.Application.Ports.Authentication;
 using GinRummy.Domain;
-using GinRummy.Domain.Entities.AccountProtection;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.AccessTokens;
+using GinRummy.Domain.Entities.Accounts.Credentials;
+using GinRummy.Domain.Entities.Accounts.Emails;
+using GinRummy.Domain.Entities.Accounts.Guests;
+using GinRummy.Domain.Entities.Accounts.LogIn;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
+using GinRummy.Domain.Entities.Accounts.VerificationCodes;
 using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.Authentication

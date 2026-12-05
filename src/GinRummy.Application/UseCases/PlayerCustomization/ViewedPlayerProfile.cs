@@ -1,6 +1,6 @@
 ﻿using System;
 
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Entities.PlayerCareer;
 
 namespace GinRummy.Application.UseCases.PlayerCustomization

@@ -1,4 +1,4 @@
-﻿using GinRummy.Domain.Entities.Authentication;
+﻿using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Entities.Friendships;
 
 namespace GinRummy.Application.Ports.Friendships

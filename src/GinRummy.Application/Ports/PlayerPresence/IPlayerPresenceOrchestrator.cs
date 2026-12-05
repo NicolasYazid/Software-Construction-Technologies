@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 
 using GinRummy.Application.UseCases.PlayerPresence;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.AccessTokens;
 using GinRummy.Domain.Entities.PlayerPresence;
 
 namespace GinRummy.Application.Ports.PlayerPresence

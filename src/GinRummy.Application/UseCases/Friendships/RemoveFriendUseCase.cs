@@ -2,7 +2,7 @@
 
 using GinRummy.Application.Ports.Friendships;
 using GinRummy.Domain;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Shared;
 
 namespace GinRummy.Application.UseCases.Friendships

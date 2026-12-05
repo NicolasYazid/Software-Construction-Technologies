@@ -1,4 +1,5 @@
-﻿using GinRummy.Domain.Entities.Authentication;
+﻿using GinRummy.Domain.Entities.Accounts.Guests;
+using GinRummy.Domain.Entities.Accounts.LogIn;
 
 namespace GinRummy.Application.Ports.Authentication
 {

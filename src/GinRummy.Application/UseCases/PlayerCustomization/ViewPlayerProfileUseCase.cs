@@ -1,7 +1,7 @@
 ﻿using System;
 
 using GinRummy.Application.Ports.PlayerCustomization;
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Entities.PlayerCareer;
 using GinRummy.Domain.Ports.PlayerCareer;
 using GinRummy.Domain.Shared;

@@ -1,4 +1,4 @@
-﻿using GinRummy.Domain.Entities.AccountProtection;
+﻿using GinRummy.Domain.Entities.Accounts.AccountChanges;
 
 namespace GinRummy.Application.Ports.AccountProtection
 {
