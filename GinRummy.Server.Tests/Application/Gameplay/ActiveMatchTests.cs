@@ -3,7 +3,9 @@ using System.Linq;
 
 using GinRummy.Application.UseCases.DirectDuel;
 using GinRummy.Application.UseCases.Gameplay;
-using GinRummy.Domain.Entities.Gameplay;
+using GinRummy.Domain.Entities.Gameplay.Cards;
+using GinRummy.Domain.Entities.Gameplay.Matches;
+using GinRummy.Domain.Entities.Gameplay.Rounds;
 using NUnit.Framework;
 
 namespace GinRummy.Server.Tests.Application.Gameplay

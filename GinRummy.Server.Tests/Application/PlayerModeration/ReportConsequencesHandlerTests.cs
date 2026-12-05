@@ -4,7 +4,7 @@ using System.Linq;
 using GinRummy.Application.UseCases.DirectDuel;
 using GinRummy.Application.UseCases.Gameplay;
 using GinRummy.Application.UseCases.PlayerModeration;
-using GinRummy.Domain.Entities.Gameplay;
+using GinRummy.Domain.Entities.Gameplay.Cards;
 using GinRummy.Domain.Entities.PlayerModeration;
 using GinRummy.Domain.Entities.SocialCommunication;
 using GinRummy.Server.Tests.Application.Gameplay;

@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 
-using GinRummy.Domain.Entities.Gameplay;
+using GinRummy.Domain.Entities.Gameplay.Cards;
+using GinRummy.Domain.Entities.Gameplay.Melds;
 using NUnit.Framework;
 
 namespace GinRummy.Server.Tests.Domain.Gameplay
