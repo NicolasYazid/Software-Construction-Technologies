@@ -71,9 +71,9 @@
     <Compile Include="Entities\Accounts\Emails\EmailRequirement.cs" />
     <Compile Include="Entities\Accounts\Guests\GuestSession.cs" />
     <Compile Include="Entities\Accounts\VerificationCodes\IssuedVerificationCode.cs" />
-    <Compile Include="Entities\PlayerCareer\LeaderboardPlayerPosition.cs" />
-    <Compile Include="Entities\PlayerCareer\LeaderboardRules.cs" />
-    <Compile Include="Entities\PlayerCareer\LeaderboardKind.cs" />
+    <Compile Include="Entities\PlayerCareer\Leaderboards\LeaderboardPlayerPosition.cs" />
+    <Compile Include="Entities\PlayerCareer\Leaderboards\LeaderboardRules.cs" />
+    <Compile Include="Entities\PlayerCareer\Leaderboards\LeaderboardKind.cs" />
     <Compile Include="Entities\PlayerPreferences\Locale.cs" />
     <Compile Include="Entities\Accounts\LogIn\LogInSummary.cs" />
     <Compile Include="Entities\Accounts\LogIn\LogInResult.cs" />
@@ -85,11 +85,11 @@
     <Compile Include="Entities\PlayerPresence\PlayerPresenceState.cs" />
     <Compile Include="Entities\PlayerCustomization\PlayerProfile.cs" />
     <Compile Include="Entities\PlayerCustomization\EditProfileResult.cs" />
-    <Compile Include="Entities\PlayerCareer\PlayerStats.cs" />
+    <Compile Include="Entities\PlayerCareer\Statistics\PlayerStatistics.cs" />
     <Compile Include="Entities\PlayerModeration\ProhibitedWords\ProhibitedWord.cs" />
     <Compile Include="Entities\PlayerModeration\ProhibitedWords\ProhibitedWordLocale.cs" />
-    <Compile Include="Entities\PlayerCareer\Rank.cs" />
-    <Compile Include="Entities\PlayerCareer\RankLocale.cs" />
+    <Compile Include="Entities\PlayerCareer\Ranks\Rank.cs" />
+    <Compile Include="Entities\PlayerCareer\Ranks\RankLocale.cs" />
     <Compile Include="Entities\PlayerCustomization\SocialMedia.cs" />
     <Compile Include="Entities\PlayerCustomization\LinkSocialMediaSummary.cs" />
     <Compile Include="Entities\Accounts\VerificationCodes\VerificationCode.cs" />
@@ -146,7 +146,7 @@
     <Compile Include="Entities\PlayerModeration\ProhibitedWords\ProhibitedWordDetector.cs" />
     <Compile Include="Entities\PlayerModeration\Reports\ReportRules.cs" />
     <Compile Include="Entities\PlayerModeration\Sanctions\SanctionRules.cs" />
-    <Compile Include="Entities\PlayerCareer\RankResolver.cs" />
+    <Compile Include="Entities\PlayerCareer\Ranks\RankResolver.cs" />
     <Compile Include="Shared\SecureRandom.cs" />
     <Compile Include="Shared\TypedFieldValidator.cs" />
     <Compile Include="Shared\ValidateFieldsResult.cs" />
@@ -154,7 +154,7 @@
     <Compile Include="Entities\Gameplay\MatchHistories\MatchOutcome.cs" />
     <Compile Include="Entities\Accounts\Emails\EmailDelivery.cs" />
     <Compile Include="Entities\Accounts\VerificationCodes\VerificationRequest.cs" />
-    <Compile Include="Entities\PlayerCareer\RankedUsername.cs" />
+    <Compile Include="Entities\PlayerCareer\Leaderboards\RankedUsername.cs" />
     <Compile Include="Entities\Accounts\VerificationCodes\VerificationCodeChecker.cs" />
     <Compile Include="Entities\Accounts\VerificationCodes\CheckVerificationCodeResult.cs" />
     <Compile Include="Entities\Accounts\VerificationCodes\VerificationCodeIssuer.cs" />

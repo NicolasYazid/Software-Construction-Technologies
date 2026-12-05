@@ -1,18 +1,19 @@
 ﻿using System.Collections.Generic;
 
-using GinRummy.Domain.Entities.PlayerCareer;
+using GinRummy.Domain.Entities.PlayerCareer.Ranks;
+using GinRummy.Domain.Entities.PlayerCareer.Statistics;
 
 namespace GinRummy.Domain.Ports.PlayerCareer
 {
     public interface IRankingRepository
     {
-        IList<PlayerStats> GetStatsRankedByScore();
+        IList<PlayerStatistics> GetStatsRankedByScore();
 
         IDictionary<int, string> GetUsernamesByPlayerAccountId();
 
         IList<Rank> GetAllRanks();
 
-        IList<PlayerStats> GetStatsOfPlayers(IList<int> playerAccountIds);
+        IList<PlayerStatistics> GetStatsOfPlayers(IList<int> playerAccountIds);
 
         IDictionary<int, string> GetUsernamesOfPlayers(IList<int> playerAccountIds);
 

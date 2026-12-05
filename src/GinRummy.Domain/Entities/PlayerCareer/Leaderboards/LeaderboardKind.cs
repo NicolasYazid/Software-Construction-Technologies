@@ -1,4 +1,4 @@
-﻿namespace GinRummy.Domain.Entities.PlayerCareer
+﻿namespace GinRummy.Domain.Entities.PlayerCareer.Leaderboards
 {
     public enum LeaderboardKind
     {

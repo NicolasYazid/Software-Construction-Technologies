@@ -1,4 +1,4 @@
-﻿namespace GinRummy.Domain.Entities.PlayerCareer
+﻿namespace GinRummy.Domain.Entities.PlayerCareer.Ranks
 {
     public class RankLocale
     {

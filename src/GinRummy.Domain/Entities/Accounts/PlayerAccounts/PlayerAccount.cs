@@ -4,7 +4,7 @@ using System.Net.Mail;
 
 using GinRummy.Domain.Entities.Accounts.Emails;
 using GinRummy.Domain.Entities.Accounts.SignUp;
-using GinRummy.Domain.Entities.PlayerCareer;
+using GinRummy.Domain.Entities.PlayerCareer.Statistics;
 using GinRummy.Domain.Entities.PlayerCustomization;
 using GinRummy.Domain.Shared;
 
@@ -53,7 +53,7 @@ namespace GinRummy.Domain.Entities.Accounts.PlayerAccounts
         public bool IsTwoFactorEnabled { get; private set; }
         public virtual Entities.PlayerPreferences.PlayerPreferences PlayerPreferences { get; private set; }
         public virtual PlayerProfile PlayerProfile { get; private set; }
-        public virtual PlayerStats PlayerStats { get; private set; }
+        public virtual PlayerStatistics PlayerStats { get; private set; }
 
         public static IList<EmailRequirement> GetUnmetEmailRequirements(string email)
         {

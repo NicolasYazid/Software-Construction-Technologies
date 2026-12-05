@@ -1,10 +1,13 @@
 ﻿using System;
 
-namespace GinRummy.Domain.Entities.PlayerCareer
+using GinRummy.Domain.Entities.PlayerCareer.Ranks;
+using GinRummy.Domain.Entities.PlayerCareer.Statistics;
+
+namespace GinRummy.Domain.Entities.PlayerCareer.Leaderboards
 {
     public class LeaderboardPlayerPosition
     {
-        public LeaderboardPlayerPosition(int place, int publicTag, PlayerStats stats, RankedUsername rankedUsername)
+        public LeaderboardPlayerPosition(int place, int publicTag, PlayerStatistics stats, RankedUsername rankedUsername)
         {
             if (rankedUsername == null)
             {
@@ -22,7 +25,7 @@ namespace GinRummy.Domain.Entities.PlayerCareer
 
         public int PublicTag { get; private set; }
 
-        public PlayerStats Stats { get; private set; }
+        public PlayerStatistics Stats { get; private set; }
 
         public string Username { get; private set; }
 

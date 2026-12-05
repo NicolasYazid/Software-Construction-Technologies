@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using GinRummy.Domain.Entities.Accounts.Credentials;
 using GinRummy.Domain.Entities.Accounts.Emails;
 using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
-using GinRummy.Domain.Entities.PlayerCareer;
+using GinRummy.Domain.Entities.PlayerCareer.Statistics;
 using GinRummy.Domain.Entities.PlayerCustomization;
 using GinRummy.Domain.Entities.PlayerPreferences;
 using GinRummy.Domain.Ports.Accounts.Credentials;
@@ -75,7 +75,7 @@ namespace GinRummy.Domain.Entities.Accounts.SignUp
             unitOfWork.PlayerPreferencesRepository.Add(new Entities.PlayerPreferences.PlayerPreferences(newAccount.PlayerAccountId,
                 locale.LocaleId));
             unitOfWork.PlayerAccountRepository.AddProfile(new PlayerProfile(newAccount.PlayerAccountId));
-            unitOfWork.PlayerAccountRepository.AddStats(new PlayerStats(newAccount.PlayerAccountId));
+            unitOfWork.PlayerAccountRepository.AddStats(new PlayerStatistics(newAccount.PlayerAccountId));
 
             return unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(newAccount.PlayerAccountId);
         }

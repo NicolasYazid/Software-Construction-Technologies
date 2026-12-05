@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 
 using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
-using GinRummy.Domain.Entities.PlayerCareer;
+using GinRummy.Domain.Entities.PlayerCareer.Statistics;
 using GinRummy.Domain.Entities.PlayerCustomization;
 
 namespace GinRummy.Domain.Ports.Accounts.PlayerAccounts
@@ -16,7 +16,7 @@ namespace GinRummy.Domain.Ports.Accounts.PlayerAccounts
 
         void AddProfile(PlayerProfile newProfile);
 
-        void AddStats(PlayerStats newStats);
+        void AddStats(PlayerStatistics newStats);
 
         PlayerProfile FindProfile(int playerAccountId);
 
@@ -24,7 +24,7 @@ namespace GinRummy.Domain.Ports.Accounts.PlayerAccounts
 
         IList<PlayerAccount> GetAllPlayers();
 
-        PlayerStats FindStats(int playerAccountId);
+        PlayerStatistics FindStats(int playerAccountId);
 
         void AddSocialMedia(SocialMedia newLink);
 

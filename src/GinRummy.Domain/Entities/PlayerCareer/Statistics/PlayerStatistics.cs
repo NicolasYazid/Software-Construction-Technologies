@@ -1,14 +1,14 @@
 ﻿using System;
 
-namespace GinRummy.Domain.Entities.PlayerCareer
+namespace GinRummy.Domain.Entities.PlayerCareer.Statistics
 {
-    public class PlayerStats
+    public class PlayerStatistics
     {
         public const int PointsPerMatch = 25;
         private const int InitialScore = 1000;
         private const int LowestScore = 0;
 
-        public PlayerStats(int playerAccountId)
+        public PlayerStatistics(int playerAccountId)
         {
             ValidatePlayerAccountId(playerAccountId);
 
@@ -18,7 +18,7 @@ namespace GinRummy.Domain.Entities.PlayerCareer
             Score = InitialScore;
         }
 
-        protected PlayerStats()
+        protected PlayerStatistics()
         {
         }
 

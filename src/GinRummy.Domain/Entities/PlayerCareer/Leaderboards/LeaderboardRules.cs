@@ -2,11 +2,13 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace GinRummy.Domain.Entities.PlayerCareer
+using GinRummy.Domain.Entities.PlayerCareer.Statistics;
+
+namespace GinRummy.Domain.Entities.PlayerCareer.Leaderboards
 {
     public static class LeaderboardRules
     {
-        public static IList<PlayerStats> OrderByLeaderboardRules(IList<PlayerStats> stats, IDictionary<int, string> usernames)
+        public static IList<PlayerStatistics> OrderByLeaderboardRules(IList<PlayerStatistics> stats, IDictionary<int, string> usernames)
         {
             if (stats == null)
             {
@@ -18,7 +20,7 @@ namespace GinRummy.Domain.Entities.PlayerCareer
                 throw new ArgumentNullException(nameof(usernames));
             }
 
-            IList<PlayerStats> orderedStats = stats
+            IList<PlayerStatistics> orderedStats = stats
                 .OrderByDescending(playerStats => playerStats.Wins)
                 .ThenByDescending(playerStats => playerStats.Score)
                 .ThenBy(playerStats => playerStats.Losses)

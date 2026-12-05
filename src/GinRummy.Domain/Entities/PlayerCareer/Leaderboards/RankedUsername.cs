@@ -1,4 +1,6 @@
-﻿namespace GinRummy.Domain.Entities.PlayerCareer
+﻿using GinRummy.Domain.Entities.PlayerCareer.Ranks;
+
+namespace GinRummy.Domain.Entities.PlayerCareer.Leaderboards
 {
     public class RankedUsername
     {
