@@ -1,10 +1,10 @@
 ﻿using System.Collections.Generic;
 
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Entities.PlayerCareer;
 using GinRummy.Domain.Entities.PlayerCustomization;
 
-namespace GinRummy.Domain.Ports.Authentication
+namespace GinRummy.Domain.Ports.Accounts.PlayerAccounts
 {
     public interface IPlayerAccountRepository
     {

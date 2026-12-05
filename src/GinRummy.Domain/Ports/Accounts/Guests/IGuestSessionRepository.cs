@@ -1,6 +1,6 @@
-﻿using GinRummy.Domain.Entities.Authentication;
+﻿using GinRummy.Domain.Entities.Accounts.Guests;
 
-namespace GinRummy.Domain.Ports.Authentication
+namespace GinRummy.Domain.Ports.Accounts.Guests
 {
     public interface IGuestSessionRepository
     {

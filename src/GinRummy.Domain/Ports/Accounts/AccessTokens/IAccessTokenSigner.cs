@@ -1,8 +1,8 @@
 ﻿using System;
 
-using GinRummy.Domain.Entities.Authentication;
+using GinRummy.Domain.Entities.Accounts.AccessTokens;
 
-namespace GinRummy.Domain.Ports.Authentication
+namespace GinRummy.Domain.Ports.Accounts.AccessTokens
 {
     public interface IAccessTokenSigner
     {

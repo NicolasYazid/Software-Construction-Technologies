@@ -1,4 +1,4 @@
-﻿namespace GinRummy.Domain.Ports.AccountProtection
+﻿namespace GinRummy.Domain.Ports.Accounts.VerificationCodes
 {
     public interface IVerificationCodeGenerator
     {

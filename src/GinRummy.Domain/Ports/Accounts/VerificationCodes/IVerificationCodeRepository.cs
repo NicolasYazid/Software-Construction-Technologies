@@ -1,9 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 
-using GinRummy.Domain.Entities.AccountProtection;
+using GinRummy.Domain.Entities.Accounts.Emails;
+using GinRummy.Domain.Entities.Accounts.VerificationCodes;
 
-namespace GinRummy.Domain.Ports.AccountProtection
+namespace GinRummy.Domain.Ports.Accounts.VerificationCodes
 {
     public interface IVerificationCodeRepository
     {
