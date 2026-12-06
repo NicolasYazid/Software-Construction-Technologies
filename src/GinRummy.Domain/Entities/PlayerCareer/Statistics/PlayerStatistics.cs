@@ -62,7 +62,8 @@ namespace GinRummy.Domain.Entities.PlayerCareer.Statistics
         {
             if (playerAccountId <= 0)
             {
-                throw new ArgumentException("Player account id must be positive.", nameof(playerAccountId));
+                throw new ArgumentOutOfRangeException(nameof(playerAccountId),
+                    "The ID of the player account that owns the statistics must be positive.");
             }
         }
     }

@@ -40,7 +40,8 @@ namespace GinRummy.Domain.Entities.PlayerPreferences
         {
             if (playerAccountId <= 0)
             {
-                throw new ArgumentException("Player account id must be positive.", nameof(playerAccountId));
+                throw new ArgumentOutOfRangeException(nameof(playerAccountId),
+                    "The ID of the player account that owns the preferences must be positive.");
             }
         }
 
@@ -48,7 +49,8 @@ namespace GinRummy.Domain.Entities.PlayerPreferences
         {
             if (localeId <= 0)
             {
-                throw new ArgumentException("Locale id must be positive.", nameof(localeId));
+                throw new ArgumentOutOfRangeException(nameof(localeId),
+                    "The ID of the locale selected in the preferences must be positive.");
             }
         }
     }

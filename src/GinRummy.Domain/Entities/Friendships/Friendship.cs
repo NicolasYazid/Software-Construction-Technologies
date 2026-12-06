@@ -44,12 +44,14 @@ namespace GinRummy.Domain.Entities.Friendships
         {
             if (firstPlayerAccountId <= 0)
             {
-                throw new ArgumentException("First playerAccount id must be positive.", nameof(firstPlayerAccountId));
+                throw new ArgumentOutOfRangeException(nameof(firstPlayerAccountId),
+                    "The ID of the first player account of the friendship must be positive.");
             }
 
             if (secondPlayerAccountId <= 0)
             {
-                throw new ArgumentException("Second playerAccount id must be positive.", nameof(secondPlayerAccountId));
+                throw new ArgumentOutOfRangeException(nameof(secondPlayerAccountId),
+                    "The ID of the second player account of the friendship must be positive.");
             }
 
             if (firstPlayerAccountId == secondPlayerAccountId)

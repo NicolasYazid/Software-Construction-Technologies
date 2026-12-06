@@ -50,7 +50,8 @@ namespace GinRummy.Domain.Entities.Accounts.Emails
         {
             if (verificationCodeId <= 0)
             {
-                throw new ArgumentException("Verification code id must be positive.", nameof(verificationCodeId));
+                throw new ArgumentOutOfRangeException(nameof(verificationCodeId),
+                    "The ID of the verification code linked to the email must be positive.");
             }
         }
 

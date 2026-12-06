@@ -69,7 +69,8 @@ namespace GinRummy.Domain.Entities.DirectDuel
         {
             if (matchSessionId <= 0)
             {
-                throw new ArgumentException("Match session id must be positive.", nameof(matchSessionId));
+                throw new ArgumentOutOfRangeException(nameof(matchSessionId),
+                    "The ID of the match session created when the challenge is accepted must be positive.");
             }
 
             Resolve(ChallengeState.Accepted, resolvedAt);

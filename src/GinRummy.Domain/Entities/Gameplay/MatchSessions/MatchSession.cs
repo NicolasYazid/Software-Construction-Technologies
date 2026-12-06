@@ -87,7 +87,8 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
             RejectWhenFinished();
             if (matchParticipantId <= 0)
             {
-                throw new ArgumentException("Participant id must be positive.", nameof(matchParticipantId));
+                throw new ArgumentOutOfRangeException(nameof(matchParticipantId),
+                    "The ID of the match participant who receives the turn must be positive.");
             }
 
             CurrentTurn = matchParticipantId;

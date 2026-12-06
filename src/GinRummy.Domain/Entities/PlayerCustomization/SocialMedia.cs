@@ -68,7 +68,8 @@ namespace GinRummy.Domain.Entities.PlayerCustomization
         {
             if (playerAccountId <= 0)
             {
-                throw new ArgumentException("Player account id must be positive.", nameof(playerAccountId));
+                throw new ArgumentOutOfRangeException(nameof(playerAccountId),
+                    "The ID of the player account that owns the social media link must be positive.");
             }
         }
 
