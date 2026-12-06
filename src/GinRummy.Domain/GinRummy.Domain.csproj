@@ -142,7 +142,7 @@
     <Compile Include="Entities\Accounts\PlayerAccounts\AccountAccessPolicy.cs" />
     <Compile Include="Entities\Accounts\SignUp\AccountRegistrar.cs" />
     <Compile Include="Shared\ForbiddenCharacterCommon.cs" />
-    <Compile Include="Entities\PlayerCustomization\ProfilePictureCommon.cs" />
+    <Compile Include="Entities\PlayerCustomization\ProfilePictureRules.cs" />
     <Compile Include="Entities\PlayerModeration\ProhibitedWords\ProhibitedWordDetector.cs" />
     <Compile Include="Entities\PlayerModeration\Reports\ReportRules.cs" />
     <Compile Include="Entities\PlayerModeration\Sanctions\SanctionRules.cs" />

@@ -85,7 +85,7 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
         public EditProfileResult ChangeProfilePicture(string accessToken, byte[] picture)
         {
             int playerAccountId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
-            string fileExtension = ProfilePictureCommon.FindFileExtension(picture);
+            string fileExtension = ProfilePictureRules.FindFileExtension(picture);
             EditProfileResult editProfileResult = EditProfileResult.InvalidImage;
             if (fileExtension != null)
             {

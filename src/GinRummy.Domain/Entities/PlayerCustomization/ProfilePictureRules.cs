@@ -2,7 +2,7 @@
 
 namespace GinRummy.Domain.Entities.PlayerCustomization
 {
-    public static class ProfilePictureCommon
+    public static class ProfilePictureRules
     {
         public const int MaxSizeInBytes = 2 * 1024 * 1024;
 
