@@ -25,10 +25,6 @@ namespace GinRummy.Persistence.Configurations
                 .WithMany()
                 .HasForeignKey(friendRequest => friendRequest.RequesterPlayerAccountId)
                 .WillCascadeOnDelete(false);
-            HasRequired(friendRequest => friendRequest.Addressee)
-                .WithMany()
-                .HasForeignKey(friendRequest => friendRequest.AddresseePlayerAccountId)
-                .WillCascadeOnDelete(false);
         }
     }
 }

@@ -15,7 +15,7 @@ namespace GinRummy.Domain.Entities.Friendships
             CreatedAt = createdAt;
         }
 
-        protected FriendRequest()
+        private FriendRequest()
         {
         }
 
@@ -23,24 +23,27 @@ namespace GinRummy.Domain.Entities.Friendships
         public int RequesterPlayerAccountId { get; private set; }
         public int AddresseePlayerAccountId { get; private set; }
         public DateTime CreatedAt { get; private set; }
-        public virtual PlayerAccount Requester { get; private set; }
-        public virtual PlayerAccount Addressee { get; private set; }
+        public PlayerAccount Requester { get; private set; }
 
         private static void ValidatePlayers(int requesterPlayerAccountId, int addresseePlayerAccountId)
         {
             if (requesterPlayerAccountId <= 0)
             {
-                throw new ArgumentException("Requester id must be positive.", nameof(requesterPlayerAccountId));
+                throw new ArgumentOutOfRangeException(nameof(requesterPlayerAccountId),
+                    "The ID of the player sending the friend request must be positive.");
             }
 
             if (addresseePlayerAccountId <= 0)
             {
-                throw new ArgumentException("Addressee id must be positive.", nameof(addresseePlayerAccountId));
+                throw new ArgumentOutOfRangeException(nameof(addresseePlayerAccountId),
+                    "The ID of the player receiving the friend request must be positive.");
             }
 
             if (requesterPlayerAccountId == addresseePlayerAccountId)
             {
-                throw new ArgumentException("A player cannot send a friend request to themselves.", nameof(addresseePlayerAccountId));
+                throw new ArgumentException(
+                    "The ID of the player sending the friend request and the ID of the player receiving it are the same. "
+                    + "A player cannot send a friend request to themselves.", nameof(addresseePlayerAccountId));
             }
         }
     }
