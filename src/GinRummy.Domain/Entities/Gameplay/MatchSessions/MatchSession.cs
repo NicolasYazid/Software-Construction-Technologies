@@ -56,10 +56,7 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
                 throw new InvalidOperationException("Only a match in progress or paused can finish.");
             }
 
-            if (endedAt < StartedAt)
-            {
-                throw new ArgumentOutOfRangeException(nameof(endedAt), "A match cannot end before it started.");
-            }
+            ValidateEndDate(endedAt);
 
             MatchStateName = MatchState.Finished.ToString();
             EndedAt = endedAt;
@@ -78,11 +75,7 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
         public void GiveTurnTo(int matchParticipantId)
         {
             RejectWhenFinished();
-            if (matchParticipantId <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(matchParticipantId),
-                    "The ID of the match participant who receives the turn must be positive.");
-            }
+            ValidateMatchParticipantId(matchParticipantId);
 
             CurrentTurn = matchParticipantId;
         }
@@ -116,6 +109,23 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
             if (string.IsNullOrWhiteSpace(discardPileState))
             {
                 throw new ArgumentException("The discard pile state of the match session is required.", nameof(discardPileState));
+            }
+        }
+
+        private void ValidateEndDate(DateTime endedAt)
+        {
+            if (endedAt < StartedAt)
+            {
+                throw new ArgumentOutOfRangeException(nameof(endedAt), "A match cannot end before it started.");
+            }
+        }
+
+        private static void ValidateMatchParticipantId(int matchParticipantId)
+        {
+            if (matchParticipantId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(matchParticipantId),
+                    "The ID of the match participant who receives the turn must be positive.");
             }
         }
     }

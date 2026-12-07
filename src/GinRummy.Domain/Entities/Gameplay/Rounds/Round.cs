@@ -24,17 +24,8 @@ namespace GinRummy.Domain.Entities.Gameplay.Rounds
                 throw new ArgumentNullException(nameof(shuffledDeck));
             }
 
-            if (dealerId == nonDealerId)
-            {
-                throw new ArgumentException(
-                    "The ID of the dealer and the ID of the other player of the round are the same. "
-                    + "The two players of a round must be different.", nameof(nonDealerId));
-            }
-
-            if (shuffledDeck.Distinct().Count() != StandardDeck.CardCount)
-            {
-                throw new ArgumentException("The deck must have the 52 different cards.", nameof(shuffledDeck));
-            }
+            ValidatePlayerIds(dealerId, nonDealerId);
+            ValidateShuffledDeck(shuffledDeck);
 
             _dealerId = dealerId;
             _nonDealerId = nonDealerId;
@@ -318,6 +309,24 @@ namespace GinRummy.Domain.Entities.Gameplay.Rounds
         private static int CountUnmatchedPoints(List<Card> unmatchedCards)
         {
             return unmatchedCards.Sum(card => card.DeadwoodValue);
+        }
+
+        private static void ValidatePlayerIds(int dealerId, int nonDealerId)
+        {
+            if (dealerId == nonDealerId)
+            {
+                throw new ArgumentException(
+                    "The ID of the dealer and the ID of the other player of the round are the same. "
+                    + "The two players of a round must be different.", nameof(nonDealerId));
+            }
+        }
+
+        private static void ValidateShuffledDeck(IList<Card> shuffledDeck)
+        {
+            if (shuffledDeck.Distinct().Count() != StandardDeck.CardCount)
+            {
+                throw new ArgumentException("The deck must have the 52 different cards.", nameof(shuffledDeck));
+            }
         }
     }
 }

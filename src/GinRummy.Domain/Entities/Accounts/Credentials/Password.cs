@@ -16,14 +16,7 @@ namespace GinRummy.Domain.Entities.Accounts.Credentials
 
         public Password(string plainText)
         {
-            IList<PasswordRequirement> unmetRequirements = GetUnmetRequirements(plainText);
-
-            if (unmetRequirements.Count > 0)
-            {
-                throw new ArgumentException(
-                    "The password does not meet these requirements: " + string.Join(", ", unmetRequirements) + ".",
-                    nameof(plainText));
-            }
+            ValidatePasswordRequirements(plainText);
 
             _characters = plainText.ToCharArray();
         }
@@ -78,6 +71,18 @@ namespace GinRummy.Domain.Entities.Accounts.Credentials
         public override string ToString()
         {
             return MaskedValue;
+        }
+
+        private static void ValidatePasswordRequirements(string plainText)
+        {
+            IList<PasswordRequirement> unmetRequirements = GetUnmetRequirements(plainText);
+
+            if (unmetRequirements.Count > 0)
+            {
+                throw new ArgumentException(
+                    "The password does not meet these requirements: " + string.Join(", ", unmetRequirements) + ".",
+                    nameof(plainText));
+            }
         }
     }
 }

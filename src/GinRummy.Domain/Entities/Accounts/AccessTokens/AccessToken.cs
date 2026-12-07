@@ -6,10 +6,7 @@ namespace GinRummy.Domain.Entities.Accounts.AccessTokens
     {
         public AccessToken(string value, DateTime expiresAt)
         {
-            if (string.IsNullOrWhiteSpace(value))
-            {
-                throw new ArgumentException("The value of the access token is required.", nameof(value));
-            }
+            ValidateTokenValue(value);
 
             Value = value;
             ExpiresAt = expiresAt;
@@ -17,5 +14,13 @@ namespace GinRummy.Domain.Entities.Accounts.AccessTokens
 
         public string Value { get; private set; }
         public DateTime ExpiresAt { get; private set; }
+
+        private static void ValidateTokenValue(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                throw new ArgumentException("The value of the access token is required.", nameof(value));
+            }
+        }
     }
 }

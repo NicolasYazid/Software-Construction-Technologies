@@ -10,10 +10,7 @@ namespace GinRummy.Domain.Entities.Gameplay.Cards
 
         public Card(CardSuit suit, int rank)
         {
-            if ((rank < AceRank) || (rank > KingRank))
-            {
-                throw new ArgumentOutOfRangeException(nameof(rank), "The rank of a card goes from 1 to 13.");
-            }
+            ValidateRank(rank);
 
             Suit = suit;
             Rank = rank;
@@ -41,6 +38,14 @@ namespace GinRummy.Domain.Entities.Gameplay.Cards
         public override int GetHashCode()
         {
             return (Suit, Rank).GetHashCode();
+        }
+
+        private static void ValidateRank(int rank)
+        {
+            if ((rank < AceRank) || (rank > KingRank))
+            {
+                throw new ArgumentOutOfRangeException(nameof(rank), "The rank of a card goes from 1 to 13.");
+            }
         }
     }
 }

@@ -57,11 +57,7 @@ namespace GinRummy.Domain.Entities.DirectDuel
 
         public void Accept(int matchSessionId, DateTime resolvedAt)
         {
-            if (matchSessionId <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(matchSessionId),
-                    "The ID of the match session created when the challenge is accepted must be positive.");
-            }
+            ValidateMatchSessionId(matchSessionId);
 
             Resolve(ChallengeState.Accepted, resolvedAt);
             MatchSessionId = matchSessionId;
@@ -89,10 +85,7 @@ namespace GinRummy.Domain.Entities.DirectDuel
                 throw new InvalidOperationException("Only a pending challenge can be resolved.");
             }
 
-            if (resolvedAt < CreatedAt)
-            {
-                throw new ArgumentOutOfRangeException(nameof(resolvedAt), "A challenge cannot be resolved before it was sent.");
-            }
+            ValidateResolutionDate(resolvedAt);
 
             ChallengeStateName = challengeState.ToString();
             ResolvedAt = resolvedAt;
@@ -117,6 +110,23 @@ namespace GinRummy.Domain.Entities.DirectDuel
                 throw new ArgumentException(
                     "The ID of the player account sending the challenge and the ID of the player account receiving it are the same. "
                     + "A player cannot challenge themselves.", nameof(challengedPlayerAccountId));
+            }
+        }
+
+        private static void ValidateMatchSessionId(int matchSessionId)
+        {
+            if (matchSessionId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(matchSessionId),
+                    "The ID of the match session created when the challenge is accepted must be positive.");
+            }
+        }
+
+        private void ValidateResolutionDate(DateTime resolvedAt)
+        {
+            if (resolvedAt < CreatedAt)
+            {
+                throw new ArgumentOutOfRangeException(nameof(resolvedAt), "A challenge cannot be resolved before it was sent.");
             }
         }
     }

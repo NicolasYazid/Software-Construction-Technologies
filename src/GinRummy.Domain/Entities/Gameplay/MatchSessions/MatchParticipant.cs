@@ -58,20 +58,14 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
 
         public void ChangeHand(string cardsInHand)
         {
-            if (string.IsNullOrWhiteSpace(cardsInHand))
-            {
-                throw new ArgumentException("The cards in hand of the match participant are required.", nameof(cardsInHand));
-            }
+            ValidateCardsInHand(cardsInHand);
 
             CardsInHand = cardsInHand;
         }
 
         public void RecordScore(int score)
         {
-            if (score < RoundRules.MinimumScore)
-            {
-                throw new ArgumentOutOfRangeException(nameof(score), "The score of the match participant cannot be negative.");
-            }
+            ValidateScore(score);
 
             Score = score;
         }
@@ -100,6 +94,22 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
             {
                 throw new ArgumentOutOfRangeException(nameof(guestSessionId),
                     "The ID of the guest session joining as a match participant must be positive.");
+            }
+        }
+
+        private static void ValidateCardsInHand(string cardsInHand)
+        {
+            if (string.IsNullOrWhiteSpace(cardsInHand))
+            {
+                throw new ArgumentException("The cards in hand of the match participant are required.", nameof(cardsInHand));
+            }
+        }
+
+        private static void ValidateScore(int score)
+        {
+            if (score < RoundRules.MinimumScore)
+            {
+                throw new ArgumentOutOfRangeException(nameof(score), "The score of the match participant cannot be negative.");
             }
         }
     }
