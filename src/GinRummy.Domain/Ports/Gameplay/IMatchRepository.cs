@@ -22,7 +22,5 @@ namespace GinRummy.Domain.Ports.Gameplay
         void AddParticipant(MatchParticipant newParticipant);
 
         void AddHistory(MatchHistory newEntry);
-
-        IList<MatchHistory> GetHistoryOf(int playerAccountId);
     }
 }

@@ -78,16 +78,6 @@ namespace GinRummy.Persistence.Repositories
             _context.SaveChanges();
         }
 
-        public IList<MatchHistory> GetHistoryOf(int playerAccountId)
-        {
-            return _context.MatchHistories
-                .Include(history => history.Opponent.PlayerProfile)
-                .Where(history => history.PlayerAccountId == playerAccountId)
-                .OrderByDescending(history => history.PlayedAt)
-                .ThenByDescending(history => history.MatchId)
-                .ToList();
-        }
-
         private IQueryable<MatchSession> QueryActiveMatchSessions()
         {
             string inProgress = MatchState.InProgress.ToString();

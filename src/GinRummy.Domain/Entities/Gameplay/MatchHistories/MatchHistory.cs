@@ -1,7 +1,5 @@
 ﻿using System;
 
-using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
-
 namespace GinRummy.Domain.Entities.Gameplay.MatchHistories
 {
     public class MatchHistory
@@ -32,8 +30,6 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchHistories
         public bool HasWon { get; private set; }
         public int ScoreEarned { get; private set; }
         public DateTime PlayedAt { get; private set; }
-        public PlayerAccount PlayerAccount { get; private set; }
-        public PlayerAccount Opponent { get; private set; }
 
         private static void ValidatePlayerAccountIds(int playerAccountId, int opponentId)
         {

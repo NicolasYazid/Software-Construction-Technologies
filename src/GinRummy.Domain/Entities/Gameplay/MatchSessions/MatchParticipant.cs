@@ -1,7 +1,5 @@
 ﻿using System;
 
-using GinRummy.Domain.Entities.Accounts.Guests;
-using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Entities.Gameplay.Rounds;
 
 namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
@@ -28,8 +26,6 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
         public int? GuestSessionId { get; private set; }
         public string CardsInHand { get; private set; }
         public int Score { get; private set; }
-        public PlayerAccount PlayerAccount { get; private set; }
-        public GuestSession GuestSession { get; private set; }
 
         public bool IsGuest
         {
