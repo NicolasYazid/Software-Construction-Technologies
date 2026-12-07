@@ -68,8 +68,8 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
         public void SaveCardState(string deckState, string discardPileState)
         {
             RejectWhenFinished();
-            ValidateRequiredText(deckState, nameof(deckState));
-            ValidateRequiredText(discardPileState, nameof(discardPileState));
+            ValidateDeckState(deckState);
+            ValidateDiscardPileState(discardPileState);
 
             DeckState = deckState;
             DiscardPileState = discardPileState;
@@ -103,11 +103,19 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
             }
         }
 
-        private static void ValidateRequiredText(string value, string parameterName)
+        private static void ValidateDeckState(string deckState)
         {
-            if (string.IsNullOrWhiteSpace(value))
+            if (string.IsNullOrWhiteSpace(deckState))
             {
-                throw new ArgumentException("The value is required.", parameterName);
+                throw new ArgumentException("The deck state of the match session is required.", nameof(deckState));
+            }
+        }
+
+        private static void ValidateDiscardPileState(string discardPileState)
+        {
+            if (string.IsNullOrWhiteSpace(discardPileState))
+            {
+                throw new ArgumentException("The discard pile state of the match session is required.", nameof(discardPileState));
             }
         }
     }

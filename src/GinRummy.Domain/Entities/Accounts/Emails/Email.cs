@@ -19,7 +19,6 @@ namespace GinRummy.Domain.Entities.Accounts.Emails
 
             ValidateVerificationCodeId(verificationCodeId);
             ValidateDestinationAddress(destinationAddress);
-            ValidateDeliveryStatus(delivery.SendEmailResult);
 
             VerificationCodeId = verificationCodeId;
             DestinationAddress = destinationAddress.Trim();
@@ -61,14 +60,6 @@ namespace GinRummy.Domain.Entities.Accounts.Emails
             if (destinationAddress.Trim().Length > DestinationAddressMaxLength)
             {
                 throw new ArgumentException("The destination address of the verification email is too long.", nameof(destinationAddress));
-            }
-        }
-
-        private static void ValidateDeliveryStatus(SendEmailResult sendEmailResult)
-        {
-            if (!Enum.IsDefined(typeof(SendEmailResult), sendEmailResult))
-            {
-                throw new ArgumentOutOfRangeException(nameof(sendEmailResult), "Delivery status is not valid.");
             }
         }
     }

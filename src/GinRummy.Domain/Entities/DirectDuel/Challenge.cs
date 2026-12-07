@@ -17,7 +17,6 @@ namespace GinRummy.Domain.Entities.DirectDuel
             }
 
             ValidatePlayerAccountIds(challengerPlayerAccountId, challengedPlayerAccountId);
-            ValidateExpiration(lifetime.CreatedAt, lifetime.ExpiresAt);
 
             ChallengerPlayerAccountId = challengerPlayerAccountId;
             ChallengedPlayerAccountId = challengedPlayerAccountId;
@@ -118,14 +117,6 @@ namespace GinRummy.Domain.Entities.DirectDuel
                 throw new ArgumentException(
                     "The ID of the player account sending the challenge and the ID of the player account receiving it are the same. "
                     + "A player cannot challenge themselves.", nameof(challengedPlayerAccountId));
-            }
-        }
-
-        private static void ValidateExpiration(DateTime createdAt, DateTime expiresAt)
-        {
-            if (expiresAt <= createdAt)
-            {
-                throw new ArgumentException("A challenge must expire after it was created.", nameof(expiresAt));
             }
         }
     }

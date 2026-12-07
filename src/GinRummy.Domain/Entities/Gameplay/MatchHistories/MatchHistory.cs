@@ -6,8 +6,6 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchHistories
 {
     public class MatchHistory
     {
-        private const int MinimumScore = 0;
-
         public MatchHistory(int playerAccountId, int opponentId, MatchOutcome outcome)
         {
             if (outcome == null)
@@ -16,7 +14,6 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchHistories
             }
 
             ValidatePlayerAccountIds(playerAccountId, opponentId);
-            ValidateScore(outcome.ScoreEarned);
 
             PlayerAccountId = playerAccountId;
             OpponentId = opponentId;
@@ -57,14 +54,6 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchHistories
                 throw new ArgumentException(
                     "The ID of the player account that owns the match history and the ID of the opponent's player account are the same. "
                     + "A player cannot be their own opponent.", nameof(opponentId));
-            }
-        }
-
-        private static void ValidateScore(int scoreEarned)
-        {
-            if (scoreEarned < MinimumScore)
-            {
-                throw new ArgumentOutOfRangeException(nameof(scoreEarned), "The score cannot be negative.");
             }
         }
     }

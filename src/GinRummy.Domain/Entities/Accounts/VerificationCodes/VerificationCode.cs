@@ -21,7 +21,6 @@ namespace GinRummy.Domain.Entities.Accounts.VerificationCodes
             }
 
             ValidateCodeHash(codeHash);
-            ValidateExpiry(validity.ExpiresAt, validity.CreatedAt);
 
             PlayerAccountId = request.PlayerAccountId;
             Purpose = request.Purpose;
@@ -65,14 +64,6 @@ namespace GinRummy.Domain.Entities.Accounts.VerificationCodes
             if (string.IsNullOrWhiteSpace(codeHash))
             {
                 throw new ArgumentException("The hash of the verification code is required.", nameof(codeHash));
-            }
-        }
-
-        private static void ValidateExpiry(DateTime expiresAt, DateTime creationMoment)
-        {
-            if (expiresAt <= creationMoment)
-            {
-                throw new ArgumentException("Expiry must be after creation.", nameof(expiresAt));
             }
         }
     }

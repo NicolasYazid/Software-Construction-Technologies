@@ -31,8 +31,8 @@ namespace GinRummy.Domain.Entities.PlayerCustomization
         public SocialMedia(int playerAccountId, string platformName, string url)
         {
             ValidatePlayerAccountId(playerAccountId);
-            ValidateText(platformName, PlatformNameMaxLength, nameof(platformName));
-            ValidateText(url, UrlMaxLength, nameof(url));
+            ValidatePlatformName(platformName);
+            ValidateUrl(url);
 
             PlayerAccountId = playerAccountId;
             PlatformName = platformName.Trim();
@@ -70,16 +70,29 @@ namespace GinRummy.Domain.Entities.PlayerCustomization
             }
         }
 
-        private static void ValidateText(string text, int maxLength, string parameterName)
+        private static void ValidatePlatformName(string platformName)
         {
-            if (string.IsNullOrWhiteSpace(text))
+            if (string.IsNullOrWhiteSpace(platformName))
             {
-                throw new ArgumentException("Text is required.", parameterName);
+                throw new ArgumentException("The platform name of the social media link is required.", nameof(platformName));
             }
 
-            if (text.Trim().Length > maxLength)
+            if (platformName.Trim().Length > PlatformNameMaxLength)
             {
-                throw new ArgumentException("Text is too long.", parameterName);
+                throw new ArgumentException("The platform name of the social media link is too long.", nameof(platformName));
+            }
+        }
+
+        private static void ValidateUrl(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+            {
+                throw new ArgumentException("The URL of the social media link is required.", nameof(url));
+            }
+
+            if (url.Trim().Length > UrlMaxLength)
+            {
+                throw new ArgumentException("The URL of the social media link is too long.", nameof(url));
             }
         }
     }
