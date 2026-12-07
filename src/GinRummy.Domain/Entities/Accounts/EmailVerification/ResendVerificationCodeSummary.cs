@@ -11,7 +11,6 @@ namespace GinRummy.Domain.Entities.Accounts.EmailVerification
         }
 
         public ResendVerificationCodeResult ResendVerificationCodeResult { get; private set; }
-
         public TimeSpan RetryAfter { get; private set; }
 
         public static ResendVerificationCodeSummary ForSent()

@@ -18,18 +18,14 @@ namespace GinRummy.Domain.Entities.PlayerCareer.Statistics
             Score = InitialScore;
         }
 
-        protected PlayerStatistics()
+        private PlayerStatistics()
         {
         }
 
         public int PlayerAccountId { get; private set; }
-
         public int Wins { get; private set; }
-
         public int Losses { get; private set; }
-
         public int Score { get; private set; }
-
         public int MatchesPlayed { get; private set; }
 
         public double WinRate

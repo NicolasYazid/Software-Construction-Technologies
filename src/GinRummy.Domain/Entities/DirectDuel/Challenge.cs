@@ -26,29 +26,20 @@ namespace GinRummy.Domain.Entities.DirectDuel
             ExpiresAt = lifetime.ExpiresAt;
         }
 
-        protected Challenge()
+        private Challenge()
         {
         }
 
         public int ChallengeId { get; private set; }
-
         public int ChallengerPlayerAccountId { get; private set; }
-
         public int ChallengedPlayerAccountId { get; private set; }
-
         public string ChallengeStateName { get; private set; }
-
         public DateTime CreatedAt { get; private set; }
-
         public DateTime ExpiresAt { get; private set; }
-
         public DateTime? ResolvedAt { get; private set; }
-
         public int? MatchSessionId { get; private set; }
-
-        public virtual PlayerAccount Challenger { get; private set; }
-
-        public virtual PlayerAccount Challenged { get; private set; }
+        public PlayerAccount Challenger { get; private set; }
+        public PlayerAccount Challenged { get; private set; }
 
         public ChallengeState ChallengeState
         {

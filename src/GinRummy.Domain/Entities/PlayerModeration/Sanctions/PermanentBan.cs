@@ -21,7 +21,7 @@ namespace GinRummy.Domain.Entities.PlayerModeration.Sanctions
             CreatedAt = createdAt;
         }
 
-        protected PermanentBan()
+        private PermanentBan()
         {
         }
 

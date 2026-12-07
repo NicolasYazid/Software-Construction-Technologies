@@ -14,15 +14,15 @@ namespace GinRummy.Domain.Entities.Friendships
             HigherPlayerAccountId = Math.Max(firstPlayerAccountId, secondPlayerAccountId);
         }
 
-        protected Friendship()
+        private Friendship()
         {
         }
 
         public int FriendshipId { get; private set; }
         public int LowerPlayerAccountId { get; private set; }
         public int HigherPlayerAccountId { get; private set; }
-        public virtual PlayerAccount LowerPlayerAccount { get; private set; }
-        public virtual PlayerAccount HigherPlayerAccount { get; private set; }
+        public PlayerAccount LowerPlayerAccount { get; private set; }
+        public PlayerAccount HigherPlayerAccount { get; private set; }
 
         public int GetFriendIdOf(int playerAccountId)
         {

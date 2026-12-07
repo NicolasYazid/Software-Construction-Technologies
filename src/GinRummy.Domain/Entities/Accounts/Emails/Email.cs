@@ -27,18 +27,14 @@ namespace GinRummy.Domain.Entities.Accounts.Emails
             DeliveryStatusName = delivery.SendEmailResult.ToString();
         }
 
-        protected Email()
+        private Email()
         {
         }
 
         public int EmailId { get; private set; }
-
         public int VerificationCodeId { get; private set; }
-
         public string DestinationAddress { get; private set; }
-
         public DateTime SendAt { get; private set; }
-
         public string DeliveryStatusName { get; private set; }
 
         public SendEmailResult SendEmailResult

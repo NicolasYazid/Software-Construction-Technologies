@@ -13,7 +13,6 @@ namespace GinRummy.Domain.Entities.Accounts.Guests
         }
 
         public GuestSession Guest { get; private set; }
-
         public AccessToken AccessToken { get; private set; }
     }
 }

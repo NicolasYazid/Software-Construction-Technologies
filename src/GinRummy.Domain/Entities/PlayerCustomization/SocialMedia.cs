@@ -39,16 +39,13 @@ namespace GinRummy.Domain.Entities.PlayerCustomization
             Url = url.Trim();
         }
 
-        protected SocialMedia()
+        private SocialMedia()
         {
         }
 
         public int SocialMediaId { get; private set; }
-
         public int PlayerAccountId { get; private set; }
-
         public string PlatformName { get; private set; }
-
         public string Url { get; private set; }
 
         public static bool IsPlatformAddress(string platformName, string url)

@@ -33,7 +33,6 @@ namespace GinRummy.Domain.Entities.Gameplay.Matches
         }
 
         public Round CurrentRound { get; private set; }
-
         public int? WinnerId { get; private set; }
 
         public bool IsOver

@@ -15,9 +15,7 @@ namespace GinRummy.Domain.Entities.Accounts.SignUp
         }
 
         public SignUpResult SignUpResult { get; private set; }
-
         public PlayerAccount Account { get; private set; }
-
         public SendEmailResult SendEmailResult { get; private set; }
 
         public bool IsVerificationCodeSent

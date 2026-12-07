@@ -38,7 +38,7 @@ namespace GinRummy.Domain.Entities.Accounts.PlayerAccounts
             IsTwoFactorEnabled = false;
         }
 
-        protected PlayerAccount()
+        private PlayerAccount()
         {
         }
 
@@ -51,9 +51,9 @@ namespace GinRummy.Domain.Entities.Accounts.PlayerAccounts
         public DateTime? LastLoginAt { get; private set; }
         public bool IsEmailVerified { get; private set; }
         public bool IsTwoFactorEnabled { get; private set; }
-        public virtual Entities.PlayerPreferences.PlayerPreferences PlayerPreferences { get; private set; }
-        public virtual PlayerProfile PlayerProfile { get; private set; }
-        public virtual PlayerStatistics PlayerStatistics { get; private set; }
+        public Entities.PlayerPreferences.PlayerPreferences PlayerPreferences { get; private set; }
+        public PlayerProfile PlayerProfile { get; private set; }
+        public PlayerStatistics PlayerStatistics { get; private set; }
 
         public static IList<EmailRequirement> GetUnmetEmailRequirements(string email)
         {

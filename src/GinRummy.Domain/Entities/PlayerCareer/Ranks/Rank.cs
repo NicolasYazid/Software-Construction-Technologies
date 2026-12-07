@@ -7,20 +7,16 @@ namespace GinRummy.Domain.Entities.PlayerCareer.Ranks
     {
         public const int NameMaxLength = 100;
 
-        protected Rank()
+        private Rank()
         {
             Translations = new List<RankLocale>();
         }
 
         public int RankId { get; private set; }
-
         public string Name { get; private set; }
-
         public int MinimumScore { get; private set; }
-
         public int MaximumScore { get; private set; }
-
-        public virtual ICollection<RankLocale> Translations { get; private set; }
+        public ICollection<RankLocale> Translations { get; private set; }
 
         public string GetNameFor(int localeId)
         {

@@ -25,25 +25,18 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchHistories
             PlayedAt = outcome.PlayedAt;
         }
 
-        protected MatchHistory()
+        private MatchHistory()
         {
         }
 
         public int MatchId { get; private set; }
-
         public int PlayerAccountId { get; private set; }
-
         public int OpponentId { get; private set; }
-
         public bool HasWon { get; private set; }
-
         public int ScoreEarned { get; private set; }
-
         public DateTime PlayedAt { get; private set; }
-
-        public virtual PlayerAccount PlayerAccount { get; private set; }
-
-        public virtual PlayerAccount Opponent { get; private set; }
+        public PlayerAccount PlayerAccount { get; private set; }
+        public PlayerAccount Opponent { get; private set; }
 
         private static void ValidatePlayerAccountIds(int playerAccountId, int opponentId)
         {

@@ -6,16 +6,13 @@
 
         public const int DisplayNameMaxLength = 100;
 
-        protected Locale()
+        private Locale()
         {
         }
 
         public int LocaleId { get; private set; }
-
         public string LocaleCode { get; private set; }
-
         public string DisplayName { get; private set; }
-
         public bool IsDefault { get; private set; }
     }
 }

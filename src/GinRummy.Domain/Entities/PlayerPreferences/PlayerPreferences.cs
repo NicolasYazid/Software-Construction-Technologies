@@ -14,15 +14,14 @@ namespace GinRummy.Domain.Entities.PlayerPreferences
             IsChatFilterEnabled = true;
         }
 
-        protected PlayerPreferences()
+        private PlayerPreferences()
         {
         }
 
         public int PlayerAccountId { get; private set; }
         public int LocaleId { get; private set; }
         public bool IsChatFilterEnabled { get; private set; }
-
-        public virtual Locale Locale { get; private set; }
+        public Locale Locale { get; private set; }
 
         public void ChangeChatFilter(bool isChatFilterEnabled)
         {

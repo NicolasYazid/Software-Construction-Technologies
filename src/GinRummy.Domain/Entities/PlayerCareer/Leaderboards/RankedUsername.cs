@@ -11,7 +11,6 @@ namespace GinRummy.Domain.Entities.PlayerCareer.Leaderboards
         }
 
         public string Username { get; private set; }
-
         public Rank Rank { get; private set; }
     }
 }

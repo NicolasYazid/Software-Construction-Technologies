@@ -13,7 +13,7 @@ namespace GinRummy.Domain.Entities.PlayerModeration.Sanctions
             IssuedAt = issuedAt;
         }
 
-        protected Warning()
+        private Warning()
         {
         }
 

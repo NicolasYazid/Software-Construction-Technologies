@@ -30,7 +30,7 @@ namespace GinRummy.Domain.Entities.PlayerModeration.Sanctions
             EndsAt = sanctionSchedule.EndsAt;
         }
 
-        protected Sanction()
+        private Sanction()
         {
         }
 

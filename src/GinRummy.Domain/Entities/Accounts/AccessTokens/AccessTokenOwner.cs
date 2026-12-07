@@ -14,7 +14,6 @@ namespace GinRummy.Domain.Entities.Accounts.AccessTokens
         }
 
         public int? PlayerAccountId { get; private set; }
-
         public int? GuestSessionId { get; private set; }
 
         public bool IsGuest

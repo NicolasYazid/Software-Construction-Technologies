@@ -14,14 +14,12 @@ namespace GinRummy.Domain.Entities.Accounts.Guests
             CreatedAt = createdAt;
         }
 
-        protected GuestSession()
+        private GuestSession()
         {
         }
 
         public int GuestSessionId { get; private set; }
-
         public string TemporalDisplayName { get; private set; }
-
         public DateTime CreatedAt { get; private set; }
 
         private static void ValidateDisplayName(string temporalDisplayName)

@@ -13,7 +13,6 @@ namespace GinRummy.Domain.Entities.Accounts.VerificationCodes
         }
 
         public int PlayerAccountId { get; private set; }
-
         public VerificationPurpose Purpose { get; private set; }
 
         private static void ValidatePlayerAccountId(int playerAccountId)

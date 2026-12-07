@@ -7,16 +7,14 @@ namespace GinRummy.Domain.Entities.PlayerModeration.ProhibitedWords
     {
         public const int TermMaxLength = 100;
 
-        protected ProhibitedWord()
+        private ProhibitedWord()
         {
             Locales = new List<ProhibitedWordLocale>();
         }
 
         public int ProhibitedWordId { get; private set; }
-
         public string Term { get; private set; }
-
-        public virtual ICollection<ProhibitedWordLocale> Locales { get; private set; }
+        public ICollection<ProhibitedWordLocale> Locales { get; private set; }
 
         public bool AppliesTo(int localeId)
         {

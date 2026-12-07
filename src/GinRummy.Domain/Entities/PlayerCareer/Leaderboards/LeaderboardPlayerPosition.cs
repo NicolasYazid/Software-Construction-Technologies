@@ -22,13 +22,9 @@ namespace GinRummy.Domain.Entities.PlayerCareer.Leaderboards
         }
 
         public int Place { get; private set; }
-
         public int PublicTag { get; private set; }
-
         public PlayerStatistics PlayerStatistics { get; private set; }
-
         public string Username { get; private set; }
-
         public Rank Rank { get; private set; }
     }
 }

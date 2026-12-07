@@ -11,7 +11,6 @@ namespace GinRummy.Domain.Entities.Accounts.Emails
         }
 
         public DateTime SendAt { get; private set; }
-
         public SendEmailResult SendEmailResult { get; private set; }
     }
 }

@@ -10,7 +10,7 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
     {
         private const int InitialScore = 0;
 
-        protected MatchParticipant()
+        private MatchParticipant()
         {
         }
 
@@ -23,20 +23,13 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
         }
 
         public int MatchParticipantId { get; private set; }
-
         public int MatchSessionId { get; private set; }
-
         public int? PlayerAccountId { get; private set; }
-
         public int? GuestSessionId { get; private set; }
-
         public string CardsInHand { get; private set; }
-
         public int Score { get; private set; }
-
-        public virtual PlayerAccount PlayerAccount { get; private set; }
-
-        public virtual GuestSession GuestSession { get; private set; }
+        public PlayerAccount PlayerAccount { get; private set; }
+        public GuestSession GuestSession { get; private set; }
 
         public bool IsGuest
         {

@@ -9,7 +9,6 @@ namespace GinRummy.Domain.Entities.PlayerCustomization
         }
 
         public EditProfileResult EditProfileResult { get; private set; }
-
         public SocialMedia Link { get; private set; }
     }
 }

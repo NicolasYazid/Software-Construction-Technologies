@@ -11,7 +11,6 @@ namespace GinRummy.Domain.Entities.Accounts.VerificationCodes
         }
 
         public VerificationCode StoredCode { get; private set; }
-
         public string PlainCode { get; private set; }
     }
 }

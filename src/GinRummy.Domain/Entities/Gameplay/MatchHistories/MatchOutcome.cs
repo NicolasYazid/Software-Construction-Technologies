@@ -12,9 +12,7 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchHistories
         }
 
         public bool HasWon { get; private set; }
-
         public int ScoreEarned { get; private set; }
-
         public DateTime PlayedAt { get; private set; }
     }
 }

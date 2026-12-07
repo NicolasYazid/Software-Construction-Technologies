@@ -11,7 +11,6 @@ namespace GinRummy.Domain.Entities.Accounts.AccountChanges
         }
 
         public ChangeAccountResult ChangeAccountResult { get; private set; }
-
         public TimeSpan RetryAfter { get; private set; }
 
         public static ChangeAccountSummary ForDone()

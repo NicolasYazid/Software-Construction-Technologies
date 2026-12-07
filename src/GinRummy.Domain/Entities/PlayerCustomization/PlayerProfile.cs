@@ -16,7 +16,7 @@ namespace GinRummy.Domain.Entities.PlayerCustomization
             SocialMediaLinks = new List<SocialMedia>();
         }
 
-        protected PlayerProfile()
+        private PlayerProfile()
         {
             SocialMediaLinks = new List<SocialMedia>();
         }
@@ -24,7 +24,7 @@ namespace GinRummy.Domain.Entities.PlayerCustomization
         public int PlayerAccountId { get; private set; }
         public string Bio { get; private set; }
         public string ProfilePicture { get; private set; }
-        public virtual ICollection<SocialMedia> SocialMediaLinks { get; private set; }
+        public ICollection<SocialMedia> SocialMediaLinks { get; private set; }
 
         public void ChangeBio(string bio)
         {

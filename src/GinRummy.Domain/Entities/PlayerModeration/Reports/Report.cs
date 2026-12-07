@@ -20,7 +20,7 @@ namespace GinRummy.Domain.Entities.PlayerModeration.Reports
             Origin = reportedMessage.Origin.ToString();
         }
 
-        protected Report()
+        private Report()
         {
         }
 

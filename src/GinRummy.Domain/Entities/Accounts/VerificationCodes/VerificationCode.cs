@@ -32,24 +32,17 @@ namespace GinRummy.Domain.Entities.Accounts.VerificationCodes
             UsedAt = null;
         }
 
-        protected VerificationCode()
+        private VerificationCode()
         {
         }
 
         public int VerificationCodeId { get; private set; }
-
         public int PlayerAccountId { get; private set; }
-
         public VerificationPurpose Purpose { get; private set; }
-
         public string CodeHash { get; private set; }
-
         public DateTime ExpiresAt { get; private set; }
-
         public DateTime? UsedAt { get; private set; }
-
         public int Attempts { get; private set; }
-
         public DateTime CreatedAt { get; private set; }
 
         public void RegisterFailedAttempt()

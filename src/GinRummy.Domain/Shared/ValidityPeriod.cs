@@ -11,7 +11,6 @@ namespace GinRummy.Domain.Shared
         }
 
         public DateTime CreatedAt { get; private set; }
-
         public DateTime ExpiresAt { get; private set; }
     }
 }

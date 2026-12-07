@@ -2,12 +2,11 @@
 {
     public class ProhibitedWordLocale
     {
-        protected ProhibitedWordLocale()
+        private ProhibitedWordLocale()
         {
         }
 
         public int ProhibitedWordId { get; private set; }
-
         public int LocaleId { get; private set; }
     }
 }

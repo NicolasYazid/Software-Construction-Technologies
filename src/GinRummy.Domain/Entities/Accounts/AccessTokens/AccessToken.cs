@@ -16,7 +16,6 @@ namespace GinRummy.Domain.Entities.Accounts.AccessTokens
         }
 
         public string Value { get; private set; }
-
         public DateTime ExpiresAt { get; private set; }
     }
 }

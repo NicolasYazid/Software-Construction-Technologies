@@ -14,20 +14,13 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
         }
 
         public int MatchSessionId { get; private set; }
-
         public string MatchStateName { get; private set; }
-
         public string DeckState { get; private set; }
-
         public string DiscardPileState { get; private set; }
-
         public int? CurrentTurn { get; private set; }
-
         public DateTime? StartedAt { get; private set; }
-
         public DateTime? EndedAt { get; private set; }
-
-        public virtual ICollection<MatchParticipant> Participants { get; private set; }
+        public ICollection<MatchParticipant> Participants { get; private set; }
 
         public MatchState MatchState
         {
