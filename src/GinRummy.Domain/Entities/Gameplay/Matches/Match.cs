@@ -45,7 +45,8 @@ namespace GinRummy.Domain.Entities.Gameplay.Matches
             int score;
             if (!_scoresByPlayerId.TryGetValue(playerId, out score))
             {
-                throw new ArgumentException("The player does not take part in this match.", nameof(playerId));
+                throw new ArgumentException(
+                    "The ID of the player does not match either of the two players of the match.", nameof(playerId));
             }
 
             return score;

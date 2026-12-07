@@ -26,7 +26,9 @@ namespace GinRummy.Domain.Entities.Gameplay.Rounds
 
             if (dealerId == nonDealerId)
             {
-                throw new ArgumentException("The dealer and the other player must be different.", nameof(nonDealerId));
+                throw new ArgumentException(
+                    "The ID of the dealer and the ID of the other player of the round are the same. "
+                    + "The two players of a round must be different.", nameof(nonDealerId));
             }
 
             if (shuffledDeck.Distinct().Count() != StandardDeck.CardCount)
@@ -236,7 +238,8 @@ namespace GinRummy.Domain.Entities.Gameplay.Rounds
             List<Card> hand;
             if (!_hands.TryGetValue(playerId, out hand))
             {
-                throw new ArgumentException("The player does not take part in this round.", nameof(playerId));
+                throw new ArgumentException(
+                    "The ID of the player does not match either of the two players of the round.", nameof(playerId));
             }
 
             return hand;

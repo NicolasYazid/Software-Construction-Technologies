@@ -64,7 +64,7 @@ namespace GinRummy.Domain.Entities.PlayerCustomization
         {
             if ((bio != null) && (bio.Length > BioMaxLength))
             {
-                throw new ArgumentException("Bio is too long.", nameof(bio));
+                throw new ArgumentException("The bio of the player profile is too long.", nameof(bio));
             }
         }
 
@@ -72,12 +72,12 @@ namespace GinRummy.Domain.Entities.PlayerCustomization
         {
             if (string.IsNullOrWhiteSpace(profilePicture))
             {
-                throw new ArgumentException("Profile picture path is required.", nameof(profilePicture));
+                throw new ArgumentException("The profile picture path of the player profile is required.", nameof(profilePicture));
             }
 
             if (profilePicture.Trim().Length > ProfilePictureMaxLength)
             {
-                throw new ArgumentException("Profile picture path is too long.", nameof(profilePicture));
+                throw new ArgumentException("The profile picture path of the player profile is too long.", nameof(profilePicture));
             }
         }
     }

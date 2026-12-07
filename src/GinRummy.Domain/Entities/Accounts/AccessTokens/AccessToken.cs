@@ -8,7 +8,7 @@ namespace GinRummy.Domain.Entities.Accounts.AccessTokens
         {
             if (string.IsNullOrWhiteSpace(value))
             {
-                throw new ArgumentException("The token value is required.", nameof(value));
+                throw new ArgumentException("The value of the access token is required.", nameof(value));
             }
 
             Value = value;

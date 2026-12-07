@@ -64,7 +64,7 @@ namespace GinRummy.Domain.Entities.Accounts.VerificationCodes
         {
             if (string.IsNullOrWhiteSpace(codeHash))
             {
-                throw new ArgumentException("Code hash is required.", nameof(codeHash));
+                throw new ArgumentException("The hash of the verification code is required.", nameof(codeHash));
             }
         }
 

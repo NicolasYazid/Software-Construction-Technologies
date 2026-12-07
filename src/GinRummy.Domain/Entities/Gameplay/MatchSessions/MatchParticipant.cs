@@ -60,7 +60,7 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
         {
             if (string.IsNullOrWhiteSpace(cardsInHand))
             {
-                throw new ArgumentException("The hand is required.", nameof(cardsInHand));
+                throw new ArgumentException("The cards in hand of the match participant are required.", nameof(cardsInHand));
             }
 
             CardsInHand = cardsInHand;
@@ -70,7 +70,7 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
         {
             if (score < RoundRules.MinimumScore)
             {
-                throw new ArgumentOutOfRangeException(nameof(score), "The score cannot be negative.");
+                throw new ArgumentOutOfRangeException(nameof(score), "The score of the match participant cannot be negative.");
             }
 
             Score = score;

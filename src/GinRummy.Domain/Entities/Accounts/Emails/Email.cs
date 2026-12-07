@@ -55,12 +55,12 @@ namespace GinRummy.Domain.Entities.Accounts.Emails
         {
             if (string.IsNullOrWhiteSpace(destinationAddress))
             {
-                throw new ArgumentException("Destination address is required.", nameof(destinationAddress));
+                throw new ArgumentException("The destination address of the verification email is required.", nameof(destinationAddress));
             }
 
             if (destinationAddress.Trim().Length > DestinationAddressMaxLength)
             {
-                throw new ArgumentException("Destination address is too long.", nameof(destinationAddress));
+                throw new ArgumentException("The destination address of the verification email is too long.", nameof(destinationAddress));
             }
         }
 

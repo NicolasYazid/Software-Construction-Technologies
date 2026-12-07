@@ -196,7 +196,7 @@ namespace GinRummy.Domain.Entities.Accounts.PlayerAccounts
         {
             if (string.IsNullOrWhiteSpace(passwordHash))
             {
-                throw new ArgumentException("Password hash is required.", nameof(passwordHash));
+                throw new ArgumentException("The password hash of the player account is required.", nameof(passwordHash));
             }
         }
 

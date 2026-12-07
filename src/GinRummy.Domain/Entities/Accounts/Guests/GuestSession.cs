@@ -26,12 +26,12 @@ namespace GinRummy.Domain.Entities.Accounts.Guests
         {
             if (string.IsNullOrWhiteSpace(temporalDisplayName))
             {
-                throw new ArgumentException("Display name is required.", nameof(temporalDisplayName));
+                throw new ArgumentException("The display name of the guest session is required.", nameof(temporalDisplayName));
             }
 
             if (temporalDisplayName.Trim().Length > TemporalDisplayNameMaxLength)
             {
-                throw new ArgumentException("Display name is too long.", nameof(temporalDisplayName));
+                throw new ArgumentException("The display name of the guest session is too long.", nameof(temporalDisplayName));
             }
         }
     }

@@ -28,7 +28,9 @@ namespace GinRummy.Domain.Entities.Friendships
         {
             if ((playerAccountId != LowerPlayerAccountId) && (playerAccountId != HigherPlayerAccountId))
             {
-                throw new ArgumentException("The player is not part of this friendship.", nameof(playerAccountId));
+                throw new ArgumentException(
+                    "The ID of the player account does not match either of the two player accounts of the friendship.",
+                    nameof(playerAccountId));
             }
 
             int friendId = LowerPlayerAccountId;
@@ -56,7 +58,9 @@ namespace GinRummy.Domain.Entities.Friendships
 
             if (firstPlayerAccountId == secondPlayerAccountId)
             {
-                throw new ArgumentException("A player cannot be a friend of themselves.", nameof(secondPlayerAccountId));
+                throw new ArgumentException(
+                    "The ID of the first player account of the friendship and the ID of the second one are the same. "
+                    + "A player cannot be a friend of themselves.", nameof(secondPlayerAccountId));
             }
         }
     }
