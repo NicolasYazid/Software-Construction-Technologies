@@ -8,7 +8,7 @@ namespace GinRummy.Domain.Entities.Friendships
     {
         public FriendRequest(int requesterPlayerAccountId, int addresseePlayerAccountId, DateTime createdAt)
         {
-            ValidatePlayers(requesterPlayerAccountId, addresseePlayerAccountId);
+            ValidatePlayerAccountIds(requesterPlayerAccountId, addresseePlayerAccountId);
 
             RequesterPlayerAccountId = requesterPlayerAccountId;
             AddresseePlayerAccountId = addresseePlayerAccountId;
@@ -25,7 +25,7 @@ namespace GinRummy.Domain.Entities.Friendships
         public DateTime CreatedAt { get; private set; }
         public PlayerAccount Requester { get; private set; }
 
-        private static void ValidatePlayers(int requesterPlayerAccountId, int addresseePlayerAccountId)
+        private static void ValidatePlayerAccountIds(int requesterPlayerAccountId, int addresseePlayerAccountId)
         {
             if (requesterPlayerAccountId <= 0)
             {

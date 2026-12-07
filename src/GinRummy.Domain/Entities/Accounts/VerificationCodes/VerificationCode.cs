@@ -20,7 +20,6 @@ namespace GinRummy.Domain.Entities.Accounts.VerificationCodes
                 throw new ArgumentNullException(nameof(validity));
             }
 
-            ValidatePlayerAccountId(request.PlayerAccountId);
             ValidateCodeHash(codeHash);
             ValidateExpiry(validity.ExpiresAt, validity.CreatedAt);
 
@@ -66,14 +65,6 @@ namespace GinRummy.Domain.Entities.Accounts.VerificationCodes
             }
 
             UsedAt = usedAt;
-        }
-
-        private static void ValidatePlayerAccountId(int playerAccountId)
-        {
-            if (playerAccountId <= 0)
-            {
-                throw new ArgumentException("Player account id must be positive.", nameof(playerAccountId));
-            }
         }
 
         private static void ValidateCodeHash(string codeHash)

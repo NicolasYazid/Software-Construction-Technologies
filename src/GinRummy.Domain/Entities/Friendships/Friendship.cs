@@ -8,7 +8,7 @@ namespace GinRummy.Domain.Entities.Friendships
     {
         public Friendship(int firstPlayerAccountId, int secondPlayerAccountId)
         {
-            ValidatePlayers(firstPlayerAccountId, secondPlayerAccountId);
+            ValidatePlayerAccountIds(firstPlayerAccountId, secondPlayerAccountId);
 
             LowerPlayerAccountId = Math.Min(firstPlayerAccountId, secondPlayerAccountId);
             HigherPlayerAccountId = Math.Max(firstPlayerAccountId, secondPlayerAccountId);
@@ -40,7 +40,7 @@ namespace GinRummy.Domain.Entities.Friendships
             return friendId;
         }
 
-        private static void ValidatePlayers(int firstPlayerAccountId, int secondPlayerAccountId)
+        private static void ValidatePlayerAccountIds(int firstPlayerAccountId, int secondPlayerAccountId)
         {
             if (firstPlayerAccountId <= 0)
             {

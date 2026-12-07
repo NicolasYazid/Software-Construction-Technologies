@@ -4,9 +4,9 @@ namespace GinRummy.Domain.Entities.PlayerModeration.Sanctions
 {
     public class SanctionSchedule
     {
-        private SanctionSchedule(DateTime createdAt, DateTime startsAt)
+        private SanctionSchedule(DateTime sanctionCreatedAt, DateTime startsAt)
         {
-            CreatedAt = createdAt;
+            CreatedAt = sanctionCreatedAt;
             StartsAt = startsAt;
             EndsAt = startsAt.Add(SanctionRules.SanctionDuration);
         }
@@ -15,16 +15,16 @@ namespace GinRummy.Domain.Entities.PlayerModeration.Sanctions
         public DateTime StartsAt { get; private set; }
         public DateTime EndsAt { get; private set; }
 
-        public static SanctionSchedule ScheduleAfter(DateTime createdAt, Sanction latestSanction)
+        public static SanctionSchedule ScheduleAfter(DateTime sanctionCreatedAt, Sanction latestSanction)
         {
-            DateTime startsAt = createdAt;
-            bool isLatestSanctionPending = (latestSanction != null) && (latestSanction.EndsAt > createdAt) ? true : false;
+            DateTime startsAt = sanctionCreatedAt;
+            bool isLatestSanctionPending = (latestSanction != null) && (latestSanction.EndsAt > sanctionCreatedAt) ? true : false;
             if (isLatestSanctionPending)
             {
                 startsAt = latestSanction.EndsAt;
             }
 
-            return new SanctionSchedule(createdAt, startsAt);
+            return new SanctionSchedule(sanctionCreatedAt, startsAt);
         }
     }
 }

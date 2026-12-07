@@ -16,7 +16,7 @@ namespace GinRummy.Domain.Entities.DirectDuel
                 throw new ArgumentNullException(nameof(lifetime));
             }
 
-            ValidatePlayers(challengerPlayerAccountId, challengedPlayerAccountId);
+            ValidatePlayerAccountIds(challengerPlayerAccountId, challengedPlayerAccountId);
             ValidateExpiration(lifetime.CreatedAt, lifetime.ExpiresAt);
 
             ChallengerPlayerAccountId = challengerPlayerAccountId;
@@ -108,16 +108,25 @@ namespace GinRummy.Domain.Entities.DirectDuel
             ResolvedAt = resolvedAt;
         }
 
-        private static void ValidatePlayers(int challengerPlayerAccountId, int challengedPlayerAccountId)
+        private static void ValidatePlayerAccountIds(int challengerPlayerAccountId, int challengedPlayerAccountId)
         {
-            if ((challengerPlayerAccountId <= 0) || (challengedPlayerAccountId <= 0))
+            if (challengerPlayerAccountId <= 0)
             {
-                throw new ArgumentException("Player account ids must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(challengerPlayerAccountId),
+                    "The ID of the player account sending the challenge must be positive.");
+            }
+
+            if (challengedPlayerAccountId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(challengedPlayerAccountId),
+                    "The ID of the player account receiving the challenge must be positive.");
             }
 
             if (challengerPlayerAccountId == challengedPlayerAccountId)
             {
-                throw new ArgumentException("A player cannot challenge themselves.", nameof(challengedPlayerAccountId));
+                throw new ArgumentException(
+                    "The ID of the player account sending the challenge and the ID of the player account receiving it are the same. "
+                    + "A player cannot challenge themselves.", nameof(challengedPlayerAccountId));
             }
         }
 

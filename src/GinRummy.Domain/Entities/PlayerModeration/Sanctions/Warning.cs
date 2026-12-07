@@ -6,8 +6,7 @@ namespace GinRummy.Domain.Entities.PlayerModeration.Sanctions
     {
         public Warning(int playerAccountId, int reportId, DateTime issuedAt)
         {
-            ValidateId(playerAccountId, nameof(playerAccountId));
-            ValidateId(reportId, nameof(reportId));
+            ValidatePlayerAccountAndReportIds(playerAccountId, reportId);
 
             PlayerAccountId = playerAccountId;
             ReportId = reportId;
@@ -19,18 +18,22 @@ namespace GinRummy.Domain.Entities.PlayerModeration.Sanctions
         }
 
         public int WarningId { get; private set; }
-
         public int PlayerAccountId { get; private set; }
-
         public int ReportId { get; private set; }
-
         public DateTime IssuedAt { get; private set; }
 
-        private static void ValidateId(int id, string parameterName)
+        private static void ValidatePlayerAccountAndReportIds(int playerAccountId, int reportId)
         {
-            if (id <= 0)
+            if (playerAccountId <= 0)
             {
-                throw new ArgumentException("Id must be positive.", parameterName);
+                throw new ArgumentOutOfRangeException(nameof(playerAccountId),
+                    "The ID of the player account that receives the warning must be positive.");
+            }
+
+            if (reportId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(reportId),
+                    "The ID of the report that caused the warning must be positive.");
             }
         }
     }

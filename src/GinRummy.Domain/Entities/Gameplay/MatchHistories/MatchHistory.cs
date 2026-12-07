@@ -15,7 +15,7 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchHistories
                 throw new ArgumentNullException(nameof(outcome));
             }
 
-            ValidatePlayers(playerAccountId, opponentId);
+            ValidatePlayerAccountIds(playerAccountId, opponentId);
             ValidateScore(outcome.ScoreEarned);
 
             PlayerAccountId = playerAccountId;
@@ -45,16 +45,25 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchHistories
 
         public virtual PlayerAccount Opponent { get; private set; }
 
-        private static void ValidatePlayers(int playerAccountId, int opponentId)
+        private static void ValidatePlayerAccountIds(int playerAccountId, int opponentId)
         {
-            if ((playerAccountId <= 0) || (opponentId <= 0))
+            if (playerAccountId <= 0)
             {
-                throw new ArgumentException("Player account ids must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(playerAccountId),
+                    "The ID of the player account that owns the match history must be positive.");
+            }
+
+            if (opponentId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(opponentId),
+                    "The ID of the opponent's player account in the match history must be positive.");
             }
 
             if (playerAccountId == opponentId)
             {
-                throw new ArgumentException("The opponent must be another player.", nameof(opponentId));
+                throw new ArgumentException(
+                    "The ID of the player account that owns the match history and the ID of the opponent's player account are the same. "
+                    + "A player cannot be their own opponent.", nameof(opponentId));
             }
         }
 

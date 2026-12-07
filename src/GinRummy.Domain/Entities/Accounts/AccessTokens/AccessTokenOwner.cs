@@ -24,14 +24,14 @@ namespace GinRummy.Domain.Entities.Accounts.AccessTokens
 
         public static AccessTokenOwner OfPlayerAccount(int playerAccountId)
         {
-            ValidateIdentifier(playerAccountId, nameof(playerAccountId));
+            ValidatePlayerAccountId(playerAccountId);
 
             return new AccessTokenOwner(playerAccountId, null);
         }
 
         public static AccessTokenOwner OfGuestSession(int guestSessionId)
         {
-            ValidateIdentifier(guestSessionId, nameof(guestSessionId));
+            ValidateGuestSessionId(guestSessionId);
 
             return new AccessTokenOwner(null, guestSessionId);
         }
@@ -65,11 +65,21 @@ namespace GinRummy.Domain.Entities.Accounts.AccessTokens
             return string.Format(CultureInfo.InvariantCulture, "{0} {1}", kind, identifier);
         }
 
-        private static void ValidateIdentifier(int identifier, string parameterName)
+        private static void ValidatePlayerAccountId(int playerAccountId)
         {
-            if (identifier <= 0)
+            if (playerAccountId <= 0)
             {
-                throw new ArgumentException("The identifier must be positive.", parameterName);
+                throw new ArgumentOutOfRangeException(nameof(playerAccountId),
+                    "The ID of the player account that owns the access token must be positive.");
+            }
+        }
+
+        private static void ValidateGuestSessionId(int guestSessionId)
+        {
+            if (guestSessionId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(guestSessionId),
+                    "The ID of the guest session that owns the access token must be positive.");
             }
         }
     }

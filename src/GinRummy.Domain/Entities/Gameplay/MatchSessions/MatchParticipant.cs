@@ -16,6 +16,8 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
 
         private MatchParticipant(int matchSessionId)
         {
+            ValidateMatchSessionId(matchSessionId);
+
             MatchSessionId = matchSessionId;
             Score = InitialScore;
         }
@@ -43,8 +45,7 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
 
         public static MatchParticipant ForPlayer(int matchSessionId, int playerAccountId)
         {
-            ValidateIdentifier(matchSessionId, nameof(matchSessionId));
-            ValidateIdentifier(playerAccountId, nameof(playerAccountId));
+            ValidatePlayerAccountId(playerAccountId);
 
             MatchParticipant participant = new MatchParticipant(matchSessionId);
             participant.PlayerAccountId = playerAccountId;
@@ -54,8 +55,7 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
 
         public static MatchParticipant ForGuest(int matchSessionId, int guestSessionId)
         {
-            ValidateIdentifier(matchSessionId, nameof(matchSessionId));
-            ValidateIdentifier(guestSessionId, nameof(guestSessionId));
+            ValidateGuestSessionId(guestSessionId);
 
             MatchParticipant participant = new MatchParticipant(matchSessionId);
             participant.GuestSessionId = guestSessionId;
@@ -83,11 +83,30 @@ namespace GinRummy.Domain.Entities.Gameplay.MatchSessions
             Score = score;
         }
 
-        private static void ValidateIdentifier(int identifier, string parameterName)
+        private static void ValidateMatchSessionId(int matchSessionId)
         {
-            if (identifier <= 0)
+            if (matchSessionId <= 0)
             {
-                throw new ArgumentException("The identifier must be positive.", parameterName);
+                throw new ArgumentOutOfRangeException(nameof(matchSessionId),
+                    "The ID of the match session the participant joins must be positive.");
+            }
+        }
+
+        private static void ValidatePlayerAccountId(int playerAccountId)
+        {
+            if (playerAccountId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(playerAccountId),
+                    "The ID of the player account joining as a match participant must be positive.");
+            }
+        }
+
+        private static void ValidateGuestSessionId(int guestSessionId)
+        {
+            if (guestSessionId <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(guestSessionId),
+                    "The ID of the guest session joining as a match participant must be positive.");
             }
         }
     }
