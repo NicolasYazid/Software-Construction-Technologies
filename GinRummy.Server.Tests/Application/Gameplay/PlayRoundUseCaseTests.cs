@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 
@@ -311,7 +312,8 @@ namespace GinRummy.Server.Tests.Application.Gameplay
             useCase.WaitForReconnection(NonDealerId);
             TimeSpan timeLeftWhenPaused = activeMatch.TurnTimeLeft;
 
-            Thread.Sleep(PausedTurnWaitMilliseconds);
+            Stopwatch waitedTime = Stopwatch.StartNew();
+            SpinWait.SpinUntil(() => waitedTime.ElapsedMilliseconds >= PausedTurnWaitMilliseconds);
 
             Assert.AreEqual(timeLeftWhenPaused, activeMatch.TurnTimeLeft);
         }
@@ -384,13 +386,11 @@ namespace GinRummy.Server.Tests.Application.Gameplay
             return TimeSpan.FromMilliseconds(ShortTurnMilliseconds);
         }
 
-        // The use case gives every turn five minutes unless a test changes it.
         private static TimeSpan TimeLeftAfterSpending()
         {
             return TimeSpan.FromMinutes(DefaultTurnMinutes) - TimeSpan.FromMilliseconds(SpentTurnMilliseconds);
         }
 
-        // The turn runs out on a timer thread, so the test waits for the result instead of reading it at once.
         private static void WaitForTheMatchEnd(FakeMatchRecorder matchRecorder)
         {
             SpinWait.SpinUntil(() => matchRecorder.WinnerIds.Count > 0, TimeSpan.FromSeconds(MatchEndWaitSeconds));

@@ -314,7 +314,7 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
         public void Test_Constructor_LayoutWithoutOneCard_ThrowsArgumentException()
         {
             RoundLayout layout = PlayFirstTurn().CopyLayout();
-            layout.Stock.RemoveAt(0);
+            layout.Stock.Remove(layout.Stock.First());
 
             TestDelegate restoreRound = () => new Round(layout);
 
