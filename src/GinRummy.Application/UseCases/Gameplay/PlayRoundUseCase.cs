@@ -107,7 +107,7 @@ namespace GinRummy.Application.UseCases.Gameplay
         {
             lock (activeMatch.SyncRoot)
             {
-                StartTurnTimer(activeMatch);
+                StartTurn(activeMatch);
                 foreach (DuelPlayer player in activeMatch.Players)
                 {
                     if (!_roundAnnouncer.IsPlayerOnline(player.Id))
@@ -165,17 +165,37 @@ namespace GinRummy.Application.UseCases.Gameplay
             }
             else
             {
-                StartTurnTimerOnNewTurn(activeMatch);
+                StartTurnWhenHandedOver(activeMatch);
                 AnnounceToPlayers(activeMatch, _roundAnnouncer.AnnounceRoundChanged);
             }
         }
 
-        // Taking a card leaves the turn with the same player, who still has to discard within the same time.
-        private void StartTurnTimerOnNewTurn(ActiveMatch activeMatch)
+        // Taking a card leaves the turn with the same player, who still has to discard,
+        // so the time and the saved point of the round stay the ones from the start of the turn.
+        private void StartTurnWhenHandedOver(ActiveMatch activeMatch)
         {
             if (activeMatch.Round.RoundState != RoundState.Discard)
             {
-                StartTurnTimer(activeMatch);
+                StartTurn(activeMatch);
+            }
+        }
+
+        private void StartTurn(ActiveMatch activeMatch)
+        {
+            StartTurnTimer(activeMatch);
+            SaveTurn(activeMatch);
+        }
+
+        private void SaveTurn(ActiveMatch activeMatch)
+        {
+            try
+            {
+                _matchRecorder.RecordTurn(activeMatch);
+            }
+            catch (DataException)
+            {
+                // A turn that cannot be saved only leaves an older point to recover the match from,
+                // so the players go on with the match instead of losing the move they just made.
             }
         }
 
@@ -192,9 +212,8 @@ namespace GinRummy.Application.UseCases.Gameplay
             else
             {
                 _matchRegistry.DealNextRound(activeMatch);
-                StartTurnTimer(activeMatch);
+                StartTurn(activeMatch);
                 AnnounceToPlayers(activeMatch, _roundAnnouncer.AnnounceRoundChanged);
-                _matchRecorder.RecordRoundSnapshot(activeMatch);
             }
         }
 

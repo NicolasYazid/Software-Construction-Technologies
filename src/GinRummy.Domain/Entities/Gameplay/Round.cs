@@ -21,16 +21,8 @@ namespace GinRummy.Domain.Entities.Gameplay
                 throw new ArgumentNullException(nameof(shuffledDeck));
             }
 
-            if (dealerId == nonDealerId)
-            {
-                throw new ArgumentException("The dealer and the other player must be different.", nameof(nonDealerId));
-            }
-
-            if (shuffledDeck.Distinct().Count() != StandardDeck.CardCount)
-            {
-                throw new ArgumentException("The deck must have the 52 different cards.", nameof(shuffledDeck));
-            }
-
+            RequireTwoPlayers(dealerId, nonDealerId);
+            RequireWholeDeck(shuffledDeck, nameof(shuffledDeck));
             _dealerId = dealerId;
             _nonDealerId = nonDealerId;
             _hands = new Dictionary<int, List<Card>> { { dealerId, new List<Card>() }, { nonDealerId, new List<Card>() } };
@@ -42,6 +34,31 @@ namespace GinRummy.Domain.Entities.Gameplay
             _stock = new Stack<Card>(deck.Reverse());
             CurrentPlayerId = nonDealerId;
             RoundState = RoundState.FirstCardOfferToNonDealer;
+        }
+
+        public Round(RoundLayout layout)
+        {
+            if (layout == null)
+            {
+                throw new ArgumentNullException(nameof(layout));
+            }
+
+            RequireTwoPlayers(layout.DealerId, layout.NonDealerId);
+            RequireWholeDeck(
+                layout.DealerHand.Concat(layout.NonDealerHand).Concat(layout.Stock).Concat(layout.DiscardPile).ToList(),
+                nameof(layout));
+            _dealerId = layout.DealerId;
+            _nonDealerId = layout.NonDealerId;
+            _hands = new Dictionary<int, List<Card>>
+            {
+                { _dealerId, layout.DealerHand.ToList() },
+                { _nonDealerId, layout.NonDealerHand.ToList() }
+            };
+            _stock = new Stack<Card>(layout.Stock);
+            _discardPile = new Stack<Card>(layout.DiscardPile);
+            _isDiscardPileClosed = layout.IsDiscardPileClosed;
+            CurrentPlayerId = layout.CurrentPlayerId;
+            RoundState = layout.RoundState;
         }
 
         public int DealerId
@@ -91,6 +108,24 @@ namespace GinRummy.Domain.Entities.Gameplay
         public IReadOnlyList<Card> GetHand(int playerId)
         {
             return FindHand(playerId).AsReadOnly();
+        }
+
+        public RoundLayout CopyLayout()
+        {
+            RoundLayout layout = new RoundLayout
+            {
+                DealerId = _dealerId,
+                NonDealerId = _nonDealerId,
+                CurrentPlayerId = CurrentPlayerId,
+                RoundState = RoundState,
+                IsDiscardPileClosed = _isDiscardPileClosed,
+                DealerHand = _hands[_dealerId].ToList(),
+                NonDealerHand = _hands[_nonDealerId].ToList(),
+                Stock = _stock.Reverse().ToList(),
+                DiscardPile = _discardPile.Reverse().ToList()
+            };
+
+            return layout;
         }
 
         public IList<IList<Card>> CopyKnockerMelds()
@@ -312,6 +347,22 @@ namespace GinRummy.Domain.Entities.Gameplay
         private static int CountUnmatchedPoints(List<Card> unmatchedCards)
         {
             return unmatchedCards.Sum(card => card.DeadwoodValue);
+        }
+
+        private static void RequireTwoPlayers(int dealerId, int nonDealerId)
+        {
+            if (dealerId == nonDealerId)
+            {
+                throw new ArgumentException("The dealer and the other player must be different.", nameof(nonDealerId));
+            }
+        }
+
+        private static void RequireWholeDeck(IList<Card> cards, string parameterName)
+        {
+            if (cards.Distinct().Count() != StandardDeck.CardCount)
+            {
+                throw new ArgumentException("The deck must have the 52 different cards.", parameterName);
+            }
         }
     }
 }

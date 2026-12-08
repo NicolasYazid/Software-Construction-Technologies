@@ -1,22 +1,19 @@
-﻿using System.Collections.Generic;
-
-using GinRummy.Application.UseCases.DirectDuel;
+﻿using GinRummy.Application.UseCases.DirectDuel;
+using GinRummy.Domain.Entities.Gameplay;
 
 namespace GinRummy.Application.UseCases.Gameplay
 {
     public class MatchSnapshot
     {
-        public MatchSnapshot(DuelPlayer dealer, DuelPlayer nonDealer, IDictionary<int, int> scoresByPlayerId)
+        public MatchSnapshot(DuelPlayer dealer, DuelPlayer nonDealer, Match match)
         {
             Dealer = dealer;
             NonDealer = nonDealer;
-            ScoresByPlayerId = scoresByPlayerId;
+            Match = match;
         }
 
         public DuelPlayer Dealer { get; private set; }
-
         public DuelPlayer NonDealer { get; private set; }
-
-        public IDictionary<int, int> ScoresByPlayerId { get; private set; }
+        public Match Match { get; private set; }
     }
 }

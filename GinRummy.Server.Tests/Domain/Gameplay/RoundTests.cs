@@ -255,6 +255,82 @@ namespace GinRummy.Server.Tests.Domain.Gameplay
             Assert.AreEqual(DefenderDeadwood - LaidOffTenDeadwood, round.DefenderDeadwood);
         }
 
+        [Test]
+        public void Test_Constructor_CopiedLayout_KeepsTheHandOfEachPlayer()
+        {
+            Round round = PlayFirstTurn();
+
+            Round restoredRound = new Round(round.CopyLayout());
+
+            CollectionAssert.AreEqual(round.GetHand(DealerId), restoredRound.GetHand(DealerId));
+        }
+
+        [Test]
+        public void Test_Constructor_CopiedLayout_KeepsTheTopOfTheDiscardPile()
+        {
+            Round round = PlayFirstTurn();
+
+            Round restoredRound = new Round(round.CopyLayout());
+
+            Assert.AreEqual(round.TopOfDiscardPile, restoredRound.TopOfDiscardPile);
+        }
+
+        [Test]
+        public void Test_Constructor_CopiedLayout_KeepsThePlayerInTurn()
+        {
+            Round round = PlayFirstTurn();
+
+            Round restoredRound = new Round(round.CopyLayout());
+
+            Assert.AreEqual(round.CurrentPlayerId, restoredRound.CurrentPlayerId);
+        }
+
+        [Test]
+        public void Test_DrawFromStock_RestoredRound_DrawsTheSameCard()
+        {
+            Round round = PlayFirstTurn();
+            Round restoredRound = new Round(round.CopyLayout());
+            round.DrawFromStock(DealerId);
+
+            restoredRound.DrawFromStock(DealerId);
+
+            Assert.AreEqual(round.GetHand(DealerId).Last(), restoredRound.GetHand(DealerId).Last());
+        }
+
+        [Test]
+        public void Test_DrawFromDiscardPile_RestoredAfterBothPlayersPassed_RejectsTheMove()
+        {
+            Round round = new Round(DealerId, NonDealerId, StandardDeck.CreateOrdered());
+            round.PassFirstCard(NonDealerId);
+            round.PassFirstCard(DealerId);
+            Round restoredRound = new Round(round.CopyLayout());
+
+            bool isAccepted = restoredRound.DrawFromDiscardPile(NonDealerId);
+
+            Assert.IsFalse(isAccepted);
+        }
+
+        [Test]
+        public void Test_Constructor_LayoutWithoutOneCard_ThrowsArgumentException()
+        {
+            RoundLayout layout = PlayFirstTurn().CopyLayout();
+            layout.Stock.RemoveAt(0);
+
+            TestDelegate restoreRound = () => new Round(layout);
+
+            Assert.Throws<ArgumentException>(restoreRound);
+        }
+
+        private static Round PlayFirstTurn()
+        {
+            Round round = new Round(DealerId, NonDealerId, StandardDeck.CreateOrdered());
+            round.PassFirstCard(NonDealerId);
+            round.PassFirstCard(DealerId);
+            DrawAndDiscardTheDrawnCard(round);
+
+            return round;
+        }
+
         private static Round StartRound(IList<Card> nonDealerHand, IList<Card> dealerHand, Card faceUpCard)
         {
             List<Card> deck = new List<Card>();

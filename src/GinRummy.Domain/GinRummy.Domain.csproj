@@ -108,6 +108,7 @@
     <Compile Include="Entities\Gameplay\Match.cs" />
     <Compile Include="Entities\Gameplay\CardSuit.cs" />
     <Compile Include="Entities\Gameplay\Round.cs" />
+    <Compile Include="Entities\Gameplay\RoundLayout.cs" />
     <Compile Include="Entities\Gameplay\KnockedHand.cs" />
     <Compile Include="Entities\Gameplay\MeldFinder.cs" />
     <Compile Include="Entities\Gameplay\MeldRules.cs" />

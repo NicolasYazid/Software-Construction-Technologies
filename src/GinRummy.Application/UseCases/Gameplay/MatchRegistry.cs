@@ -32,9 +32,7 @@ namespace GinRummy.Application.UseCases.Gameplay
 
         public void Resume(MatchSnapshot snapshot)
         {
-            Round firstRound = new Round(snapshot.Dealer.Id, snapshot.NonDealer.Id, ShuffleDeck());
-            Match resumedMatch = new Match(firstRound, snapshot.ScoresByPlayerId);
-            Register(new ActiveMatch(resumedMatch, snapshot.Dealer, snapshot.NonDealer));
+            Register(new ActiveMatch(snapshot.Match, snapshot.Dealer, snapshot.NonDealer));
         }
 
         public void DealNextRound(ActiveMatch activeMatch)

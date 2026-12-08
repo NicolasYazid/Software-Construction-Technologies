@@ -18,7 +18,7 @@ namespace GinRummy.Server.Tests.Application.Gameplay
         private const int NonDealerPublicTag = 1002;
 
         [Test]
-        public void Test_Resume_Snapshot_DealsTheHandWithTheSavedDealer()
+        public void Test_Resume_Snapshot_KeepsTheSavedDealer()
         {
             MatchRegistry matchRegistry = new MatchRegistry(StandardDeck.CreateOrdered);
 
@@ -43,8 +43,9 @@ namespace GinRummy.Server.Tests.Application.Gameplay
 
             DuelPlayer dealer = new DuelPlayer(DealerId, "Dealer", DealerPublicTag);
             DuelPlayer nonDealer = new DuelPlayer(NonDealerId, "Non-dealer", NonDealerPublicTag);
+            Match match = new Match(new Round(DealerId, NonDealerId, StandardDeck.CreateOrdered()), scoresByPlayerId);
 
-            return new MatchSnapshot(dealer, nonDealer, scoresByPlayerId);
+            return new MatchSnapshot(dealer, nonDealer, match);
         }
     }
 }

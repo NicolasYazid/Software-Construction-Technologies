@@ -13,9 +13,11 @@ namespace GinRummy.Server.Tests.Application.Gameplay
         }
 
         public IList<int> WinnerIds { get; private set; }
+        public int RecordedTurnCount { get; private set; }
 
-        public void RecordRoundSnapshot(ActiveMatch activeMatch)
+        public void RecordTurn(ActiveMatch activeMatch)
         {
+            RecordedTurnCount++;
         }
 
         public void RecordEnd(ActiveMatch activeMatch, int winnerId)

@@ -4,7 +4,7 @@ namespace GinRummy.Application.Ports.Gameplay
 {
     public interface IMatchRecorder
     {
-        void RecordRoundSnapshot(ActiveMatch activeMatch);
+        void RecordTurn(ActiveMatch activeMatch);
 
         void RecordEnd(ActiveMatch activeMatch, int winnerId);
 

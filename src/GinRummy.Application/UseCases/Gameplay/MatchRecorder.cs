@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.Serialization;
 
 using GinRummy.Application.Ports.Gameplay;
 using GinRummy.Application.UseCases.DirectDuel;
@@ -27,13 +28,18 @@ namespace GinRummy.Application.UseCases.Gameplay
             _chatHistory = chatHistory ?? throw new ArgumentNullException(nameof(chatHistory));
         }
 
-        public void RecordRoundSnapshot(ActiveMatch activeMatch)
+        // Every turn starts from a saved point, so a server that stops in the middle of a turn only makes that player play it again.
+        public void RecordTurn(ActiveMatch activeMatch)
         {
+            RoundLayout layout = activeMatch.Round.CopyLayout();
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {
                 MatchSession matchSession = FindMatchSession(unitOfWork, activeMatch);
                 RecordScores(matchSession, activeMatch);
-                matchSession.GiveTurnTo(FindParticipant(matchSession, activeMatch.Round.NonDealerId).MatchParticipantId);
+                FindParticipant(matchSession, layout.DealerId).ChangeHand(CardStateJson.WriteCards(layout.DealerHand));
+                FindParticipant(matchSession, layout.NonDealerId).ChangeHand(CardStateJson.WriteCards(layout.NonDealerHand));
+                matchSession.GiveTurnTo(FindParticipant(matchSession, layout.CurrentPlayerId).MatchParticipantId);
+                matchSession.SaveCardState(CardStateJson.WriteDeck(layout), CardStateJson.WriteCards(layout.DiscardPile));
                 unitOfWork.Commit();
             }
         }
@@ -76,9 +82,10 @@ namespace GinRummy.Application.UseCases.Gameplay
             {
                 foreach (MatchSession matchSession in unitOfWork.MatchRepository.GetActiveMatchSessions())
                 {
-                    if (IsResumable(matchSession))
+                    MatchSnapshot snapshot = IsResumable(matchSession) ? TryTakeSnapshot(unitOfWork, matchSession) : null;
+                    if (snapshot != null)
                     {
-                        snapshots.Add(TakeSnapshot(unitOfWork, matchSession));
+                        snapshots.Add(snapshot);
                     }
                     else
                     {
@@ -126,11 +133,13 @@ namespace GinRummy.Application.UseCases.Gameplay
         {
             bool hasCurrentTurnSeat = matchSession.Participants
                 .Any(participant => participant.MatchParticipantId == matchSession.CurrentTurn);
-
-            return hasCurrentTurnSeat && (matchSession.Participants.Count == SeatsPerMatch)
+            bool hasSavedRound = matchSession.DeckState != null ? true : false;
+            bool hasResumableSeats = (matchSession.Participants.Count == SeatsPerMatch)
                 && matchSession.Participants.All(IsResumableSeat)
                 ? true
                 : false;
+
+            return hasCurrentTurnSeat && hasSavedRound && hasResumableSeats ? true : false;
         }
 
         private static bool IsResumableSeat(MatchParticipant participant)
@@ -138,21 +147,63 @@ namespace GinRummy.Application.UseCases.Gameplay
             return participant.PlayerAccountId.HasValue && (participant.Score < RoundRules.TargetScore) ? true : false;
         }
 
+        private static MatchSnapshot TryTakeSnapshot(IUnitOfWork unitOfWork, MatchSession matchSession)
+        {
+            MatchSnapshot snapshot = null;
+            try
+            {
+                snapshot = TakeSnapshot(unitOfWork, matchSession);
+            }
+            catch (SerializationException)
+            {
+                // A saved round that cannot be read is closed like any match that cannot resume,
+                // so one damaged record does not stop the server from starting.
+            }
+            catch (ArgumentException)
+            {
+                // A saved round whose cards do not form a whole deck is closed for the same reason.
+            }
+
+            return snapshot;
+        }
+
         private static MatchSnapshot TakeSnapshot(IUnitOfWork unitOfWork, MatchSession matchSession)
         {
-            MatchParticipant nonDealer = matchSession.Participants.First(
-                participant => participant.MatchParticipantId == matchSession.CurrentTurn);
-            MatchParticipant dealer = matchSession.Participants.First(participant => participant != nonDealer);
+            RoundLayout layout = ReadLayout(matchSession);
             Dictionary<int, int> scoresByPlayerId = matchSession.Participants.ToDictionary(
                 participant => participant.PlayerAccountId.Value,
                 participant => participant.Score);
+            Match match = new Match(new Round(layout), scoresByPlayerId);
 
-            return new MatchSnapshot(ToDuelPlayer(unitOfWork, dealer), ToDuelPlayer(unitOfWork, nonDealer), scoresByPlayerId);
+            return new MatchSnapshot(ToDuelPlayer(unitOfWork, layout.DealerId), ToDuelPlayer(unitOfWork, layout.NonDealerId), match);
         }
 
-        private static DuelPlayer ToDuelPlayer(IUnitOfWork unitOfWork, MatchParticipant participant)
+        private static RoundLayout ReadLayout(MatchSession matchSession)
         {
-            PlayerAccount playerAccount = unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(participant.PlayerAccountId.Value);
+            DeckRecord deck = CardStateJson.ReadDeck(matchSession.DeckState);
+            MatchParticipant dealer = FindParticipant(matchSession, deck.DealerId);
+            MatchParticipant nonDealer = matchSession.Participants.First(participant => participant != dealer);
+            MatchParticipant currentPlayer = matchSession.Participants.First(
+                participant => participant.MatchParticipantId == matchSession.CurrentTurn);
+            RoundLayout layout = new RoundLayout
+            {
+                DealerId = deck.DealerId,
+                NonDealerId = ToPlayerId(nonDealer),
+                CurrentPlayerId = ToPlayerId(currentPlayer),
+                RoundState = deck.RoundState,
+                IsDiscardPileClosed = deck.IsDiscardPileClosed,
+                DealerHand = CardStateJson.ReadCards(dealer.CardsInHand),
+                NonDealerHand = CardStateJson.ReadCards(nonDealer.CardsInHand),
+                Stock = CardStateJson.ToCards(deck.Stock),
+                DiscardPile = CardStateJson.ReadCards(matchSession.DiscardPileState)
+            };
+
+            return layout;
+        }
+
+        private static DuelPlayer ToDuelPlayer(IUnitOfWork unitOfWork, int playerAccountId)
+        {
+            PlayerAccount playerAccount = unitOfWork.PlayerAccountRepository.FindByPlayerAccountId(playerAccountId);
 
             return new DuelPlayer(playerAccount.PlayerAccountId, playerAccount.Username, playerAccount.PublicTag);
         }

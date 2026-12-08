@@ -23,6 +23,8 @@ namespace GinRummy.Server.Tests.Application.Gameplay
         private const int SpentTurnMilliseconds = 100;
         private const int PausedTurnWaitMilliseconds = 100;
         private const int MatchEndWaitSeconds = 5;
+        private const int SavedTurnsAfterOnePass = 1;
+        private const int SavedTurnsAfterBothPasses = 2;
 
         [Test]
         public void Test_PassFirstCard_NonDealer_AnnouncesTheChangeToBothPlayers()
@@ -328,6 +330,31 @@ namespace GinRummy.Server.Tests.Application.Gameplay
             WaitForTheMatchEnd(matchRecorder);
 
             CollectionAssert.AreEqual(new[] { DealerId }, matchRecorder.WinnerIds);
+        }
+
+        [Test]
+        public void Test_PassFirstCard_TurnPassesToTheDealer_SavesTheNewTurn()
+        {
+            FakeMatchRecorder matchRecorder = new FakeMatchRecorder();
+            PlayRoundUseCase useCase = new PlayRoundUseCase(BuildRegistryWithMatch(), new FakeRoundAnnouncer(), matchRecorder);
+
+            useCase.PassFirstCard(NonDealerId);
+
+            Assert.AreEqual(SavedTurnsAfterOnePass, matchRecorder.RecordedTurnCount);
+        }
+
+        [Test]
+        public void Test_DrawFromStock_SameTurn_DoesNotSaveTheTurnAgain()
+        {
+            FakeMatchRecorder matchRecorder = new FakeMatchRecorder();
+            MatchRegistry matchRegistry = BuildRegistryWithMatch();
+            PlayRoundUseCase useCase = new PlayRoundUseCase(matchRegistry, new FakeRoundAnnouncer(), matchRecorder);
+            useCase.PassFirstCard(NonDealerId);
+            useCase.PassFirstCard(DealerId);
+
+            useCase.DrawFromStock(matchRegistry.Find(DealerId).Round.CurrentPlayerId);
+
+            Assert.AreEqual(SavedTurnsAfterBothPasses, matchRecorder.RecordedTurnCount);
         }
 
         private static PlayRoundUseCase CreateUseCaseWithRound(FakeRoundAnnouncer announcer)

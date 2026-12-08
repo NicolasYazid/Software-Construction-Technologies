@@ -114,7 +114,7 @@ namespace GinRummy.Client.ViewModels
             _duelConnection.ConnectionLost += HandleDuelConnectionLost;
             _gameConnection.ConnectionLost += HandleGameConnectionLost;
             _duelConnection.Start(_signedInPlayer.AccessToken);
-            _gameConnection.Start(_signedInPlayer.AccessToken);
+            RejoinOrSubscribeToGame();
         }
 
         public void Stop()
@@ -125,6 +125,7 @@ namespace GinRummy.Client.ViewModels
             _duelConnection.ChallengeCancelled -= HandleChallengeCancelled;
             _duelConnection.ChallengeDeclined -= HandleChallengeDeclined;
             _gameConnection.RoundStarted -= HandleRoundStarted;
+            _gameConnection.RoundChanged -= HandleRejoinedRoundChanged;
             _duelConnection.ConnectionLost -= HandleDuelConnectionLost;
             _gameConnection.ConnectionLost -= HandleGameConnectionLost;
             _reconnectionTimer.Stop();
@@ -224,11 +225,41 @@ namespace GinRummy.Client.ViewModels
 
         private void HandleRoundStarted(object sender, RoundDetails startedRound)
         {
+            OpenTable(startedRound);
+        }
+
+        // A player who rejoins gets a pending victory instead of a round when the match ended while away,
+        // so the first change is ignored once another match has already opened its table.
+        private void HandleRejoinedRoundChanged(object sender, RoundDetails round)
+        {
+            _gameConnection.RoundChanged -= HandleRejoinedRoundChanged;
+            if (!_isPlayingMatch)
+            {
+                OpenTable(round);
+            }
+        }
+
+        // The server answers a rejoin with a change of the round and not with its start,
+        // so the table of a match left behind opens with that first change.
+        private void RejoinOrSubscribeToGame()
+        {
+            if (_gameConnection.Rejoin(_signedInPlayer.AccessToken))
+            {
+                _gameConnection.RoundChanged += HandleRejoinedRoundChanged;
+            }
+            else
+            {
+                _gameConnection.Start(_signedInPlayer.AccessToken);
+            }
+        }
+
+        private void OpenTable(RoundDetails round)
+        {
             _isPlayingMatch = true;
             ChallengedPlayer = null;
             NoticeKey = null;
             GameTableViewModel table = new GameTableViewModel(_gameConnection, _signedInPlayer);
-            table.Start(startedRound);
+            table.Start(round);
             RoundStarted?.Invoke(this, table);
         }
 
