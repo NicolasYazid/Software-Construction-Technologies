@@ -30,7 +30,7 @@ namespace GinRummy.Application.UseCases.Friendships
             {
                 addresseePlayerAccount = FindAddresseePlayerAccount(unitOfWork, addresseeId);
                 FriendRequest request = unitOfWork.FriendshipRepository.FindRequestById(friendRequestId);
-                if ((request != null) && (request.AddresseePlayerAccountId == addresseeId))
+                if ((request != null) && FriendRequestRules.CanRespond(request, addresseeId))
                 {
                     respondFriendRequestResult = FriendRequestRules.CheckAcceptance(
                         unitOfWork.FriendshipRepository,
@@ -58,12 +58,12 @@ namespace GinRummy.Application.UseCases.Friendships
             bool isFriendshipCreated = false;
             int requesterId = request.RequesterPlayerAccountId;
             Friendship existingFriendship = friendshipRepository.FindFriendship(requesterId, request.AddresseePlayerAccountId);
-            if (respondFriendRequestResult != RespondFriendRequestResult.AddresseeFriendLimitReached)
+            if (FriendRequestRules.IsRequestClosedBy(respondFriendRequestResult))
             {
                 friendshipRepository.RemoveRequest(request.FriendRequestId);
             }
 
-            if ((respondFriendRequestResult == RespondFriendRequestResult.Accepted) && (existingFriendship == null))
+            if (FriendRequestRules.CanCreateFriendship(respondFriendRequestResult, existingFriendship))
             {
                 friendshipRepository.AddFriendship(new Friendship(requesterId, request.AddresseePlayerAccountId));
                 isFriendshipCreated = true;

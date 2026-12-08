@@ -33,7 +33,7 @@ namespace GinRummy.Application.UseCases.Friendships
             {
                 addresseePlayerAccount = FindAddresseePlayerAccount(unitOfWork, addresseeId);
                 FriendRequest request = unitOfWork.FriendshipRepository.FindRequestById(friendRequestId);
-                if ((request != null) && (request.AddresseePlayerAccountId == addresseeId))
+                if ((request != null) && FriendRequestRules.CanRespond(request, addresseeId))
                 {
                     requesterId = request.RequesterPlayerAccountId;
                     unitOfWork.FriendshipRepository.RemoveRequest(friendRequestId);
