@@ -55,6 +55,8 @@ namespace GinRummy.Client.ViewModels
 
         public event EventHandler<int> FriendRemoved;
 
+        public event EventHandler FriendRequestReceived;
+
         public event EventHandler SessionExpired;
 
         public ICommand DismissNoticeCommand { get; private set; }
@@ -146,6 +148,9 @@ namespace GinRummy.Client.ViewModels
                     break;
                 case FriendshipEventType.FriendRemoved:
                     FriendRemoved?.Invoke(this, friendshipEvent.OtherPlayerPublicTag);
+                    break;
+                case FriendshipEventType.FriendRequestReceived:
+                    FriendRequestReceived?.Invoke(this, EventArgs.Empty);
                     break;
                 default:
                     break;

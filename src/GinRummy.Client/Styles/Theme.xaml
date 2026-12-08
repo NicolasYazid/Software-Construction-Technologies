@@ -1421,6 +1421,26 @@
         </Style.Triggers>
     </Style>
 
+    <SolidColorBrush x:Key="BrsUnreadMark" Color="#FF55A27A" />
+
+    <!-- The square sits on the corner of the bell so it does not cover the icon it refers to. -->
+    <Style x:Key="StyUnreadNotificationsMark" TargetType="Border">
+        <Setter Property="Width" Value="12" />
+        <Setter Property="Height" Value="12" />
+        <Setter Property="Margin" Value="0,-4,-4,0" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Background" Value="{StaticResource BrsUnreadMark}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BrsFieldBorder}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding HasUnreadNotifications}" Value="True">
+                <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
     <Style x:Key="StyUnreadMessageMark" TargetType="Image">
         <Setter Property="Width" Value="16" />
         <Setter Property="Height" Value="16" />

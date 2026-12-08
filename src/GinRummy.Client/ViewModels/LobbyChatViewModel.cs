@@ -35,6 +35,7 @@ namespace GinRummy.Client.ViewModels
         private bool _isChatBlocked;
         private bool _isChatUnavailable;
         private bool _hasNoFriends;
+        private bool _hasUnreadNotifications;
         private string _banReasonKey;
         private string _banMessageKey;
         private bool _hasBanEnd;
@@ -160,6 +161,16 @@ namespace GinRummy.Client.ViewModels
             }
         }
 
+        public bool HasUnreadNotifications
+        {
+            get { return _hasUnreadNotifications; }
+            private set
+            {
+                _hasUnreadNotifications = value;
+                OnPropertyChanged();
+            }
+        }
+
         public string SearchText
         {
             get { return _searchText; }
@@ -187,6 +198,16 @@ namespace GinRummy.Client.ViewModels
             get { return _searchNoticeKey != null ? true : false; }
         }
 
+        public void MarkNotificationsAsUnread()
+        {
+            HasUnreadNotifications = true;
+        }
+
+        public void MarkNotificationsAsRead()
+        {
+            HasUnreadNotifications = false;
+        }
+
         public void StopCountdown()
         {
             BanCountdown.Stop();
@@ -211,6 +232,8 @@ namespace GinRummy.Client.ViewModels
                 BanMessageKey = playerModerationEvent.SanctionMessageKey;
                 BlockChats(playerModerationEvent.SanctionEndsAt, playerModerationEvent.IsFriendChatBlocked);
             }
+
+            HasUnreadNotifications = true;
         }
 
         public void StartPresence()

@@ -44,6 +44,7 @@ namespace GinRummy.Client.Views
             _friendshipViewModel.FriendshipCreated += HandleFriendshipCreated;
             _friendshipViewModel.FriendRequestDeclined += HandleFriendRequestDeclined;
             _friendshipViewModel.FriendRemoved += HandleFriendRemoved;
+            _friendshipViewModel.FriendRequestReceived += HandleFriendRequestReceived;
             _friendshipViewModel.SessionExpired += HandleSessionExpired;
             _friendChatViewModel = _viewModel.FriendChat;
             _friendChatViewModel.OpenConversationChanged += HandleOpenConversationChanged;
@@ -157,6 +158,11 @@ namespace GinRummy.Client.Views
             _viewModel.RemoveFriend(publicTag);
         }
 
+        private void HandleFriendRequestReceived(object sender, EventArgs e)
+        {
+            _viewModel.MarkNotificationsAsUnread();
+        }
+
         private void HandlePlayerProfileClick(object sender, RoutedEventArgs e)
         {
             LobbyPlayerViewModel player = GetMenuPlayer(sender);
@@ -222,6 +228,7 @@ namespace GinRummy.Client.Views
 
         private void HandleNotificationsClick(object sender, RoutedEventArgs e)
         {
+            _viewModel.MarkNotificationsAsRead();
             GuiNotifications notifications = new GuiNotifications(_friendshipConnection);
             ShowModal(notifications);
         }
@@ -267,6 +274,7 @@ namespace GinRummy.Client.Views
             _friendshipViewModel.FriendshipCreated -= HandleFriendshipCreated;
             _friendshipViewModel.FriendRequestDeclined -= HandleFriendRequestDeclined;
             _friendshipViewModel.FriendRemoved -= HandleFriendRemoved;
+            _friendshipViewModel.FriendRequestReceived -= HandleFriendRequestReceived;
             _friendChatViewModel.OpenConversationChanged -= HandleOpenConversationChanged;
             _friendshipViewModel.SessionExpired -= HandleSessionExpired;
             _challengeViewModel.RoundStarted -= HandleRoundStarted;

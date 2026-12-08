@@ -140,7 +140,10 @@
                     <Border Style="{StaticResource StyGroupRule}" Width="72" Margin="0,0,0,16" />
                     <Button Style="{StaticResource StyRailButton}" HorizontalAlignment="Center"
                             Click="HandleNotificationsClick">
-                        <Image Source="{StaticResource IcoBell}" Style="{StaticResource StyRailIcon}" />
+                        <Grid>
+                            <Image Source="{StaticResource IcoBell}" Style="{StaticResource StyRailIcon}" />
+                            <Border Style="{StaticResource StyUnreadNotificationsMark}" />
+                        </Grid>
                     </Button>
                     <Button x:Name="btnSettings" Style="{StaticResource StyRailButton}"
                             HorizontalAlignment="Center" Margin="0,12,0,0"
