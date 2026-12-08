@@ -25,9 +25,6 @@ namespace GinRummy.Persistence.Configurations
                 .HasMaxLength(Rank.NameMaxLength);
             Property(rank => rank.MinimumScore).HasColumnName("minimum_score");
             Property(rank => rank.MaximumScore).HasColumnName("maximum_score");
-            HasMany(rank => rank.Translations)
-                .WithRequired()
-                .HasForeignKey(translation => translation.RankId);
         }
     }
 }

@@ -214,9 +214,8 @@ namespace GinRummy.Persistence.Persistence
         }
 
         /// <summary>
-        /// Registers one configuration per entity. The translation tables (RankLocale,
-        /// ReasonBanLocale and ProhibitedWordLocale) have no set of
-        /// their own because they are always reached through their parent.
+        /// Registers one configuration per entity. The translation table ProhibitedWordLocale
+        /// has no set of its own because it is always reached through its parent.
         /// </summary>
         /// <param name="modelBuilder">Builder EF uses to configure the model.</param>
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
@@ -238,7 +237,6 @@ namespace GinRummy.Persistence.Persistence
             modelBuilder.Configurations.Add(new ProhibitedWordConfiguration());
             modelBuilder.Configurations.Add(new ProhibitedWordLocaleConfiguration());
             modelBuilder.Configurations.Add(new RankConfiguration());
-            modelBuilder.Configurations.Add(new RankLocaleConfiguration());
             modelBuilder.Configurations.Add(new ReportConfiguration());
             modelBuilder.Configurations.Add(new SanctionConfiguration());
             modelBuilder.Configurations.Add(new SocialMediaConfiguration());

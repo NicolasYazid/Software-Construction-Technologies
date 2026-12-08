@@ -68,7 +68,6 @@
     <Compile Include="Configurations\ProhibitedWordConfiguration.cs" />
     <Compile Include="Configurations\ProhibitedWordLocaleConfiguration.cs" />
     <Compile Include="Configurations\RankConfiguration.cs" />
-    <Compile Include="Configurations\RankLocaleConfiguration.cs" />
     <Compile Include="Configurations\SocialMediaConfiguration.cs" />
     <Compile Include="Configurations\VerificationCodeConfiguration.cs" />
     <Compile Include="Configurations\ReportConfiguration.cs" />

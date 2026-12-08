@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace GinRummy.Domain.Entities.PlayerCareer.Ranks
@@ -7,7 +8,12 @@ namespace GinRummy.Domain.Entities.PlayerCareer.Ranks
     {
         public Rank ResolveRank(int score, IList<Rank> ranks)
         {
-            Rank matchingRank = ranks.FirstOrDefault(rank => (score >= rank.MinimumScore) && (score <= rank.MaximumScore));
+            if (ranks == null)
+            {
+                throw new ArgumentNullException(nameof(ranks));
+            }
+
+            Rank matchingRank = ranks.FirstOrDefault(rank => rank.IsScoreInRange(score));
 
             return matchingRank;
         }

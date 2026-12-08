@@ -90,7 +90,6 @@
     <Compile Include="Entities\PlayerModeration\ProhibitedWords\ProhibitedWord.cs" />
     <Compile Include="Entities\PlayerModeration\ProhibitedWords\ProhibitedWordLocale.cs" />
     <Compile Include="Entities\PlayerCareer\Ranks\Rank.cs" />
-    <Compile Include="Entities\PlayerCareer\Ranks\RankLocale.cs" />
     <Compile Include="Entities\PlayerCustomization\SocialMedia.cs" />
     <Compile Include="Entities\PlayerCustomization\LinkSocialMediaSummary.cs" />
     <Compile Include="Entities\Accounts\VerificationCodes\VerificationCode.cs" />

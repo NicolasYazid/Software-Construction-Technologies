@@ -1,33 +1,31 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using System;
 
 namespace GinRummy.Domain.Entities.PlayerCareer.Ranks
 {
     public class Rank
     {
-        public const int NameMaxLength = 100;
+        public const int NameMaxLength = 1;
 
         private Rank()
         {
-            Translations = new List<RankLocale>();
         }
 
         public int RankId { get; private set; }
         public string Name { get; private set; }
         public int MinimumScore { get; private set; }
         public int MaximumScore { get; private set; }
-        public ICollection<RankLocale> Translations { get; private set; }
 
-        public string GetNameFor(int localeId)
+        public bool IsScoreInRange(int playerScore)
         {
-            RankLocale translation = Translations.FirstOrDefault(candidate => candidate.LocaleId == localeId);
-            string name = Name;
-            if (translation != null)
+            if (playerScore < 0)
             {
-                name = translation.Name;
+                throw new ArgumentOutOfRangeException(nameof(playerScore),
+                    "The score of the player account to compare with the rank must not be negative.");
             }
 
-            return name;
+            bool isScoreInRange = (playerScore >= MinimumScore) && (playerScore <= MaximumScore) ? true : false;
+
+            return isScoreInRange;
         }
     }
 }
