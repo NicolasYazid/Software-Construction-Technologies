@@ -235,6 +235,86 @@ namespace GinRummy.Server.Tests.Domain.Friendships
             Assert.Throws<ArgumentNullException>(checkWithoutRepository);
         }
 
+        [Test]
+        public void Test_CanRespond_PlayerIsAddressee_ReturnsTrue()
+        {
+            FriendRequest friendRequest = new FriendRequest(SenderId, AddresseeId, s_requestCreatedAt);
+
+            bool canRespond = FriendRequestRules.CanRespond(friendRequest, AddresseeId);
+
+            Assert.IsTrue(canRespond);
+        }
+
+        [Test]
+        public void Test_CanRespond_PlayerIsNotAddressee_ReturnsFalse()
+        {
+            FriendRequest friendRequest = new FriendRequest(SenderId, AddresseeId, s_requestCreatedAt);
+
+            bool canRespond = FriendRequestRules.CanRespond(friendRequest, SenderId);
+
+            Assert.IsFalse(canRespond);
+        }
+
+        [Test]
+        public void Test_CanRespond_NullRequest_ThrowsArgumentNullException()
+        {
+            TestDelegate checkWithoutRequest = () => FriendRequestRules.CanRespond(null, AddresseeId);
+
+            Assert.Throws<ArgumentNullException>(checkWithoutRequest);
+        }
+
+        [Test]
+        public void Test_IsRequestClosedBy_Accepted_ReturnsTrue()
+        {
+            bool isRequestClosed = FriendRequestRules.IsRequestClosedBy(RespondFriendRequestResult.Accepted);
+
+            Assert.IsTrue(isRequestClosed);
+        }
+
+        [Test]
+        public void Test_IsRequestClosedBy_RequesterFriendLimitReached_ReturnsTrue()
+        {
+            bool isRequestClosed = FriendRequestRules.IsRequestClosedBy(RespondFriendRequestResult.RequesterFriendLimitReached);
+
+            Assert.IsTrue(isRequestClosed);
+        }
+
+        [Test]
+        public void Test_IsRequestClosedBy_AddresseeFriendLimitReached_ReturnsFalse()
+        {
+            bool isRequestClosed = FriendRequestRules.IsRequestClosedBy(RespondFriendRequestResult.AddresseeFriendLimitReached);
+
+            Assert.IsFalse(isRequestClosed);
+        }
+
+        [Test]
+        public void Test_CanCreateFriendship_AcceptedWithoutFriendship_ReturnsTrue()
+        {
+            bool canCreateFriendship = FriendRequestRules.CanCreateFriendship(RespondFriendRequestResult.Accepted, null);
+
+            Assert.IsTrue(canCreateFriendship);
+        }
+
+        [Test]
+        public void Test_CanCreateFriendship_PlayersAreFriends_ReturnsFalse()
+        {
+            Friendship existingFriendship = new Friendship(SenderId, AddresseeId);
+
+            bool canCreateFriendship = FriendRequestRules.CanCreateFriendship(RespondFriendRequestResult.Accepted, existingFriendship);
+
+            Assert.IsFalse(canCreateFriendship);
+        }
+
+        [Test]
+        public void Test_CanCreateFriendship_NotAccepted_ReturnsFalse()
+        {
+            bool canCreateFriendship = FriendRequestRules.CanCreateFriendship(
+                RespondFriendRequestResult.RequesterFriendLimitReached,
+                null);
+
+            Assert.IsFalse(canCreateFriendship);
+        }
+
         private void AddFriendsTo(int playerAccountId, int friendCount)
         {
             for (int i = 0; i < friendCount; i++)

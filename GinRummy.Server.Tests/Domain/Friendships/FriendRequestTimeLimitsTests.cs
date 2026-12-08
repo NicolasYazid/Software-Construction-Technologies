@@ -1,10 +1,10 @@
 ﻿using System;
 
-using GinRummy.Application.UseCases.Friendships;
 using GinRummy.Domain.Entities.Friendships;
+using GinRummy.Server.Tests.Application.Friendships;
 using NUnit.Framework;
 
-namespace GinRummy.Server.Tests.Application.Friendships
+namespace GinRummy.Server.Tests.Domain.Friendships
 {
     [TestFixture]
     public class FriendRequestTimeLimitsTests
