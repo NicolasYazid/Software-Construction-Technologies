@@ -28,7 +28,6 @@ namespace GinRummy.Application.UseCases.Gameplay
             _chatHistory = chatHistory ?? throw new ArgumentNullException(nameof(chatHistory));
         }
 
-        // Every turn starts from a saved point, so a server that stops in the middle of a turn only makes that player play it again.
         public void RecordTurn(ActiveMatch activeMatch)
         {
             RoundLayout layout = activeMatch.Round.CopyLayout();

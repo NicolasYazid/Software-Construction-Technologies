@@ -171,8 +171,8 @@ namespace GinRummy.Application.UseCases.Gameplay
                 Timeout.InfiniteTimeSpan);
         }
 
-        // A timer that already fired cannot be called back, so stopping the turn changes its number
-        // and that late timer finds another turn when it takes the lock.
+        // A timer that already fired still runs its callback, so the number of the turn changes
+        // and that late callback finds a different turn.
         public void StopTurnTimer()
         {
             _turnNumber++;

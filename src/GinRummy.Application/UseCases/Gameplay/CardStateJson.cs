@@ -8,7 +8,6 @@ using GinRummy.Domain.Entities.Gameplay;
 
 namespace GinRummy.Application.UseCases.Gameplay
 {
-    // Each card is saved as its position in the ordered deck, so a whole hand fits in a short list of numbers.
     public static class CardStateJson
     {
         private static readonly IList<Card> s_orderedDeck = StandardDeck.CreateOrdered();

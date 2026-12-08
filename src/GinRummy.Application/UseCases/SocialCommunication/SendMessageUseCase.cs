@@ -179,7 +179,6 @@ namespace GinRummy.Application.UseCases.SocialCommunication
             return authorPlayerAccount;
         }
 
-        // A rival guest reads the match chat under the negative of its session, the same identifier it plays with.
         private static int FindRivalId(MatchSession matchSessionInProgress, int authorId)
         {
             int rivalId = NoRivalPlayerAccountId;

@@ -24,7 +24,7 @@ namespace GinRummy.Application.UseCases.Gameplay
             _matchRegistry.MatchStarted += HandleMatchStarted;
         }
 
-        // The time can be changed before a match starts, so a test can let a turn run out without waiting five minutes.
+        // The tests shorten the turn so it runs out without waiting five minutes.
         public TimeSpan TurnTimeLimit { get; set; }
 
         public bool TakeFirstCard(int playerId)
@@ -270,7 +270,6 @@ namespace GinRummy.Application.UseCases.Gameplay
             }
         }
 
-        // The player who let the time of the turn run out leaves the match the same way as one who forfeits it.
         private void EndByInactivity(ActiveMatch activeMatch)
         {
             int inactivePlayerId = activeMatch.Round.CurrentPlayerId;

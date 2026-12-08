@@ -228,8 +228,8 @@ namespace GinRummy.Client.ViewModels
             OpenTable(startedRound);
         }
 
-        // A player who rejoins gets a pending victory instead of a round when the match ended while away,
-        // so the first change is ignored once another match has already opened its table.
+        // A pending victory sends no round, so this handler can still be waiting when the next match
+        // opens its table, and that match must not open a second one.
         private void HandleRejoinedRoundChanged(object sender, RoundDetails round)
         {
             _gameConnection.RoundChanged -= HandleRejoinedRoundChanged;

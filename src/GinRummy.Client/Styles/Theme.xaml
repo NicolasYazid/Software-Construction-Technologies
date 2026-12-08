@@ -1423,7 +1423,6 @@
 
     <SolidColorBrush x:Key="BrsUnreadMark" Color="#FF55A27A" />
 
-    <!-- The square sits on the corner of the bell so it does not cover the icon it refers to. -->
     <Style x:Key="StyUnreadNotificationsMark" TargetType="Border">
         <Setter Property="Width" Value="12" />
         <Setter Property="Height" Value="12" />
