@@ -75,5 +75,25 @@ namespace GinRummy.Domain.Entities.Friendships
 
             return respondFriendRequestResult;
         }
+
+        public static bool CanRespond(FriendRequest friendRequest, int respondingPlayerAccountId)
+        {
+            if (friendRequest == null)
+            {
+                throw new ArgumentNullException(nameof(friendRequest));
+            }
+
+            return friendRequest.AddresseePlayerAccountId == respondingPlayerAccountId ? true : false;
+        }
+
+        public static bool IsRequestClosedBy(RespondFriendRequestResult respondFriendRequestResult)
+        {
+            return respondFriendRequestResult != RespondFriendRequestResult.AddresseeFriendLimitReached ? true : false;
+        }
+
+        public static bool CanCreateFriendship(RespondFriendRequestResult respondFriendRequestResult, Friendship existingFriendship)
+        {
+            return (respondFriendRequestResult == RespondFriendRequestResult.Accepted) && (existingFriendship == null) ? true : false;
+        }
     }
 }

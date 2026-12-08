@@ -63,6 +63,7 @@
     <Compile Include="Entities\Friendships\RespondFriendRequestResult.cs" />
     <Compile Include="Entities\Friendships\SendFriendRequestResult.cs" />
     <Compile Include="Entities\Friendships\FriendRequestRules.cs" />
+    <Compile Include="Entities\Friendships\FriendRequestTimeLimits.cs" />
     <Compile Include="Entities\Friendships\Friendship.cs" />
     <Compile Include="Entities\Gameplay\MatchHistories\MatchHistory.cs" />
     <Compile Include="Entities\Gameplay\MatchSessions\MatchParticipant.cs" />

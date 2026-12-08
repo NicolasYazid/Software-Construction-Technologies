@@ -1,10 +1,9 @@
 ﻿using System;
 using System.Collections.Concurrent;
 
-using GinRummy.Domain.Entities.Friendships;
 using GinRummy.Domain.Shared;
 
-namespace GinRummy.Application.UseCases.Friendships
+namespace GinRummy.Domain.Entities.Friendships
 {
     public class FriendRequestTimeLimits
     {

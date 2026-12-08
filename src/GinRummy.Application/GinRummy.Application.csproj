@@ -91,7 +91,6 @@
     <Compile Include="UseCases\DirectDuel\PendingChallenge.cs" />
     <Compile Include="UseCases\Friendships\AcceptFriendRequestUseCase.cs" />
     <Compile Include="UseCases\Friendships\DeclineFriendRequestUseCase.cs" />
-    <Compile Include="UseCases\Friendships\FriendRequestTimeLimits.cs" />
     <Compile Include="UseCases\Friendships\RemoveFriendUseCase.cs" />
     <Compile Include="UseCases\Friendships\ViewPendingFriendRequestsUseCase.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
