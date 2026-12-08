@@ -30,7 +30,7 @@ namespace GinRummy.Client.Views
         private void HandleProfileLoaded(object sender, RoutedEventArgs e)
         {
             Loaded -= HandleProfileLoaded;
-            _viewModel.LoadProfile(((App)Application.Current).SignedInPlayer.AccessToken);
+            _viewModel.LoadProfile(((App)Application.Current).FindAccessToken());
         }
 
         private void HandleProfileUnavailable(object sender, ErrorDialogKind kind)

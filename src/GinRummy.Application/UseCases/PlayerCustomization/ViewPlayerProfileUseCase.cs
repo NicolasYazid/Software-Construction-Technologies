@@ -26,9 +26,10 @@ namespace GinRummy.Application.UseCases.PlayerCustomization
             _rankResolver = new RankResolver();
         }
 
+        // A guest opens the profiles of the players too, so any valid token may read one.
         public ViewedPlayerProfile GetPlayerProfile(string accessToken, int publicTag)
         {
-            _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
+            _accessPolicy.IdentifyByAccessToken(accessToken);
             ViewedPlayerProfile viewedProfile = null;
             using (IUnitOfWork unitOfWork = _unitOfWorkFactory())
             {

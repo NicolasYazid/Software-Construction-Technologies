@@ -2,6 +2,7 @@
 using System.ServiceModel;
 
 using GinRummy.Application.Ports.SocialCommunication;
+using GinRummy.Application.UseCases.DirectDuel;
 using GinRummy.Application.UseCases.SocialCommunication;
 using GinRummy.Contracts.DataContracts.SocialCommunication;
 using GinRummy.Contracts.Services.SocialCommunication;
@@ -30,10 +31,10 @@ namespace GinRummy.Services.Services.SocialCommunication
             _onlinePlayers = onlinePlayers ?? throw new ArgumentNullException(nameof(onlinePlayers));
         }
 
-        // A sanctioned player still subscribes, because it keeps reading the chats while it cannot write in them.
+        // A sanctioned player and a guest still subscribe, because both read the chats while they cannot write in them.
         public ChatAccessOutcome SubscribeToChat(string accessToken)
         {
-            int playerId = _accessPolicy.IdentifyPlayerByAccessToken(accessToken);
+            int playerId = DuelPlayer.ToPlayerId(_accessPolicy.IdentifyByAccessToken(accessToken));
             OperationContext context = OperationContext.Current;
             IChatMessageCallback callback = context.GetCallbackChannel<IChatMessageCallback>();
             _onlinePlayers.AddPlayer(playerId, callback);

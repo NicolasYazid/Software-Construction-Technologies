@@ -1,6 +1,7 @@
 ﻿using System;
 
 using GinRummy.Application.Ports.SocialCommunication;
+using GinRummy.Application.UseCases.DirectDuel;
 using GinRummy.Domain;
 using GinRummy.Domain.Entities.Accounts.PlayerAccounts;
 using GinRummy.Domain.Entities.Gameplay;
@@ -178,17 +179,16 @@ namespace GinRummy.Application.UseCases.SocialCommunication
             return authorPlayerAccount;
         }
 
+        // A rival guest reads the match chat under the negative of its session, the same identifier it plays with.
         private static int FindRivalId(MatchSession matchSessionInProgress, int authorId)
         {
             int rivalId = NoRivalPlayerAccountId;
             foreach (MatchParticipant participant in matchSessionInProgress.Participants)
             {
-                bool isRegisteredRival = participant.PlayerAccountId.HasValue && (participant.PlayerAccountId.Value != authorId)
-                    ? true
-                    : false;
-                if (isRegisteredRival)
+                int participantId = DuelPlayer.ToPlayerId(participant.PlayerAccountId, participant.GuestSessionId);
+                if (participantId != authorId)
                 {
-                    rivalId = participant.PlayerAccountId.Value;
+                    rivalId = participantId;
                 }
             }
 

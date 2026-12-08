@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Specialized;
 using System.Windows;
 
 using GinRummy.Client.Controls;
@@ -9,9 +10,9 @@ namespace GinRummy.Client.Views
 {
     /// <summary>
     /// Lobby of a guest (P16). Serves CU-02 FA-01 and the guest flows of CU-11 FA-02 and CU-17
-    /// FA-02: the guest follows the players, searches them by tag and challenges them
-    /// (CU-23, CU-24, CU-25), but can neither write, have friends nor enter the rankings until it
-    /// creates an account (CU-01 FA-05).
+    /// FA-02: the guest follows the players, searches them by tag, challenges them
+    /// (CU-23, CU-24, CU-25), opens their profiles (CU-27) and reads the chats, but can neither
+    /// write, have friends nor enter the rankings until it creates an account (CU-01 FA-05).
     /// </summary>
     public partial class GuiGuestLobby : GuiWindowBase
     {
@@ -24,6 +25,7 @@ namespace GinRummy.Client.Views
             InitializeComponent();
             _viewModel = ((App)Application.Current).CreateGuestLobbyViewModel();
             _viewModel.PresenceUnavailable += HandlePresenceUnavailable;
+            _viewModel.ChatEntries.CollectionChanged += HandleChatEntriesChanged;
             DataContext = _viewModel;
             _challengeViewModel = ((App)Application.Current).CreateLobbyChallengeViewModel();
             _challengeViewModel.RoundStarted += HandleRoundStarted;
@@ -43,7 +45,16 @@ namespace GinRummy.Client.Views
             }
 
             _viewModel.StartPresence();
+            _viewModel.StartChat();
             _challengeViewModel.Start();
+        }
+
+        private void HandleChatEntriesChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.Action == NotifyCollectionChangedAction.Add)
+            {
+                OverlayInsetCommon.ScrollToEnd(lstMessages);
+            }
         }
 
         private void HandlePresenceUnavailable(object sender, EventArgs e)
@@ -58,6 +69,15 @@ namespace GinRummy.Client.Views
             if (player != null)
             {
                 _challengeViewModel.Challenge(player);
+            }
+        }
+
+        private void HandlePlayerProfileClick(object sender, RoutedEventArgs e)
+        {
+            LobbyPlayerViewModel player = ((FrameworkElement)sender).DataContext as LobbyPlayerViewModel;
+            if (player != null)
+            {
+                ShowModal(new GuiPlayerProfile(_viewModel.GetPlayerProfile(player)));
             }
         }
 
@@ -117,10 +137,12 @@ namespace GinRummy.Client.Views
         {
             _viewModel.StopCountdown();
             _viewModel.StopPresence();
+            _viewModel.StopChat();
             _challengeViewModel.Stop();
             _challengeViewModel.RoundStarted -= HandleRoundStarted;
             _challengeViewModel.SessionExpired -= HandleSessionExpired;
             _viewModel.PresenceUnavailable -= HandlePresenceUnavailable;
+            _viewModel.ChatEntries.CollectionChanged -= HandleChatEntriesChanged;
             Loaded -= HandleScreenLoaded;
             Closed -= HandleScreenClosed;
             ((App)Application.Current).ForgetSignedInPlayer();

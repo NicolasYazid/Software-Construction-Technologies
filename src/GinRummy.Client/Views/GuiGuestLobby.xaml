@@ -15,7 +15,7 @@
                 <ResourceDictionary Source="pack://application:,,,/Styles/LobbyTemplates.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- A guest has no friends nor profile to open, so challenging is the only action it can take on another player. -->
+            <!-- A guest cannot have friends, so the menu leaves out every friend action and keeps the challenge and the profile. -->
             <ContextMenu x:Key="CtxPlayerActions" Style="{StaticResource StyPlayerMenu}"
                          DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
                 <MenuItem x:Name="mniChallenge" Style="{StaticResource StyPlayerMenuChallengeItem}"
@@ -25,6 +25,9 @@
                         <Image Source="{StaticResource IcoChallenge}" Width="16" Height="16" />
                     </MenuItem.Icon>
                 </MenuItem>
+                <MenuItem x:Name="mniProfile"
+                          Header="{Binding [LobbyChat_MniProfile], Source={StaticResource PrvLocalization}}"
+                          Click="HandlePlayerProfileClick" />
             </ContextMenu>
 
             <Style x:Key="StyPlayerMenuHost" TargetType="ContentPresenter">

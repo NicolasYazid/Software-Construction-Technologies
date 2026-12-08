@@ -290,6 +290,19 @@ namespace GinRummy.Client
             SignedInGuest = null;
         }
 
+        // A guest reads the avatars and the profiles of the players too, so its token stands in while no player is signed in.
+        internal string FindAccessToken()
+        {
+            LogInOutcome session = SignedInPlayer ?? SignedInGuest;
+            string accessToken = null;
+            if (session != null)
+            {
+                accessToken = session.AccessToken;
+            }
+
+            return accessToken;
+        }
+
         protected override void OnStartup(StartupEventArgs e)
         {
             DispatcherUnhandledException += HandleDispatcherUnhandledException;
@@ -357,19 +370,6 @@ namespace GinRummy.Client
                 accessToken,
                 () => new AccountSettingsServiceClient(AccountSettingsEndpointName),
                 _loggerFactory.CreateLogger<AccountSettingsCaller>());
-        }
-
-        // A guest sees the avatars of the players too, so its token reads the pictures while no player is signed in.
-        private string FindAccessToken()
-        {
-            LogInOutcome session = SignedInPlayer ?? SignedInGuest;
-            string accessToken = null;
-            if (session != null)
-            {
-                accessToken = session.AccessToken;
-            }
-
-            return accessToken;
         }
 
         private LobbyChatViewModel CreateLobbyChatViewModel(LogInOutcome signedInPlayer)
