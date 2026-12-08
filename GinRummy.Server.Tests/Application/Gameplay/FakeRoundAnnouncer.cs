@@ -14,6 +14,7 @@ namespace GinRummy.Server.Tests.Application.Gameplay
             LeftPlayerIds = new List<int>();
             DisconnectedNoticePlayerIds = new List<int>();
             ReconnectedNoticePlayerIds = new List<int>();
+            TimedOutPlayerIds = new List<int>();
             OfflinePlayerIds = new List<int>();
         }
 
@@ -22,6 +23,7 @@ namespace GinRummy.Server.Tests.Application.Gameplay
         public IList<int> LeftPlayerIds { get; private set; }
         public IList<int> DisconnectedNoticePlayerIds { get; private set; }
         public IList<int> ReconnectedNoticePlayerIds { get; private set; }
+        public IList<int> TimedOutPlayerIds { get; private set; }
         public IList<int> OfflinePlayerIds { get; private set; }
 
         public void AnnounceRoundStarted(int playerId, ActiveMatch match)
@@ -51,6 +53,11 @@ namespace GinRummy.Server.Tests.Application.Gameplay
         public void AnnounceOpponentReconnected(int playerId)
         {
             ReconnectedNoticePlayerIds.Add(playerId);
+        }
+
+        public void AnnounceTurnTimedOut(int playerId)
+        {
+            TimedOutPlayerIds.Add(playerId);
         }
 
         public bool IsPlayerOnline(int playerId)

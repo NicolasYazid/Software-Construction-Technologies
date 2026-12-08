@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 
@@ -12,12 +13,17 @@ namespace GinRummy.Application.UseCases.Gameplay
     {
         private readonly List<DuelPlayer> _players;
         private readonly Dictionary<int, Timer> _reconnectionTimersByPlayerId;
+        private readonly Stopwatch _turnStopwatch;
+        private Timer _turnTimer;
+        private TimeSpan _turnTimeLimit;
+        private int _turnNumber;
 
         public ActiveMatch(Match match, DuelPlayer dealer, DuelPlayer nonDealer)
         {
             Match = match ?? throw new ArgumentNullException(nameof(match));
             _players = new List<DuelPlayer> { dealer, nonDealer };
             _reconnectionTimersByPlayerId = new Dictionary<int, Timer>();
+            _turnStopwatch = new Stopwatch();
             SyncRoot = new object();
             Record(RoundMoveKind.Dealt, dealer.Id, null);
         }
@@ -48,6 +54,16 @@ namespace GinRummy.Application.UseCases.Gameplay
         public int LastMoverId { get; private set; }
 
         public Card LastMoveCard { get; private set; }
+
+        public TimeSpan TurnTimeLeft
+        {
+            get
+            {
+                TimeSpan timeLeft = _turnTimeLimit - _turnStopwatch.Elapsed;
+
+                return timeLeft > TimeSpan.Zero ? timeLeft : TimeSpan.Zero;
+            }
+        }
 
         public DuelPlayer FindPlayer(int playerId)
         {
@@ -115,6 +131,7 @@ namespace GinRummy.Application.UseCases.Gameplay
                 null,
                 reconnectionWindow,
                 Timeout.InfiniteTimeSpan);
+            PauseTurnTimer();
         }
 
         public bool StopWaitingForReconnection(int playerId)
@@ -125,6 +142,7 @@ namespace GinRummy.Application.UseCases.Gameplay
             {
                 reconnectionTimer.Dispose();
                 _reconnectionTimersByPlayerId.Remove(playerId);
+                ResumeTurnTimer();
             }
 
             return hasReconnectionTimer;
@@ -138,6 +156,31 @@ namespace GinRummy.Application.UseCases.Gameplay
             }
 
             _reconnectionTimersByPlayerId.Clear();
+        }
+
+        public void StartTurnTimer(TimeSpan turnTimeLimit, Action onTurnExpired)
+        {
+            StopTurnTimer();
+            int timedTurnNumber = _turnNumber;
+            _turnTimeLimit = turnTimeLimit;
+            _turnStopwatch.Restart();
+            _turnTimer = new Timer(
+                state => ExpireTurn(timedTurnNumber, onTurnExpired),
+                null,
+                turnTimeLimit,
+                Timeout.InfiniteTimeSpan);
+        }
+
+        // A timer that already fired cannot be called back, so stopping the turn changes its number
+        // and that late timer finds another turn when it takes the lock.
+        public void StopTurnTimer()
+        {
+            _turnNumber++;
+            if (_turnTimer != null)
+            {
+                _turnTimer.Dispose();
+                _turnTimer = null;
+            }
         }
 
         public void DealNextRound(IList<Card> shuffledDeck)
@@ -165,6 +208,39 @@ namespace GinRummy.Application.UseCases.Gameplay
         private static int CountDeadwoodWithout(List<Card> hand, Card discardedCard)
         {
             return MeldFinder.CountDeadwood(hand.Where(card => !card.Equals(discardedCard)).ToList());
+        }
+
+        // The time of the turn stands still while the match is paused,
+        // so leaving the match and coming back does not give a player more time.
+        private void PauseTurnTimer()
+        {
+            _turnStopwatch.Stop();
+            if (_turnTimer != null)
+            {
+                _turnTimer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+            }
+        }
+
+        private void ResumeTurnTimer()
+        {
+            if (!IsPaused && (_turnTimer != null))
+            {
+                _turnStopwatch.Start();
+                _turnTimer.Change(TurnTimeLeft, Timeout.InfiniteTimeSpan);
+            }
+        }
+
+        // The timer runs on its own thread, so the turn is checked under the lock of the match,
+        // where a move that handed over the turn at the last moment has already changed it.
+        private void ExpireTurn(int timedTurnNumber, Action onTurnExpired)
+        {
+            lock (SyncRoot)
+            {
+                if (timedTurnNumber == _turnNumber)
+                {
+                    onTurnExpired();
+                }
+            }
         }
 
         private bool Record(bool isAccepted, RoundMoveKind move, int playerId, Card card)

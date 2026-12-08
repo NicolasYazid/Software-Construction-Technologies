@@ -514,6 +514,14 @@ Busca a un jugador por su etiqueta pública para enviarle una solicitud.</value>
     <value>Tu rival gana esta vez.</value>
     <comment>Contenido de GuiGameTable</comment>
   </data>
+  <data name="GameTable_LblDefeatReasonTime" xml:space="preserve">
+    <value>Se acabó el tiempo de tu turno.</value>
+    <comment>Contenido de GuiGameTable</comment>
+  </data>
+  <data name="GameTable_LblTurnTime" xml:space="preserve">
+    <value>Tiempo del turno: {0}</value>
+    <comment>Contenido de GuiGameTable</comment>
+  </data>
   <data name="GameTable_LblDiscard" xml:space="preserve">
     <value>Descarte</value>
     <comment>Contenido de GuiGameTable</comment>

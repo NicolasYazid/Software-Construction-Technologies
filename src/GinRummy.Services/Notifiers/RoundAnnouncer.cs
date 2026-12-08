@@ -50,6 +50,11 @@ namespace GinRummy.Services.Notifiers
             EnqueueNotice(playerId, callback => callback.OnOpponentReconnected());
         }
 
+        public void AnnounceTurnTimedOut(int playerId)
+        {
+            EnqueueNotice(playerId, callback => callback.OnTurnTimedOut());
+        }
+
         public bool IsPlayerOnline(int playerId)
         {
             return _onlinePlayers.FindDispatcherOfPlayer(playerId) != null ? true : false;

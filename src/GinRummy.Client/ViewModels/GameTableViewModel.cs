@@ -69,6 +69,7 @@ namespace GinRummy.Client.ViewModels
             _pauseNoticeTimer = new DispatcherTimer();
             _pauseNoticeTimer.Interval = TimeSpan.FromSeconds(PauseNoticeDelaySeconds);
             _pauseNoticeTimer.Tick += HandlePauseNoticeTimerTick;
+            TurnCountdown = new CountdownViewModel(TimeSpan.Zero);
             TakeCommand = new RelayCommand(() => Play(_gameConnection.TakeFirstCard));
             PassCommand = new RelayCommand(() => Play(_gameConnection.PassFirstCard));
             DrawFromStockCommand = new RelayCommand(() => Play(_gameConnection.DrawFromStock), () => IsDrawing);
@@ -98,6 +99,7 @@ namespace GinRummy.Client.ViewModels
         public ICommand KnockCommand { get; private set; }
         public ICommand SortHandCommand { get; private set; }
         public ICommand CloseHandResultCommand { get; private set; }
+        public CountdownViewModel TurnCountdown { get; private set; }
 
         public string OpponentName
         {
@@ -252,6 +254,8 @@ namespace GinRummy.Client.ViewModels
                 OnPropertyChanged(nameof(IsMatchResultShown));
                 OnPropertyChanged(nameof(IsVictory));
                 OnPropertyChanged(nameof(IsDefeat));
+                OnPropertyChanged(nameof(IsDefeatByTarget));
+                OnPropertyChanged(nameof(IsDefeatByTime));
                 OnPropertyChanged(nameof(IsVictoryByTarget));
                 OnPropertyChanged(nameof(IsVictoryByForfeit));
             }
@@ -264,7 +268,17 @@ namespace GinRummy.Client.ViewModels
 
         public bool IsDefeat
         {
+            get { return IsDefeatByTarget || IsDefeatByTime ? true : false; }
+        }
+
+        public bool IsDefeatByTarget
+        {
             get { return IsMatchResultShown && (_matchResult.EndReason == MatchEndReason.OpponentReachedTarget) ? true : false; }
+        }
+
+        public bool IsDefeatByTime
+        {
+            get { return IsMatchResultShown && (_matchResult.EndReason == MatchEndReason.PlayerRanOutOfTime) ? true : false; }
         }
 
         public bool IsVictory
@@ -289,6 +303,7 @@ namespace GinRummy.Client.ViewModels
             _gameConnection.OpponentLeft += HandleOpponentLeft;
             _gameConnection.OpponentDisconnected += HandleOpponentDisconnected;
             _gameConnection.OpponentReconnected += HandleOpponentReconnected;
+            _gameConnection.TurnTimedOut += HandleTurnTimedOut;
             _gameConnection.ConnectionLost += HandleConnectionLost;
             HandleRoundChanged(this, startedRound);
         }
@@ -300,8 +315,10 @@ namespace GinRummy.Client.ViewModels
             _gameConnection.OpponentLeft -= HandleOpponentLeft;
             _gameConnection.OpponentDisconnected -= HandleOpponentDisconnected;
             _gameConnection.OpponentReconnected -= HandleOpponentReconnected;
+            _gameConnection.TurnTimedOut -= HandleTurnTimedOut;
             _gameConnection.ConnectionLost -= HandleConnectionLost;
             _pauseNoticeTimer.Stop();
+            TurnCountdown.Stop();
             if (!_isMatchOver)
             {
                 _gameConnection.Forfeit(_signedInPlayer.AccessToken);
@@ -433,6 +450,7 @@ namespace GinRummy.Client.ViewModels
 
             OpponentCards = Enumerable.Range(0, round.OpponentCardCount).ToList();
             AddLastMoveToLog(round);
+            TurnCountdown.Restart(round.TurnTimeLeft);
 
             OnPropertyChanged(string.Empty);
             CommandManager.InvalidateRequerySuggested();
@@ -446,6 +464,7 @@ namespace GinRummy.Client.ViewModels
             if (summary.IsMatchOver)
             {
                 _isMatchOver = true;
+                TurnCountdown.Stop();
                 MatchEndReason endReason = summary.IsWinner ? MatchEndReason.PlayerReachedTarget : MatchEndReason.OpponentReachedTarget;
                 _finalMatchResult = new MatchResult(endReason, _playerScore, _opponentScore);
             }
@@ -464,18 +483,31 @@ namespace GinRummy.Client.ViewModels
 
         private void HandleOpponentLeft(object sender, EventArgs e)
         {
+            EndMatch(MatchEndReason.OpponentForfeited);
+        }
+
+        private void HandleTurnTimedOut(object sender, EventArgs e)
+        {
+            EndMatch(MatchEndReason.PlayerRanOutOfTime);
+        }
+
+        private void EndMatch(MatchEndReason endReason)
+        {
             _isMatchOver = true;
             _pauseNoticeTimer.Stop();
+            TurnCountdown.Stop();
             _isOpponentDisconnected = false;
             _round.IsYourTurn = false;
             IsHandResultShown = false;
-            MatchResult = new MatchResult(MatchEndReason.OpponentForfeited, _playerScore, _opponentScore);
+            MatchResult = new MatchResult(endReason, _playerScore, _opponentScore);
             OnPropertyChanged(string.Empty);
         }
 
+        // The server stops the time of the turn while the match is paused, so the table stops its count too.
         private void HandleOpponentDisconnected(object sender, EventArgs e)
         {
             _pauseNoticeTimer.Start();
+            TurnCountdown.Stop();
         }
 
         private void HandlePauseNoticeTimerTick(object sender, EventArgs e)
@@ -488,6 +520,7 @@ namespace GinRummy.Client.ViewModels
         {
             _pauseNoticeTimer.Stop();
             IsOpponentDisconnected = false;
+            TurnCountdown.Start();
         }
 
         private void HandleConnectionLost(object sender, EventArgs e)

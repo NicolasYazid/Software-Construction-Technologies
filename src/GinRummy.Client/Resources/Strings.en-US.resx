@@ -416,6 +416,12 @@ Search for a player by their public tag to send them a request.</value>
   <data name="GameTable_LblDefeatReason" xml:space="preserve">
     <value>Your opponent wins this time.</value>
   </data>
+  <data name="GameTable_LblDefeatReasonTime" xml:space="preserve">
+    <value>The time of your turn ran out.</value>
+  </data>
+  <data name="GameTable_LblTurnTime" xml:space="preserve">
+    <value>Turn time: {0}</value>
+  </data>
   <data name="GameTable_LblDiscard" xml:space="preserve">
     <value>Discard</value>
   </data>

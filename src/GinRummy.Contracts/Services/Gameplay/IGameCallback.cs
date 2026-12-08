@@ -23,5 +23,8 @@ namespace GinRummy.Contracts.Services.Gameplay
 
         [OperationContract(IsOneWay = true)]
         void OnOpponentReconnected();
+
+        [OperationContract(IsOneWay = true)]
+        void OnTurnTimedOut();
     }
 }

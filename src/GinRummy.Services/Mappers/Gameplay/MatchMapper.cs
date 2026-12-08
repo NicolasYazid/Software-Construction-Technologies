@@ -42,7 +42,8 @@ namespace GinRummy.Services.Mappers.Gameplay
                 KnockDiscards = MapToPlayingCards(activeMatch.FindKnockDiscards(viewerId)),
                 LastMove = MapByName<ContractRoundMoveKind>(activeMatch.LastMove),
                 LastMoverName = activeMatch.FindPlayer(activeMatch.LastMoverId).Name,
-                LastMoveCard = MapToPlayingCard(activeMatch.LastMoveCard)
+                LastMoveCard = MapToPlayingCard(activeMatch.LastMoveCard),
+                TurnTimeLeft = activeMatch.TurnTimeLeft
             };
 
             return details;

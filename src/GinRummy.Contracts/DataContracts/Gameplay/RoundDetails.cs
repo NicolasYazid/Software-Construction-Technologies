@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Runtime.Serialization;
 
 namespace GinRummy.Contracts.DataContracts.Gameplay
@@ -47,5 +48,8 @@ namespace GinRummy.Contracts.DataContracts.Gameplay
 
         [DataMember]
         public PlayingCard LastMoveCard { get; set; }
+
+        [DataMember]
+        public TimeSpan TurnTimeLeft { get; set; }
     }
 }

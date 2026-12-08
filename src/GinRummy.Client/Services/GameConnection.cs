@@ -28,6 +28,7 @@ namespace GinRummy.Client.Services
         public event EventHandler OpponentLeft;
         public event EventHandler OpponentDisconnected;
         public event EventHandler OpponentReconnected;
+        public event EventHandler TurnTimedOut;
         public event EventHandler ConnectionLost;
 
         public ServiceFaultCode? LastFaultCode { get; private set; }
@@ -153,6 +154,11 @@ namespace GinRummy.Client.Services
         public void OnOpponentReconnected()
         {
             _screenContext.Post(state => OpponentReconnected?.Invoke(this, EventArgs.Empty), null);
+        }
+
+        public void OnTurnTimedOut()
+        {
+            _screenContext.Post(state => TurnTimedOut?.Invoke(this, EventArgs.Empty), null);
         }
 
         private bool Open(string operation, Func<IGameService, bool> subscribe)

@@ -10,6 +10,7 @@ namespace GinRummy.Application.UseCases.Gameplay
     public class PlayRoundUseCase : IPlayRoundUseCase
     {
         private const int ReconnectionWindowSeconds = 60;
+        private const int TurnTimeLimitMinutes = 5;
         private readonly MatchRegistry _matchRegistry;
         private readonly IRoundAnnouncer _roundAnnouncer;
         private readonly IMatchRecorder _matchRecorder;
@@ -19,8 +20,12 @@ namespace GinRummy.Application.UseCases.Gameplay
             _matchRegistry = matchRegistry ?? throw new ArgumentNullException(nameof(matchRegistry));
             _roundAnnouncer = roundAnnouncer ?? throw new ArgumentNullException(nameof(roundAnnouncer));
             _matchRecorder = matchRecorder ?? throw new ArgumentNullException(nameof(matchRecorder));
+            TurnTimeLimit = TimeSpan.FromMinutes(TurnTimeLimitMinutes);
             _matchRegistry.MatchStarted += HandleMatchStarted;
         }
+
+        // The time can be changed before a match starts, so a test can let a turn run out without waiting five minutes.
+        public TimeSpan TurnTimeLimit { get; set; }
 
         public bool TakeFirstCard(int playerId)
         {
@@ -102,6 +107,7 @@ namespace GinRummy.Application.UseCases.Gameplay
         {
             lock (activeMatch.SyncRoot)
             {
+                StartTurnTimer(activeMatch);
                 foreach (DuelPlayer player in activeMatch.Players)
                 {
                     if (!_roundAnnouncer.IsPlayerOnline(player.Id))
@@ -159,7 +165,17 @@ namespace GinRummy.Application.UseCases.Gameplay
             }
             else
             {
+                StartTurnTimerOnNewTurn(activeMatch);
                 AnnounceToPlayers(activeMatch, _roundAnnouncer.AnnounceRoundChanged);
+            }
+        }
+
+        // Taking a card leaves the turn with the same player, who still has to discard within the same time.
+        private void StartTurnTimerOnNewTurn(ActiveMatch activeMatch)
+        {
+            if (activeMatch.Round.RoundState != RoundState.Discard)
+            {
+                StartTurnTimer(activeMatch);
             }
         }
 
@@ -169,12 +185,14 @@ namespace GinRummy.Application.UseCases.Gameplay
             AnnounceToPlayers(activeMatch, _roundAnnouncer.AnnounceRoundFinished);
             if (activeMatch.Match.IsOver)
             {
+                activeMatch.StopTurnTimer();
                 _matchRegistry.Remove(activeMatch);
                 _matchRecorder.RecordEnd(activeMatch, activeMatch.Match.WinnerId.Value);
             }
             else
             {
                 _matchRegistry.DealNextRound(activeMatch);
+                StartTurnTimer(activeMatch);
                 AnnounceToPlayers(activeMatch, _roundAnnouncer.AnnounceRoundChanged);
                 _matchRecorder.RecordRoundSnapshot(activeMatch);
             }
@@ -186,17 +204,19 @@ namespace GinRummy.Application.UseCases.Gameplay
             {
                 if (activeMatch.IsWaitingForReconnection(playerId))
                 {
-                    try
-                    {
-                        EndAfterDisconnection(activeMatch, playerId);
-                    }
-                    catch (DataException)
-                    {
-                        // The window closes on a timer thread, where an unhandled error would stop the whole server,
-                        // so a match result that cannot be saved does not take the other matches down with it.
-                    }
+                    EndOnTimerThread(() => EndAfterDisconnection(activeMatch, playerId));
                 }
             }
+        }
+
+        private void ForfeitAfterInactivity(ActiveMatch activeMatch)
+        {
+            EndOnTimerThread(() => EndByInactivity(activeMatch));
+        }
+
+        private void StartTurnTimer(ActiveMatch activeMatch)
+        {
+            activeMatch.StartTurnTimer(TurnTimeLimit, () => ForfeitAfterInactivity(activeMatch));
         }
 
         private void StartReconnectionWindow(ActiveMatch activeMatch, int playerId)
@@ -231,11 +251,20 @@ namespace GinRummy.Application.UseCases.Gameplay
             }
         }
 
+        // The player who let the time of the turn run out leaves the match the same way as one who forfeits it.
+        private void EndByInactivity(ActiveMatch activeMatch)
+        {
+            int inactivePlayerId = activeMatch.Round.CurrentPlayerId;
+            _roundAnnouncer.AnnounceTurnTimedOut(inactivePlayerId);
+            EndByForfeit(activeMatch, inactivePlayerId);
+        }
+
         private void EndWithoutWinner(ActiveMatch activeMatch)
         {
             if (_matchRegistry.Remove(activeMatch))
             {
                 activeMatch.StopWaitingForReconnections();
+                activeMatch.StopTurnTimer();
                 _matchRecorder.RecordEndWithoutWinner(activeMatch);
             }
         }
@@ -251,8 +280,22 @@ namespace GinRummy.Application.UseCases.Gameplay
                 }
 
                 activeMatch.StopWaitingForReconnections();
+                activeMatch.StopTurnTimer();
                 _roundAnnouncer.AnnounceOpponentLeft(winnerId);
                 _matchRecorder.RecordEnd(activeMatch, winnerId);
+            }
+        }
+
+        private static void EndOnTimerThread(Action endMatch)
+        {
+            try
+            {
+                endMatch();
+            }
+            catch (DataException)
+            {
+                // A timer ends the match on its own thread, where an unhandled error would stop the whole server,
+                // so a match result that cannot be saved does not take the other matches down with it.
             }
         }
 

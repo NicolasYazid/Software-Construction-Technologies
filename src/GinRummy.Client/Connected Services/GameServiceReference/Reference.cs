@@ -204,6 +204,9 @@ namespace GinRummy.Client.GameServiceReference {
         [System.Runtime.Serialization.OptionalFieldAttribute()]
         private GinRummy.Client.GameServiceReference.PlayingCard TopOfDiscardPileField;
         
+        [System.Runtime.Serialization.OptionalFieldAttribute()]
+        private System.TimeSpan TurnTimeLeftField;
+        
         [global::System.ComponentModel.BrowsableAttribute(false)]
         public System.Runtime.Serialization.ExtensionDataObject ExtensionData {
             get {
@@ -392,6 +395,19 @@ namespace GinRummy.Client.GameServiceReference {
                 if ((object.ReferenceEquals(this.TopOfDiscardPileField, value) != true)) {
                     this.TopOfDiscardPileField = value;
                     this.RaisePropertyChanged("TopOfDiscardPile");
+                }
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public System.TimeSpan TurnTimeLeft {
+            get {
+                return this.TurnTimeLeftField;
+            }
+            set {
+                if ((this.TurnTimeLeftField.Equals(value) != true)) {
+                    this.TurnTimeLeftField = value;
+                    this.RaisePropertyChanged("TurnTimeLeft");
                 }
             }
         }
@@ -808,6 +824,9 @@ namespace GinRummy.Client.GameServiceReference {
         
         [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IGameService/OnOpponentReconnected")]
         void OnOpponentReconnected();
+        
+        [System.ServiceModel.OperationContractAttribute(IsOneWay=true, Action="http://tempuri.org/IGameService/OnTurnTimedOut")]
+        void OnTurnTimedOut();
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("System.ServiceModel", "4.0.0.0")]

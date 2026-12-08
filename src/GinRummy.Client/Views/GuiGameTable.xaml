@@ -336,6 +336,14 @@
                         </MultiBinding>
                     </TextBlock.Text>
                 </TextBlock>
+                <TextBlock x:Name="lblTurnTime" Style="{StaticResource StyTableNote}" Margin="0,4,0,0">
+                    <TextBlock.Text>
+                        <MultiBinding Converter="{StaticResource CnvUpperLocalizedFormat}">
+                            <Binding Path="[GameTable_LblTurnTime]" Source="{StaticResource PrvLocalization}" />
+                            <Binding Path="TurnCountdown.RemainingTime" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
                     <Button x:Name="btnTake" Effect="{StaticResource EfxCardShadow}"
                             Style="{StaticResource StyLobbyActionButton}" Margin="0,0,16,0"
@@ -700,8 +708,11 @@
                                Visibility="{Binding IsVictoryByForfeit, Converter={StaticResource CnvBooleanToVisibility}}"
                                Text="{Binding [GameTable_LblVictoryReasonForfeit], Source={StaticResource PrvLocalization}}" />
                     <TextBlock x:Name="lblDefeatReason" Style="{StaticResource StyResultReason}"
-                               Visibility="{Binding IsDefeat, Converter={StaticResource CnvBooleanToVisibility}}"
+                               Visibility="{Binding IsDefeatByTarget, Converter={StaticResource CnvBooleanToVisibility}}"
                                Text="{Binding [GameTable_LblDefeatReason], Source={StaticResource PrvLocalization}}" />
+                    <TextBlock x:Name="lblDefeatReasonTime" Style="{StaticResource StyResultReason}"
+                               Visibility="{Binding IsDefeatByTime, Converter={StaticResource CnvBooleanToVisibility}}"
+                               Text="{Binding [GameTable_LblDefeatReasonTime], Source={StaticResource PrvLocalization}}" />
                     <Border Style="{StaticResource StySettingDivider}" />
                     <TextBlock x:Name="lblFinalScore" Style="{StaticResource StyFinalScore}"
                                Visibility="{Binding IsMatchResultShown, Converter={StaticResource CnvBooleanToVisibility}}">

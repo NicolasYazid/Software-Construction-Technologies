@@ -16,6 +16,8 @@ namespace GinRummy.Application.Ports.Gameplay
 
         void AnnounceOpponentReconnected(int playerId);
 
+        void AnnounceTurnTimedOut(int playerId);
+
         bool IsPlayerOnline(int playerId);
     }
 }

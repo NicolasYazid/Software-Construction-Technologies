@@ -10,6 +10,8 @@
         /// </summary>
         OpponentForfeited,
 
-        OpponentReachedTarget
+        OpponentReachedTarget,
+
+        PlayerRanOutOfTime
     }
 }
